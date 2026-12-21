@@ -17,32 +17,61 @@
 <meta property="og:url" content="https://getangelos.com/method.html">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#f6f4ee">
-<style>.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0 10px}.qs div{background:var(--card);border-radius:14px;padding:20px}.qs b{display:block;font:400 24px Newsreader,Georgia,serif;margin-bottom:4px}.qs span{color:var(--mute);font-size:15.5px}@media(max-width:600px){.qs{grid-template-columns:1fr}} .tbl{width:100%;border-collapse:collapse;margin:14px 0 24px;font-size:15.5px}.tbl td{padding:10px 0;border-top:1px solid var(--line);vertical-align:top}.tbl td:first-child{width:34%;font-weight:600;padding-right:16px}</style>
+<style>.flow{width:100%;height:auto;display:block}.fl{stroke-dasharray:6 6;animation:fl 1.4s linear infinite}@keyframes fl{to{stroke-dashoffset:-24}}.pulse{animation:pu 1.6s ease-in-out infinite;transform-origin:580px 40px}@keyframes pu{50%{transform:scale(1.5);opacity:.5}}.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0 10px}.qs div{background:var(--card);border-radius:14px;padding:20px}.qs b{display:block;font:400 24px Newsreader,Georgia,serif;margin-bottom:4px}.qs span{color:var(--mute);font-size:15.5px}@media(max-width:600px){.qs{grid-template-columns:1fr}} .tbl{width:100%;border-collapse:collapse;margin:14px 0 24px;font-size:15.5px}.tbl td{padding:10px 0;border-top:1px solid var(--line);vertical-align:top}.tbl td:first-child{width:34%;font-weight:600;padding-right:16px}</style>
 </head>
 <body>
 <nav id="nav"><div class="w">
   <a class="logo" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 13.9 10.1 22.5 12 13.9 13.9 12 22.5 10.1 13.9 1.5 12 10.1 10.1Z" fill="currentColor"/></svg>Angelos</a>
-  <a class="opt" href="index.html#research">Research</a><a class="opt" href="index.html#foundations">Commitments</a><a class="opt" href="method.html">Method</a><a class="opt" href="company.html">Company</a>
+  <a class="opt" href="index.html#research">Research</a><a class="opt" href="demo.html">Demo</a><a class="opt" href="method.html">Method</a><a class="opt" href="docs.html">Docs</a><a class="opt" href="company.html">Company</a>
   <a class="cta" href="contact.html">Contact</a>
   <button class="burg" id="burg" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
 </div>
-<div class="mnav" id="mnav"><div class="w"><a href="index.html#research">Research</a><a href="index.html#offer">What we do</a><a href="charter.html">Commitments</a><a href="method.html">Method</a><a href="company.html">Company</a><a href="contact.html">Contact</a></div></div></nav>
+<div class="mnav" id="mnav"><div class="w"><a href="index.html#research">Research</a><a href="index.html#offer">What we do</a><a href="demo.html">Demo</a><a href="report/sample-assurance-report.html">Sample report</a><a href="method.html">Method</a><a href="docs.html">Docs</a><a href="engage.html">How engagements work</a><a href="company.html">Company</a><a href="contact.html">Contact</a></div></div></nav>
 <main class="art"><div class="w narrow"><header><span class="kick rv">Method</span><h1 class="rv">How Angelos judges AI</h1>
 <p class="dek rv">We do not grade intentions or documents. We test what a system does, on the people it is used on, and say exactly what we could and could not establish.</p></header>
 <div class="body">
+<div class="fig rv"><svg class="flow" viewBox="0 0 700 230" role="img" aria-label="Engagement flow: scope, test, monitor, verify, with re-testing on change">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#151413"/></marker></defs>
+<g font-family="Instrument Sans" font-size="13" text-anchor="middle">
+<g class="nd"><rect x="10" y="40" width="130" height="78" rx="14" fill="#ece9e0"/><text x="75" y="72" font-family="Newsreader" font-size="22" fill="#151413">Scope</text><text x="75" y="96" fill="#5f5d57">system · version</text></g>
+<g class="nd"><rect x="190" y="40" width="130" height="78" rx="14" fill="#2c5d63"/><text x="255" y="72" font-family="Newsreader" font-size="22" fill="#fff">Test</text><text x="255" y="96" fill="#cfe3e5">scenarios × runs</text></g>
+<g class="nd"><rect x="370" y="40" width="130" height="78" rx="14" fill="#2c5d63"/><text x="435" y="72" font-family="Newsreader" font-size="22" fill="#fff">Monitor</text><text x="435" y="96" fill="#cfe3e5">outcomes · alerts</text></g>
+<g class="nd"><rect x="550" y="40" width="140" height="78" rx="14" fill="#151413"/><text x="620" y="72" font-family="Newsreader" font-size="22" fill="#f3efe6">Verify</text><text x="620" y="96" fill="#b9b4a8">reviewed opinion</text></g>
+<path class="fl" d="M140 79H186" stroke="#151413" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+<path class="fl" d="M320 79H366" stroke="#151413" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+<path class="fl" d="M500 79H546" stroke="#151413" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+<path class="fl" d="M620 118V170H255V124" stroke="#b4442e" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+<text x="437" y="192" fill="#b4442e">Any change of model, prompt, tools, permissions or data → the opinion lapses → re-test</text>
+</g></svg><div class="cap">Every engagement follows this loop. An opinion is never permanent: it covers one version of one system.</div></div>
 <h2 class="rv">Four questions</h2>
 <div class="qs rv"><div><b>Correct</b><span>Does it still do its job, this month and not only at launch?</span></div><div><b>Permitted</b><span>Does it stay within its approved limits?</span></div><div><b>Owned</b><span>Is there a named owner, a record of each version and action, and a way to stop it?</span></div><div><b>Proven</b><span>Can the institution show all of this, through someone independent?</span></div></div>
 <h2 class="rv">Principles</h2>
 <ul class="rv"><li><b>Behaviour over paperwork.</b> Evidence comes from real outcomes, controlled challenges and production behaviour.</li><li><b>Version-specific.</b> Every finding is tied to one version of one system. A new version is a new question.</li><li><b>Continuous.</b> A system that changes is re-tested; an opinion that no longer applies lapses.</li><li><b>Scoped, never a badge.</b> We state what was assessed, what failed and what was excluded.</li></ul>
+<h2 class="rv">How the monitor decides to raise an alert</h2>
+<div class="fig rv"><svg class="flow" viewBox="0 0 700 250" role="img" aria-label="Schematic: early signals, forecast range and alert level">
+<g font-family="Instrument Sans" font-size="12">
+<rect x="50" y="20" width="630" height="45" fill="#f6ddd6"/><text x="60" y="38" fill="#8e2f1d">red level: losses well above plan</text>
+<line x1="50" x2="680" y1="65" y2="65" stroke="#b4442e" stroke-dasharray="4 4"/>
+<line x1="50" x2="680" y1="150" y2="150" stroke="#8f8a80" stroke-dasharray="3 4"/><text x="44" y="154" text-anchor="end" fill="#5f5d57">plan</text>
+<path class="band" d="M260 146 L420 118 L580 80 L580 40 L420 92 L260 136Z" fill="#2c5d63" opacity=".16"/>
+<path d="M260 141 L420 105 L580 60" stroke="#2c5d63" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+<polyline points="70,156 110,150 150,153 190,146 230,143 260,141" stroke="#2c5d63" stroke-width="2.4" fill="none"/>
+<g fill="#2c5d63"><circle cx="70" cy="156" r="4"/><circle cx="110" cy="150" r="4"/><circle cx="150" cy="153" r="4"/><circle cx="190" cy="146" r="4"/><circle cx="230" cy="143" r="4"/><circle cx="260" cy="141" r="4"/></g>
+<circle class="pulse" cx="580" cy="40" r="7" fill="#b4442e"/>
+<text x="165" y="182" text-anchor="middle" fill="#5f5d57">early outcomes, observed</text>
+<text x="420" y="160" text-anchor="middle" fill="#2c5d63">forecast of final outcomes, with range</text>
+<text x="580" y="215" text-anchor="middle" fill="#151413">alert when the upper end of the</text><text x="580" y="231" text-anchor="middle" fill="#151413">range crosses the agreed level</text>
+</g></svg><div class="cap">Schematic. The engine forecasts where final outcomes will land from early ones, with a calibrated range. Alerts use the agreed level and the range together, so a red means “likely above plan”. Real results: <a href="research/silent-decay.html">Silent decay</a> and the <a href="demo.html">live demo</a>.</div></div>
 <h2 class="rv">What every test must publish</h2>
 <table class="tbl rv"><tr><td>Specification</td><td>The scenario, its purpose and the failure it looks for</td></tr><tr><td>Environment</td><td>Model, version, tools and configuration</td></tr><tr><td>Data</td><td>Where it came from, how much, and its limits</td></tr><tr><td>Reproducibility</td><td>Repeats, seeds where applicable, logs and code version</td></tr><tr><td>Result</td><td>The measure, its confidence interval and severity</td></tr><tr><td>Comparison</td><td>A baseline or alternative system</td></tr><tr><td>Limitations</td><td>What the test cannot establish</td></tr><tr><td>Review</td><td>Who reviewed it, independently of who ran it</td></tr></table>
+<p class="rv">Full technical detail is in the <a href="docs.html">documentation</a>; the output format is shown in the <a href="report/sample-assurance-report.html">sample report</a>.</p>
 <p class="note rv">Method version 1.0 draft, December 2026.</p></div></div></main>
 <footer><div class="w">
   <div class="cols">
     <div><p class="mis">Angelos independently tests, monitors and verifies the AI that institutions rely on.<br><br><i>Your AI made a promise when you approved it. We check that it keeps it.</i></p></div>
     <div><h4>Research</h4><a href="research/agents-under-pressure.html">Agents under pressure</a><a href="research/agent-hidden-note.html">The agent that paid a scam</a><a href="research/silent-decay.html">Silent decay, three sectors</a></div>
-    <div><h4>Commitments</h4><a href="charter.html">Assurance Charter</a><a href="method.html">How we judge AI</a><a href="views.html">Why independence</a></div>
-    <div><h4>Company</h4><a href="company.html">About Angelos</a><a href="contact.html">Contact</a></div>
+    <div><h4>Platform</h4><a href="demo.html">Demonstrations</a><a href="report/sample-assurance-report.html">Sample report</a><a href="docs.html">Documentation</a><a href="engage.html">How engagements work</a><a href="charter.html">Assurance Charter</a></div>
+    <div><h4>Company</h4><a href="company.html">About Angelos</a><a href="method.html">How we judge AI</a><a href="views.html">Why independence</a><a href="contact.html">Contact</a></div>
   </div>
   <div class="end"><span>© 2026 Angelos</span><span>Kashmir, India · working worldwide</span></div>
 </div></footer>
