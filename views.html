@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why AI needs independent assurance · Angelos</title>
+<meta name="description" content="The Angelos perspective on AI assurance.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://getangelos.com/views.html">
+<meta property="og:site_name" content="Angelos">
+<meta property="og:title" content="Why AI needs independent assurance · Angelos">
+<meta property="og:description" content="The Angelos perspective on AI assurance.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getangelos.com/views.html">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f6f4ee">
+<style></style>
+</head>
+<body>
+<nav id="nav"><div class="w">
+  <a class="logo" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 13.9 10.1 22.5 12 13.9 13.9 12 22.5 10.1 13.9 1.5 12 10.1 10.1Z" fill="currentColor"/></svg>Angelos</a>
+  <a class="opt" href="index.html#research">Research</a><a class="opt" href="index.html#foundations">Commitments</a><a class="opt" href="method.html">Method</a>
+  <a class="cta" href="mailto:hello@getangelos.com">Contact</a>
+</div></nav>
+<main class="art"><div class="w narrow"><header><span class="kick rv">Perspective</span><h1 class="rv">Why AI needs independent assurance</h1>
+<p class="dek rv">Monitoring tells you something changed. Evaluation tells you whether it works. Assurance tells you whether you can rely on it.</p></header>
+<div class="body">
+<p class="rv">When companies came to be owned by people who never saw their books, the world built audit. When business moved onto networks, it built security testing. In both cases the decisive idea was the same: the party that built the thing is not the right party to vouch for it.</p>
+<p class="rv">AI now approves loans, flags fraud, answers customers and moves money. Institutions remain accountable for what it does, including systems bought from vendors they cannot see inside. Their own teams monitor and evaluate. What is usually missing is a record, kept by someone independent, of whether each system remained fit for its purpose, version by version.</p>
+<p class="rv">That record has to be earned. It needs methods others can examine, reviewers whose names mean something, rules that stop anyone buying a better answer, and the humility to say what a test cannot show. That is the institution Angelos is building.</p>
+</div></div></main>
+<footer><div class="w">
+  <div class="cols">
+    <div><p class="mis">Angelos independently tests, monitors and verifies the AI that institutions rely on. Making machine work accountable.</p></div>
+    <div><h4>Research</h4><a href="research/agents-under-pressure.html">Agents under pressure</a><a href="research/agent-hidden-note.html">The agent that paid a scam</a><a href="research/silent-decay.html">Silent decay, three sectors</a></div>
+    <div><h4>Commitments</h4><a href="charter.html">Assurance Charter</a><a href="method.html">How we judge AI</a><a href="views.html">Why independence</a></div>
+    <div><h4>Company</h4><a href="mailto:hello@getangelos.com">Contact</a></div>
+  </div>
+  <div class="end"><span>© 2026 Angelos</span><span>Kashmir, India · working worldwide</span></div>
+</div></footer>
+<script>
+document.documentElement.classList.add("js");
+const nav=document.getElementById("nav");addEventListener("scroll",()=>nav.classList.toggle("s",scrollY>8),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".rv").forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
+setTimeout(()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add("in")}),400);
+
+</script>
+</body>
+</html>

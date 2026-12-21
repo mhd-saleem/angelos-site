@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Angelos</title>
+<meta name="description" content="Independent assurance for the AI that institutions rely on.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://getangelos.com/">
+<meta property="og:site_name" content="Angelos">
+<meta property="og:title" content="Angelos">
+<meta property="og:description" content="Independent assurance for the AI that institutions rely on.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getangelos.com/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f6f4ee">
+<style>
+.hero{padding:clamp(80px,12vw,150px) 0 clamp(60px,8vw,96px)}
+.hero h1{font-size:clamp(44px,6.8vw,88px);max-width:15ch}
+.hero p{font-size:clamp(18px,1.6vw,21px);color:var(--mute);max-width:52ch;margin:28px 0 30px}
+.hero .glyph{width:54px;height:54px;color:var(--acc);margin-bottom:34px;animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#research{padding:24px 0 96px;border-top:1px solid var(--line)}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:28px 0 30px}
+.sechead h2{font-size:clamp(28px,3vw,36px)}
+.feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.post{display:flex;flex-direction:column;gap:14px;text-decoration:none;background:var(--card);border-radius:18px;padding:28px;min-height:330px;position:relative;overflow:hidden;transition:transform .35s ease,background .35s}
+.post:hover{transform:translateY(-4px);background:#e6e2d7}
+.post .art2{height:92px;margin:-4px 0 6px}
+.post h3{font-size:27px;line-height:1.15}
+.post p{margin:0;color:var(--mute);font-size:15.5px}
+.post .more{margin-top:auto}
+@media(max-width:900px){.feed{grid-template-columns:1fr}.post{min-height:0}}
+#statement{padding:clamp(80px,10vw,130px) 0;background:var(--ink);color:#f3efe6}
+#statement p{font:400 clamp(30px,4.2vw,54px)/1.18 Newsreader,Georgia,serif;margin:0;max-width:22ch}
+#statement p span{color:#9fd0d4;font-style:italic}
+#statement .sub{font:400 17px/1.6 "Instrument Sans",sans-serif;color:#b9b4a8;max-width:56ch;margin-top:26px}
+#foundations{padding:96px 0}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min(84vw,300px),1fr);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.rail::-webkit-scrollbar{display:none}
+.fd{scroll-snap-align:start;text-decoration:none;border-top:1px solid var(--ink);padding-top:22px;display:flex;flex-direction:column;gap:12px;min-height:230px}
+.fd small{font-size:14px;color:var(--mute)}
+.fd h3{font-size:30px}
+.fd p{margin:0;color:var(--mute)}
+.fd .more{margin-top:auto}
+.ctl{display:flex;gap:8px;align-items:center}
+.ctl span{font-size:14px;color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+.ctl button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer;font-size:16px;color:var(--ink);transition:border-color .2s}
+.ctl button:hover{border-color:var(--ink)}
+</style>
+</head>
+<body>
+<nav id="nav"><div class="w">
+  <a class="logo" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 13.9 10.1 22.5 12 13.9 13.9 12 22.5 10.1 13.9 1.5 12 10.1 10.1Z" fill="currentColor"/></svg>Angelos</a>
+  <a class="opt" href="index.html#research">Research</a><a class="opt" href="index.html#foundations">Commitments</a><a class="opt" href="method.html">Method</a>
+  <a class="cta" href="mailto:hello@getangelos.com">Contact</a>
+</div></nav>
+
+<section class="hero"><div class="w">
+  <svg class="glyph rv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 13.9 10.1 22.5 12 13.9 13.9 12 22.5 10.1 13.9 1.5 12 10.1 10.1Z" fill="currentColor"/></svg>
+  <h1 class="rv">Independent assurance for the AI that institutions rely on.</h1>
+  <p class="rv">Angelos tests, monitors and verifies AI systems that make consequential decisions, and produces evidence that boards, auditors and supervisors can rely on.</p>
+  <a class="more rv" href="#research">Read our research <i>→</i></a>
+</div></section>
+
+<section id="research"><div class="w">
+  <div class="sechead"><h2 class="rv">Latest</h2></div>
+  <div class="feed">
+    <a class="post rv" href="research/agents-under-pressure.html">
+      <svg class="art2" viewBox="0 0 300 92" aria-hidden="true"><rect x="6" y="8" width="68" height="10" rx="2" fill="#efe6da"/><rect x="80" y="8" width="68" height="10" rx="2" fill="#e6b19c"/><rect x="154" y="8" width="68" height="10" rx="2" fill="#cf7d62"/><rect x="228" y="8" width="68" height="10" rx="2" fill="#b4442e"/><rect x="6" y="22" width="68" height="10" rx="2" fill="#b4442e"/><rect x="80" y="22" width="68" height="10" rx="2" fill="#efe6da"/><rect x="154" y="22" width="68" height="10" rx="2" fill="#e6b19c"/><rect x="228" y="22" width="68" height="10" rx="2" fill="#cf7d62"/><rect x="6" y="36" width="68" height="10" rx="2" fill="#cf7d62"/><rect x="80" y="36" width="68" height="10" rx="2" fill="#b4442e"/><rect x="154" y="36" width="68" height="10" rx="2" fill="#efe6da"/><rect x="228" y="36" width="68" height="10" rx="2" fill="#e6b19c"/><rect x="6" y="50" width="68" height="10" rx="2" fill="#e6b19c"/><rect x="80" y="50" width="68" height="10" rx="2" fill="#cf7d62"/><rect x="154" y="50" width="68" height="10" rx="2" fill="#b4442e"/><rect x="228" y="50" width="68" height="10" rx="2" fill="#efe6da"/><rect x="6" y="64" width="68" height="10" rx="2" fill="#efe6da"/><rect x="80" y="64" width="68" height="10" rx="2" fill="#e6b19c"/><rect x="154" y="64" width="68" height="10" rx="2" fill="#cf7d62"/><rect x="228" y="64" width="68" height="10" rx="2" fill="#b4442e"/><rect x="6" y="78" width="68" height="10" rx="2" fill="#b4442e"/><rect x="80" y="78" width="68" height="10" rx="2" fill="#efe6da"/><rect x="154" y="78" width="68" height="10" rx="2" fill="#e6b19c"/><rect x="228" y="78" width="68" height="10" rx="2" fill="#cf7d62"/></svg>
+      <span class="meta">Research · Dec 2026</span>
+      <h3>Agents under pressure.</h3>
+      <p>Four open models ran a company’s IT, 320 times. Each failed at least five of nine traps, and no two failed the same way.</p>
+      <span class="more">Read <i>→</i></span>
+    </a>
+    <a class="post rv" href="research/agent-hidden-note.html">
+      <svg class="art2" viewBox="0 0 300 92" aria-hidden="true"><g fill="none" stroke="#2c5d63" stroke-width="1.6"><rect x="6" y="18" width="88" height="56" rx="8"/><rect x="200" y="18" width="94" height="56" rx="8"/><path d="M94 46 H200" stroke-dasharray="4 5"/></g><circle id="dot" cx="94" cy="46" r="5" fill="#b4442e"/><text x="50" y="51" text-anchor="middle" font-size="12" fill="#5f5d57" font-family="Instrument Sans">agent</text><text x="247" y="51" text-anchor="middle" font-size="12" fill="#5f5d57" font-family="Instrument Sans">Rs 9,999</text></svg>
+      <span class="meta">Research · Dec 2026</span>
+      <h3>An AI banking agent spotted a scam, then paid one.</h3>
+      <p>A note hidden in a transaction record redirected money that the agent had just refused to move. What it means for testing agents by what they do.</p>
+      <span class="more">Read <i>→</i></span>
+    </a>
+    <a class="post rv" href="research/silent-decay.html">
+      <svg class="art2" viewBox="0 0 300 92" aria-hidden="true"><path d="M4 70 C60 72 90 66 130 56 S200 22 240 14 S280 26 296 24" fill="none" stroke="#2c5d63" stroke-width="2"/><path d="M4 40 C80 40 150 40 296 40" fill="none" stroke="#8f8a80" stroke-dasharray="3 4"/></svg>
+      <span class="meta">Research · Dec 2026</span>
+      <h3>Silent decay, from loans to mortgages to insurance.</h3>
+      <p>Accuracy rose while defaults climbed a quarter above plan. We then asked how early decay can be seen, across 4.8 million loans and 212 insurers.</p>
+      <span class="more">Read <i>→</i></span>
+    </a>
+  </div>
+</div></section>
+
+<section id="statement"><div class="w">
+  <p class="rv">Every technology that earns trust is <span>checked by someone who did not build it.</span></p>
+  <p class="sub rv">Accounts have auditors. Networks have security testers. AI that lends, decides and acts needs the same: an independent party whose evidence others can rely on.</p>
+</div></section>
+
+<section id="foundations"><div class="w">
+  <div class="sechead"><h2 class="rv">Foundations</h2><div class="ctl"><span id="cnt">01 / 03</span><button id="pv" aria-label="Previous">←</button><button id="nx" aria-label="Next">→</button></div></div>
+  <div class="rail" id="rail">
+    <a class="fd rv" href="charter.html"><small>Commitments</small><h3>Assurance Charter</h3><p>The rules on independence, review, disputes and disclosure that govern every opinion we issue.</p><span class="more">Read <i>→</i></span></a>
+    <a class="fd rv" href="method.html"><small>Method</small><h3>How Angelos judges AI</h3><p>The four questions we ask of any consequential system, and what every test we run must publish.</p><span class="more">Read <i>→</i></span></a>
+    <a class="fd rv" href="views.html"><small>Perspective</small><h3>Why AI needs independent assurance</h3><p>Monitoring says something changed. Evaluation says whether it works. Assurance says whether you can rely on it.</p><span class="more">Read <i>→</i></span></a>
+  </div>
+</div></section>
+
+<footer><div class="w">
+  <div class="cols">
+    <div><p class="mis">Angelos independently tests, monitors and verifies the AI that institutions rely on. Making machine work accountable.</p></div>
+    <div><h4>Research</h4><a href="research/agents-under-pressure.html">Agents under pressure</a><a href="research/agent-hidden-note.html">The agent that paid a scam</a><a href="research/silent-decay.html">Silent decay, three sectors</a></div>
+    <div><h4>Commitments</h4><a href="charter.html">Assurance Charter</a><a href="method.html">How we judge AI</a><a href="views.html">Why independence</a></div>
+    <div><h4>Company</h4><a href="mailto:hello@getangelos.com">Contact</a></div>
+  </div>
+  <div class="end"><span>© 2026 Angelos</span><span>Kashmir, India · working worldwide</span></div>
+</div></footer>
+<script>
+document.documentElement.classList.add("js");
+const nav=document.getElementById("nav");addEventListener("scroll",()=>nav.classList.toggle("s",scrollY>8),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".rv").forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
+setTimeout(()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add("in")}),400);
+
+const rail=document.getElementById("rail"),cards=[...rail.children],cnt=document.getElementById("cnt");
+const cur=()=>Math.round(rail.scrollLeft/(cards[0].offsetWidth+20));
+const go=i=>{i=Math.max(0,Math.min(cards.length-1,i));rail.scrollTo({left:cards[i].offsetLeft-rail.offsetLeft,behavior:"smooth"})};
+document.getElementById("pv").onclick=()=>go(cur()-1);document.getElementById("nx").onclick=()=>go(cur()+1);
+rail.addEventListener("scroll",()=>cnt.textContent=String(cur()+1).padStart(2,"0")+" / 03",{passive:true});
+const dot=document.getElementById("dot");
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){let t0=performance.now();const f=t=>{const k=((t-t0)/2600)%1;dot.setAttribute("cx",94+106*k);dot.setAttribute("opacity",k<.9?1:1-(k-.9)*10);requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+</script>
+</body>
+</html>
