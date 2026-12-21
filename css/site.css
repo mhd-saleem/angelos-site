@@ -16,7 +16,12 @@ nav a{text-decoration:none;font-size:15px}
 nav .opt{color:var(--mute);transition:color .2s}nav .opt:hover{color:var(--ink)}
 nav .cta{border:1px solid var(--ink);padding:8px 16px;border-radius:8px;transition:background .2s,color .2s}
 nav .cta:hover{background:var(--ink);color:var(--bg)}
-@media(max-width:700px){nav .opt{display:none}}
+.burg{display:none;width:40px;height:40px;border:0;background:none;cursor:pointer;position:relative;margin-left:-14px}
+.burg span{position:absolute;left:10px;right:10px;height:1.5px;background:var(--ink);transition:transform .25s}
+.burg span:first-child{top:15px}.burg span:last-child{top:23px}
+nav.open .burg span:first-child{transform:translateY(4px) rotate(45deg)}nav.open .burg span:last-child{transform:translateY(-4px) rotate(-45deg)}
+.mnav{display:none}nav .mnav .w{display:block;height:auto}
+@media(max-width:700px){nav .opt{display:none}.burg{display:block}nav.open .mnav{display:block;border-top:1px solid var(--line);padding:8px 0 18px}.mnav a{display:block;font:400 24px/1.2 Newsreader,Georgia,serif;padding:12px 0;border-bottom:1px solid var(--line)}}
 .kick{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
 .meta{font-size:14px;color:var(--mute)}
 .more{text-decoration:none;font-weight:500;display:inline-flex;gap:8px;align-items:center}
