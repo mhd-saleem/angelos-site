@@ -55,3 +55,9 @@ footer details>div{padding:0 0 14px}}
 .fig{margin:32px 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 20px 12px;position:relative}
 .fig .cap{font-size:13.5px;color:var(--mute);margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+.asof{font-size:13px;color:var(--mute);padding-bottom:16px;margin-top:-6px}.asof a{color:var(--mute)}
+.rcta{background:var(--card);padding:clamp(48px,6vw,72px) 0;margin:48px 0 -72px}
+.rcta h2{font-size:clamp(28px,3vw,38px);margin:8px 0 10px;max-width:24ch}.rcta p{color:var(--mute);max-width:56ch;margin:0 0 24px}
+.rcta .acts{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-block;background:var(--ink);color:var(--bg);text-decoration:none;padding:13px 22px;border-radius:999px;font-weight:500}
