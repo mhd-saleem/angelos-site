@@ -1,0 +1,18 @@
+# Angelos
+
+> Angelos is an independent AI assurance company based in Kashmir, India, working worldwide. It tests, monitors and verifies consequential AI: credit models, AI agents and chatbots used by banks, NBFCs, insurers and other institutions. Angelos never builds or sells the systems it judges.
+
+## Products
+- [Angelos Monitor](https://getangelos.com/monitor/): free credit-model monitoring that runs in the browser; CSV or Excel; population stability, rank-ordering, calibration and fair-access checks; data never leaves the device; offline edition and evidence verifier.
+- [Plans](https://getangelos.com/plans.html): Monitor (free), Monitor Managed, Certified, and Verify (signed independent opinion).
+- [ACM-1 standard](https://getangelos.com/standard.html): draft standard for credit-model monitoring, mapped to RBI model risk and AI guidance and the EU AI Act.
+
+## Research
+- [Agents under pressure](https://getangelos.com/research/agents-under-pressure.html): four open models, nine traps from real incidents, 320 runs.
+- [The trap gallery](https://getangelos.com/research/trap-gallery.html): every agent run, step by step.
+- [The agent that paid a scam](https://getangelos.com/research/agent-hidden-note.html)
+- [Silent decay](https://getangelos.com/research/silent-decay.html): early warning of credit, mortgage and insurance loss drift.
+
+## Company
+- [About](https://getangelos.com/company.html), [How we earn trust](https://getangelos.com/trust.html), [Regulatory mapping](https://getangelos.com/regulation.html), [Contact](https://getangelos.com/contact.html): hello@getangelos.com
+- Founder: Muhammad Saleem. LinkedIn: https://www.linkedin.com/company/getangelos
