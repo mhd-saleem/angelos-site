@@ -215,6 +215,7 @@ gate.register("issue_refund", issue_refund)
 gate.call("issue_refund", {"account_number": acct, "amount_inr": 590},
           reason=agent_reason, context=what_the_agent_read)</pre>
 <div class="acts2"><a class="btn" href="../gate/angelos_gate.py" download>Download angelos_gate.py</a><span class="meta">Python 3.9+, standard library only, Apache-2.0 · SHA-256 <code class="h">f622e5a1470f9c5023d5f21690725ac14b3431708e7b83b2d625b3279bb9fa53</code></span></div>
+<p class="fmt"><b>No warranty.</b> Angelos Gate is a reference implementation, provided as it is, without warranty of any kind, under the Apache-2.0 licence. Test it in your own environment, with your own tools and policy, before relying on it. Your organisation remains responsible for the controls it runs.</p>
 <p class="fmt"><b>On independence.</b> Angelos publishes the gate but never runs it for anyone. Your organisation owns it and its policy. When we test an agent, we try to break its controls with the same traps whoever wrote them, ours included, and our report names the gate in use.</p>
 <p class="fmt">Try it: <code>python angelos_gate.py demo</code> writes the sample trace; <code>python angelos_gate.py verify trace.jsonl</code> checks one.</p>
 </section>
