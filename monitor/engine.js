@@ -2,7 +2,7 @@
    Runs entirely in the browser (or Node for tests). No network access. */
 (function (root) {
   "use strict";
-  const VERSION = "monitor 0.1 · ACM-1 draft 0.1";
+  const VERSION = "monitor 0.2 · ACM-1 draft 0.1";
 
   // ---------- CSV ----------
   function parseCSV(text) {
@@ -40,6 +40,7 @@
     if ((m = v.match(/^(\d{4})\/(\d{1,2})(?:\/\d{1,2})?$/))) return m[1] + "-" + m[2].padStart(2, "0");
     if ((m = v.match(/^\d{1,2}[\/.-](\d{1,2})[\/.-](\d{4})(?:[ T].*)?$/))) return m[2] + "-" + m[1].padStart(2, "0");
     if ((m = v.match(/^(\d{4})(\d{2})(\d{2})?$/))) return m[1] + "-" + m[2];
+    if (/^\d{5}(\.\d+)?$/.test(v) && +v > 20000 && +v < 80000) { const d = new Date(Math.round((+v - 25569) * 86400000)); return d.toISOString().slice(0, 7); } // Excel date serial
     return v; // already a period label such as 2024Q1
   }
   const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];

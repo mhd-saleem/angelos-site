@@ -1,0 +1,843 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Angelos Monitor, offline edition</title><style>:root{color-scheme:light;--bg:#f7f5ef;--ink:#151413;--mute:#5f5d57;--card:#ece9e0;--line:#dcd8cc;--acc:#2c5d63;--bad:#b4442e;--warn:#a86b12;--ok:#2f7a4f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:400;line-height:1.1;margin:0;letter-spacing:-.01em}
+a{color:inherit}
+.w{max-width:1200px;margin:0 auto;padding:0 max(20px,4vw)}
+.narrow{max-width:760px}
+nav{position:sticky;top:0;z-index:5;background:rgba(247,245,239,.9);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
+nav.s{border-color:var(--line)}
+nav .w{display:flex;align-items:center;gap:28px;height:66px}
+nav .logo{font:500 26px Newsreader,Georgia,serif;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
+nav .logo svg{width:19px;height:19px;transition:transform .8s}
+nav .logo:hover svg{transform:rotate(90deg)}
+nav a{text-decoration:none;font-size:15px}
+nav .opt{color:var(--mute);transition:color .2s}nav .opt:hover{color:var(--ink)}
+nav .cta{border:1px solid var(--ink);padding:8px 16px;border-radius:8px;transition:background .2s,color .2s}
+nav .cta:hover{background:var(--ink);color:var(--bg)}
+.burg{display:none;width:40px;height:40px;border:0;background:none;cursor:pointer;position:relative;margin-left:-14px}
+.burg span{position:absolute;left:10px;right:10px;height:1.5px;background:var(--ink);transition:transform .25s}
+.burg span:first-child{top:15px}.burg span:last-child{top:23px}
+nav.open .burg span:first-child{transform:translateY(4px) rotate(45deg)}nav.open .burg span:last-child{transform:translateY(-4px) rotate(-45deg)}
+.mnav{display:none}nav .mnav .w{display:block;height:auto}
+@media(max-width:700px){nav .opt{display:none}.burg{display:block}nav.open .mnav{display:block;border-top:1px solid var(--line);padding:8px 0 18px}.mnav a{display:block;font:400 24px/1.2 Newsreader,Georgia,serif;padding:12px 0;border-bottom:1px solid var(--line)}}
+.kick{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.meta{font-size:14px;color:var(--mute)}
+.more{text-decoration:none;font-weight:500;display:inline-flex;gap:8px;align-items:center}
+.more i{font-style:normal;transition:transform .3s}.more:hover i{transform:translateX(5px)}
+.js .rv{opacity:0;transform:translateY(20px);transition:opacity .8s ease,transform .8s ease}.js .rv.in{opacity:1;transform:none}
+footer{background:#151413;color:#e9e4d8;margin-top:72px;padding:64px 0 40px;font-size:15px}
+footer .cols{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:32px}
+footer h4{margin:0 0 14px;font:600 13px "Instrument Sans",sans-serif;color:#9c968a;letter-spacing:.06em;text-transform:uppercase;display:inline}
+footer summary{list-style:none;cursor:default;margin-bottom:14px}footer summary::-webkit-details-marker{display:none}
+footer a{display:block;text-decoration:none;margin-bottom:10px;color:#e9e4d8;transition:color .2s}footer a:hover{color:#9fd0d4}
+footer .mis{font:400 22px/1.4 Newsreader,Georgia,serif;margin:0;max-width:30ch;color:#f3efe6}
+footer .mis i{color:#9fd0d4}
+footer .end{margin-top:52px;padding-top:20px;border-top:1px solid #3a3733;color:#9c968a;font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer .end a.lg{display:inline;margin:0;color:#9c968a}footer .end a.lg:hover{color:#e9e4d8}footer .end svg{width:13px;height:13px;vertical-align:-1px;margin-right:8px;color:#e9e4d8}
+@media(max-width:820px){footer .cols{grid-template-columns:1fr;gap:0}footer .cols>div:first-child{margin-bottom:28px}
+footer details{border-top:1px solid #3a3733}footer details:last-of-type{border-bottom:1px solid #3a3733}
+footer summary{cursor:pointer;margin:0;padding:20px 0;display:flex;justify-content:space-between;align-items:center}
+footer summary h4{font:400 22px Newsreader,Georgia,serif;letter-spacing:0;text-transform:none;color:#e9e4d8;margin:0}
+footer summary:after{content:"";width:9px;height:9px;border-right:1.5px solid #9c968a;border-bottom:1.5px solid #9c968a;transform:rotate(45deg);transition:transform .25s;margin-right:4px}
+footer details[open] summary:after{transform:rotate(-135deg)}
+footer details>div{padding:0 0 14px}}
+/* article pages */
+.art header{padding:72px 0 28px}
+.art h1{font-size:clamp(36px,5vw,58px);max-width:20ch;margin:14px 0 18px}
+.art .dek{font:italic 400 clamp(19px,2vw,23px)/1.45 Newsreader,Georgia,serif;color:var(--mute);max-width:46ch;margin:0}
+.art .body{padding-bottom:40px}
+.art .body p{margin:0 0 18px}
+.art .body h2{font-size:30px;margin:44px 0 14px}
+.art .body ul{padding-left:20px;margin:0 0 18px}.art .body li{margin-bottom:6px}
+.note{font-size:14.5px;color:var(--mute);border-left:2px solid var(--line);padding-left:14px}
+.fig{margin:32px 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 20px 12px;position:relative}
+.fig .cap{font-size:13.5px;color:var(--mute);margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+
+.asof{font-size:13px;color:var(--mute);padding-bottom:16px;margin-top:-6px}.asof a{color:var(--mute)}
+.rcta{background:var(--card);padding:clamp(48px,6vw,72px) 0;margin:48px 0 -72px}
+.rcta h2{font-size:clamp(28px,3vw,38px);margin:8px 0 10px;max-width:24ch}.rcta p{color:var(--mute);max-width:56ch;margin:0 0 24px}
+.rcta .acts{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-block;background:var(--ink);color:var(--bg);text-decoration:none;padding:13px 22px;border-radius:999px;font-weight:500}
+
+.mh{padding:72px 0 28px}.mh h1{font-size:clamp(40px,5.6vw,68px);max-width:20ch;margin:14px 0 20px}
+.mh .lede{font-size:20px;max-width:60ch;color:var(--mute);margin:0}
+.lock{display:flex;gap:14px;align-items:flex-start;margin-top:28px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;max-width:760px;font-size:15px;background:#fbfaf6}
+.lock svg{flex:none;width:22px;height:22px;margin-top:2px;color:var(--acc)}.lock p{margin:0}.lock b{font-weight:600}
+.step{border-top:1px solid var(--line);padding:40px 0}.step h2{font-size:32px;margin:6px 0 18px}
+.sn{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+#drop{border:1.5px dashed #b9b4a6;border-radius:14px;padding:34px;text-align:center;transition:background .2s,border-color .2s}
+#drop.over{background:#ece9e0;border-color:var(--acc)}
+#drop p{margin:0 0 14px;color:var(--mute)}
+.fb{display:inline-block;cursor:pointer}.fb input{position:absolute;opacity:0;width:1px;height:1px}
+.or{margin:0 12px;color:var(--mute)}
+#lmsg{margin-top:14px;font-size:15px;min-height:1.5em}
+.fmt{font-size:14.5px;color:var(--mute);margin-top:18px;max-width:72ch}.fmt code{background:#ece9e0;padding:1px 5px;border-radius:4px;font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;max-width:880px}
+.grid label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}.grid label span{font-weight:400;color:var(--mute)}
+.grid select,.grid input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #c9c4b6;border-radius:9px;background:#fff;color:var(--ink)}
+.grid .hint{font-size:13.5px;color:var(--mute);margin:6px 0 0}
+#rerr{color:var(--bad);margin-top:12px;font-weight:500}
+.btn2{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:500;padding:11px 18px;border-radius:9px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none}
+.btn2:hover{background:var(--ink);color:var(--bg)}
+button.btn{font:inherit;font-size:15px;font-weight:500;cursor:pointer;border:0}
+.rh{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end}
+.rmeta{font-size:14px;color:var(--mute);margin:6px 0 0}.rmeta code{font-size:13px}
+.ov{margin:24px 0 8px;padding:22px 24px;border-radius:14px;display:flex;gap:18px;align-items:center;background:#ece9e0}
+.ov p{margin:0;font:400 22px/1.35 Newsreader,Georgia,serif}
+.ov.red{background:#f3e3dd}.ov.amber{background:#f3eadb}.ov.green{background:#e3eee6}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap;background:#fff}
+.pill i{font-style:normal;font-size:11px}
+.pill.green{color:var(--ok)}.pill.amber{color:var(--warn)}.pill.red{color:var(--bad)}.pill.na{color:var(--mute)}
+#checks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0 10px}
+.ck{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fbfaf6;border-top:3px solid var(--line)}
+.ck.red{border-top-color:var(--bad)}.ck.amber{border-top-color:var(--warn)}.ck.green{border-top-color:var(--ok)}
+.ckh{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.cid{font-size:12px;color:var(--mute);font-weight:600}
+.ck h3{font:600 16px "Instrument Sans",sans-serif;margin:12px 0 6px}.cv{margin:0;font-size:14.5px}.cp{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
+.chart{border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;background:#fbfaf6}
+.chart h3{font:600 16px "Instrument Sans",sans-serif;margin:0}.chart .sub{font-size:13.5px;color:var(--mute);margin:4px 0 8px}
+.chart svg{width:100%;height:auto;display:block;font-family:"Instrument Sans",sans-serif}
+.gr{stroke:#e3dfd4;stroke-width:1}.ax{font-size:11.5px;fill:#6f6c65}.bz{fill:#ece9e0;opacity:.55}
+.th{stroke-width:1.5;stroke-dasharray:4 4}.th.a{stroke:var(--warn)}.th.r{stroke:var(--bad)}.th.n{stroke:#8c887e}
+.m{stroke:#fbfaf6;stroke-width:1}.m.mb{fill:#c9c5ba}.m.cur{fill:var(--acc)}.m.green{fill:var(--acc)}.m.amber{fill:var(--warn)}.m.red{fill:var(--bad)}.m.na{fill:#c9c5ba}
+.ln{fill:none;stroke:var(--acc);stroke-width:2}.ln.ex{stroke:#9a968c;stroke-dasharray:5 4}
+.dt{stroke:#fbfaf6;stroke-width:2;fill:var(--acc)}.dt.mb{fill:#9a968c}.dt.amber{fill:var(--warn)}.dt.red{fill:var(--bad)}.dt.na{fill:#9a968c}
+.hit{fill:transparent;cursor:default}.lb{font-size:12px;fill:var(--ink);font-weight:600}.lb.mu{fill:#6f6c65;font-weight:400}
+.lg2{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:0 0 6px}.lg2 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#tip{position:fixed;z-index:20;pointer-events:none;background:#151413;color:#f3efe6;font-size:13px;line-height:1.4;padding:8px 10px;border-radius:8px;max-width:260px}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:10px}
+table.t th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:1px solid var(--ink);padding:8px 10px 8px 0}
+table.t td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;font-variant-numeric:tabular-nums}
+table.t tr.b td{color:#77736a}.mu{color:var(--mute);font-size:12.5px}
+.tw{overflow-x:auto}
+details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:600}
+.acts2{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.bmk{margin-top:30px;padding:22px 24px;border:1px solid var(--line);border-radius:14px;max-width:880px}
+.bmk h3{font-size:24px;margin:0 0 8px}.bmk p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.bmk .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.bmk select{font:inherit;font-size:15px;padding:9px 10px;border:1px solid #c9c4b6;border-radius:9px;background:#fff}
+#bmMsg{font-size:14px;margin-top:10px}
+.isnt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;max-width:980px}
+.isnt h3{font-size:24px;margin-bottom:10px}.isnt ul{margin:0;padding-left:18px;color:var(--mute)}.isnt li{margin-bottom:6px}
+.pr{display:none}
+@media(max-width:1000px){#checks{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}}
+@media(max-width:640px){.grid,.isnt{grid-template-columns:1fr}#checks{grid-template-columns:1fr}.ov{flex-direction:column;align-items:flex-start}.ov p{font-size:19px}#drop{padding:24px 16px}}
+@media print{
+ nav,footer,.mh,#load,#map,.acts2,.bmk,.isnt,#tip,.noprint{display:none!important}
+ body{background:#fff;font-size:12px}.w{max-width:none;padding:0}
+ #out{display:block!important;border:0;padding:0}.pr{display:block;margin-bottom:10px}
+ .ck,.chart{break-inside:avoid;background:#fff}.charts{grid-template-columns:1fr 1fr;gap:12px}#checks{grid-template-columns:repeat(5,1fr);gap:8px}
+ .ov p{font-size:16px} details.more2{display:block} details.more2>*{display:block}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+.fp code.h{word-break:break-all;font-size:12.5px}.fp td:first-child{white-space:nowrap}@media(max-width:640px){.fp td:first-child{white-space:normal;word-break:break-all;width:34%}.fp code.h{font-size:11px}}
+.pnav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pg{border:1px solid var(--line);border-radius:14px;padding:30px;background:#fff;margin-top:18px}
+.ph1{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}
+.pg h2{font-size:30px;margin:4px 0 14px}.pg h4{font:600 15px "Instrument Sans",sans-serif;margin:0 0 6px}
+.pg label{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.pmeta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:8px}
+.pg select,.pg input{font:inherit;font-size:15px;padding:5px 8px;border:1px solid #c9c4b6;border-radius:6px;background:#fff}
+.ed{display:inline-block;min-width:150px;background:#f0ede4;padding:3px 8px;border-radius:5px;border-bottom:1px solid #b9b4a6;outline:none;min-height:1.6em}
+.ed:focus{background:#e7f0f0}.ed:empty:before{content:attr(data-ph);color:#9a968c}
+.ed.big{min-width:320px;font-size:inherit}.ed.box{display:block;min-height:64px;margin:0 0 12px;font-size:15px}
+.pch{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.pch svg{width:100%;height:auto}
+.dm{font-size:13.5px;color:var(--mute)}.dm code{word-break:break-all;font-size:12px}
+.dcard{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:16px 18px;margin-bottom:14px}.dcard.red{border-left-color:var(--bad)}
+.dh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.drow{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:30px 0 18px}.sign .line{display:block;border-bottom:1px solid var(--ink);height:44px;margin-bottom:6px}
+@media(max-width:700px){.pmeta,.pch,.drow,.sign{grid-template-columns:1fr}.pg{padding:18px}}
+@media print{
+ body.packprint #out,body.packprint .pnav,body.packprint #offline{display:none!important}
+ body.packprint #pack{display:block!important;padding:0;border:0}
+ body.packprint .pg{border:0;padding:0;margin:0}body.packprint .pg2{break-before:page}
+ body.packprint #pack{border-top:0!important;font-size:11px}body.packprint .step{border-top:0!important}
+ body.packprint .pmeta{grid-template-columns:repeat(4,1fr)!important;gap:10px}
+ body.packprint .pch{grid-template-columns:1fr 1fr!important;gap:14px;margin:10px 0}
+ body.packprint .drow{grid-template-columns:1.3fr 1fr 1fr!important}
+ body.packprint .sign{grid-template-columns:1fr 1fr!important;margin:18px 0 10px}
+ body.packprint .pg h2{font-size:24px;margin:2px 0 8px}body.packprint .ov{margin:10px 0;padding:12px 16px}body.packprint .ov p{font-size:14px}
+ body.packprint table.t{font-size:11px;margin-top:4px}body.packprint table.t td,body.packprint table.t th{padding:4px 8px 4px 0}
+ body.packprint .dcard{padding:10px 14px;margin-bottom:10px}body.packprint .ed.box{min-height:56px;margin-bottom:6px}
+ body.packprint input::-webkit-calendar-picker-indicator{display:none}
+ .ed{background:none!important}.ed:empty:before{content:""}.ed.box{border:1px solid #bbb;min-height:80px}
+ #offline{display:none!important}
+}
+main{padding-bottom:40px}.offh{border-bottom:1px solid var(--line)}.offh .w{display:flex;justify-content:space-between;align-items:center;height:60px}.offh b{font:500 24px Newsreader,Georgia,serif}</style></head><body>
+<header class="offh"><div class="w"><b>✦ Angelos</b><span class="meta">offline · monitor 0.2 · ACM-1 draft 0.1</span></div></header>
+<main><div class="w">
+<header class="mh">
+<span class="kick">Angelos Monitor · offline edition</span>
+<h1>Check a credit model in two minutes.</h1>
+<p class="lede">Load a file of past decisions: date, score and, where known, whether the loan went bad. Monitor runs the five ACM-1 checks a model risk committee asks about: data quality, population stability, rank-ordering, calibration and fair access.</p>
+<div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><p><b>Your file never leaves this device.</b> This is the offline edition: a single file that runs from your disk with no internet connection. Its security policy blocks it from sending data anywhere, including to us. That is set in the page’s code, where your security team can check it.</p></div>
+</header>
+
+<section class="step" id="load">
+<span class="sn">Step 1</span><h2>Load your file</h2>
+<div id="drop"><p>Drop a CSV or Excel (.xlsx) file here</p>
+<label class="btn fb">Choose a file<input type="file" id="file" accept=".csv,.txt,.tsv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+<div id="lmsg" role="status" aria-live="polite"></div></div>
+<p class="fmt">Excel files are read from the first sheet. One row per application or loan. You need a <code>date</code> column (any common format, or a label such as <code>2024Q1</code>) and a <code>score</code> column (points or a probability of default). Add an <code>outcome</code> column (1 = went bad, 0 = good, blank = not yet known) to check rank-ordering and calibration. You can also add a segment, such as region or gender, for the fair-access check. </p>
+</section>
+
+<section class="step" id="map" hidden>
+<span class="sn">Step 2</span><h2>Tell Monitor what the columns mean</h2>
+<div class="grid">
+<div><label for="mDate">Date</label><select id="mDate"></select><p class="hint" id="mInfo"></p></div>
+<div><label for="mScore">Score</label><select id="mScore"></select></div>
+<div><label for="mType">The score is</label><select id="mType"><option value="hi">Points, higher means safer</option><option value="lo">Points, higher means riskier</option><option value="pd">A probability of default, 0 to 1</option></select></div>
+<div><label for="mOut">Outcome <span>(1 = bad, 0 = good, blank = not yet known)</span></label><select id="mOut"></select></div>
+<div><label for="mBase">Baseline ends</label><select id="mBase"></select><p class="hint">Months up to here are the reference: what the model looked like when it was approved or last validated.</p></div>
+<div><label for="mSeg">Segment <span>(optional)</span></label><select id="mSeg"></select></div>
+<div><label for="mCut">Approval cut-off <span>(optional, needed for fair access)</span></label><input id="mCut" inputmode="decimal" placeholder="e.g. 600 or 0.08"><p class="hint">Applicants on the safe side of this score are counted as approved.</p></div>
+</div>
+<div class="acts2"><button class="btn" id="runb" type="button">Run the checks</button></div>
+<div id="rerr" role="alert"></div>
+</section>
+
+<section class="step" id="out" hidden>
+<div class="pr"><b>Angelos Monitor report</b> · ACM-1 draft 0.1 · getangelos.com/monitor</div>
+<div class="rh"><div><span class="sn">Result</span><h2 style="margin-bottom:0">What the model is doing now</h2>
+<p class="rmeta" id="rFile"></p><p class="rmeta">Run <span id="rWhen"></span> · file fingerprint (SHA-256) <code id="rHash"></code></p></div></div>
+<div id="ov" class="ov"></div>
+<div id="checks"></div>
+<div class="charts">
+<div class="chart"><h3>Is the population changing?</h3><p class="sub">Population stability index of the score against the baseline. Watch from 0.10, breach from 0.25.</p><div id="cPSI"></div></div>
+<div class="chart"><h3>Does the score still rank risk?</h3><p class="sub">Gini coefficient each month, where outcomes are known. A drop counts only if it is larger than sampling noise.</p><div id="cGini"></div></div>
+<div class="chart"><h3>Are losses running ahead of plan?</h3><p class="sub">Bad rate against what the baseline relationship between score and outcome predicts for that month’s applicants.</p><div id="cCal"></div></div>
+<div class="chart"><h3>Where the applicants now fall</h3><p class="lg2"><span><i style="background:#c9c5ba"></i>Baseline</span><span><i style="background:var(--acc)"></i><span id="dLab"></span></span></p><div id="cDist"></div></div>
+</div>
+<div id="segw" hidden><h3 style="font-size:24px;margin:34px 0 0">By segment: <span id="segT"></span></h3><div class="tw"><table class="t" id="seg"></table></div></div>
+<details class="more2" open><summary>Every month, in numbers</summary><div class="tw"><table class="t" id="tbl"></table></div></details>
+<p class="fmt" id="dqn"></p>
+<p class="fmt">These are statistical checks of the model’s behaviour, not a validation opinion. A breach means a person should look, not that the model is wrong. Thresholds and methods are set out in <a href="https://getangelos.com/standard.html">ACM-1</a>.</p>
+<div class="acts2"><button class="btn" id="cpack" type="button">Make the committee pack</button><button class="btn2" id="pdf" type="button">Save as PDF</button><button class="btn2" id="ev" type="button">Download evidence file</button><a class="btn2" href="https://getangelos.com/monitor/verify.html">Verify an evidence file</a><a class="btn2" href="https://getangelos.com/plans.html">Run this every month for you</a></div>
+<div class="bmk"><h3>Help build the benchmark (optional)</h3><p>A file with aggregate figures only: stability, Gini change and actual over expected by month after the baseline. It holds no rows, scores, dates or names. Nothing is sent: you choose whether to email it. Contributors get the benchmark report when it is published.</p>
+<div class="row"><select id="bmInd" aria-label="Lender type"><option>Bank</option><option>NBFC</option><option>Small finance bank</option><option>Co-operative bank</option><option>Fintech lender</option><option>Other</option></select><select id="bmProd" aria-label="Product"><option>Personal loan</option><option>Credit card</option><option>Microfinance</option><option>Gold loan</option><option>Two-wheeler or auto</option><option>Home loan</option><option>MSME</option><option>Other</option></select><button class="btn2" id="bm" type="button">Save contribution file</button></div><p id="bmMsg" role="status"></p></div>
+</section>
+
+<section class="step">
+<div class="isnt">
+<div><h3>What Monitor does</h3><ul><li>Checks any scoring model from its scores and outcomes alone, so it works on vendor models whose internals you cannot see.</li><li>Uses outcomes only once they are known, and checks drift from the first day.</li><li>Gives every run a fingerprint of the input file and an evidence file, so an auditor can confirm what was checked.</li><li>Works offline, on files up to a few hundred thousand rows. A bank with no internet on its network can use the <a href="#offline">offline edition</a>.</li></ul></div>
+<div><h3>What it does not do</h3><ul><li>It does not replace an independent validation or a signed opinion. Those are <a href="https://getangelos.com/plans.html">Angelos Verify</a>.</li><li>It does not see your model’s inputs, so it cannot say why a score moved, only that it did.</li><li>It does not store anything. Close the tab and the data is gone.</li><li>It is a draft tool against a draft standard. Tell us what is wrong at <a href="mailto:hello@getangelos.com">hello@getangelos.com</a>.</li></ul></div>
+</div>
+</section>
+<section class="step" id="pack" hidden></section>
+
+</div></main><div id="tip" hidden></div>
+<script>/* Angelos Monitor engine, ACM-1 draft 0.1.
+   Runs entirely in the browser (or Node for tests). No network access. */
+(function (root) {
+  "use strict";
+  const VERSION = "monitor 0.2 · ACM-1 draft 0.1";
+
+  // ---------- CSV ----------
+  function parseCSV(text) {
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    const first = text.slice(0, text.indexOf("\n") > 0 ? text.indexOf("\n") : text.length);
+    const cands = [",", ";", "\t", "|"];
+    let delim = ",", best = -1;
+    for (const c of cands) { const n = first.split(c).length; if (n > best) { best = n; delim = c; } }
+    const rows = []; let row = [], f = "", q = false, i = 0; const L = text.length;
+    while (i < L) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i += 2; continue; } q = false; i++; continue; }
+        f += ch; i++; continue;
+      }
+      if (ch === '"') { q = true; i++; continue; }
+      if (ch === delim) { row.push(f); f = ""; i++; continue; }
+      if (ch === "\r") { i++; continue; }
+      if (ch === "\n") { row.push(f); rows.push(row); row = []; f = ""; i++; continue; }
+      f += ch; i++;
+    }
+    if (f !== "" || row.length) { row.push(f); rows.push(row); }
+    while (rows.length && rows[rows.length - 1].every(v => v.trim() === "")) rows.pop();
+    if (!rows.length) throw new Error("The file is empty.");
+    const header = rows[0].map(h => h.trim());
+    return { header, rows: rows.slice(1), delim };
+  }
+
+  // ---------- periods ----------
+  function toPeriod(v) {
+    v = (v || "").trim();
+    if (!v) return null;
+    let m;
+    if ((m = v.match(/^(\d{4})-(\d{1,2})(?:-\d{1,2})?(?:[ T].*)?$/))) return m[1] + "-" + m[2].padStart(2, "0");
+    if ((m = v.match(/^(\d{4})\/(\d{1,2})(?:\/\d{1,2})?$/))) return m[1] + "-" + m[2].padStart(2, "0");
+    if ((m = v.match(/^\d{1,2}[\/.-](\d{1,2})[\/.-](\d{4})(?:[ T].*)?$/))) return m[2] + "-" + m[1].padStart(2, "0");
+    if ((m = v.match(/^(\d{4})(\d{2})(\d{2})?$/))) return m[1] + "-" + m[2];
+    if (/^\d{5}(\.\d+)?$/.test(v) && +v > 20000 && +v < 80000) { const d = new Date(Math.round((+v - 25569) * 86400000)); return d.toISOString().slice(0, 7); } // Excel date serial
+    return v; // already a period label such as 2024Q1
+  }
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function label(p) { const m = /^(\d{4})-(\d{2})$/.exec(p); return m ? MONTHS[+m[2] - 1] + " " + m[1] : p; }
+
+  // ---------- statistics ----------
+  function quantileCuts(sorted, k) {
+    const cuts = [];
+    for (let j = 1; j < k; j++) {
+      const pos = (sorted.length - 1) * j / k, lo = Math.floor(pos), hi = Math.ceil(pos);
+      cuts.push(sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo));
+    }
+    return [...new Set(cuts)];
+  }
+  function bin(x, cuts) { let lo = 0, hi = cuts.length; while (lo < hi) { const m = (lo + hi) >> 1; if (x <= cuts[m]) hi = m; else lo = m + 1; } return lo; }
+  function shares(xs, cuts) { const c = new Array(cuts.length + 1).fill(0); for (const x of xs) c[bin(x, cuts)]++; return c.map(v => v / xs.length); }
+  function psi(base, cur) { let s = 0; for (let i = 0; i < base.length; i++) { const b = Math.max(base[i], 1e-4), c = Math.max(cur[i], 1e-4); s += (c - b) * Math.log(c / b); } return s; }
+
+  // AUC where "good" should receive the higher risk-adjusted value. s = orientated score (higher = safer).
+  function aucKs(s, y) {
+    const idx = s.map((v, i) => i).sort((a, b) => s[a] - s[b]);
+    let nB = 0, nG = 0; for (const v of y) v ? nB++ : nG++;
+    if (!nB || !nG) return null;
+    // rank sum of goods (average ranks for ties)
+    let r = 0, i = 0, rankSumG = 0, cb = 0, cg = 0, ks = 0;
+    while (i < idx.length) {
+      let j = i; while (j + 1 < idx.length && s[idx[j + 1]] === s[idx[i]]) j++;
+      const avg = (i + j + 2) / 2;
+      for (let k = i; k <= j; k++) { if (y[idx[k]]) cb++; else { cg++; rankSumG += avg; } }
+      ks = Math.max(ks, Math.abs(cb / nB - cg / nG));
+      i = j + 1;
+    }
+    const auc = (rankSumG - nG * (nG + 1) / 2) / (nG * nB);
+    const q1 = auc / (2 - auc), q2 = 2 * auc * auc / (1 + auc);
+    const se = Math.sqrt((auc * (1 - auc) + (nG - 1) * (q1 - auc * auc) + (nB - 1) * (q2 - auc * auc)) / (nG * nB));
+    return { auc, gini: 2 * auc - 1, giniSE: 2 * se, ks, nBad: nB, nGood: nG };
+  }
+
+  // ---------- thresholds (ACM-1 draft 0.1) ----------
+  const T = {
+    dq: { amber: 0.01, red: 0.05 },
+    psi: { amber: 0.10, red: 0.25 },
+    gini: { amber: 0.05, red: 0.10 },           // absolute drop from baseline, in Gini units
+    cal: { amber: [0.90, 1.11], red: [0.80, 1.25] }, // actual / expected, only when significant
+    air: { amber: 0.80, red: 0.70 },            // lowest / highest approval rate across segments
+    minRows: 100, minClass: 30
+  };
+  const RANK = { green: 0, amber: 1, red: 2, na: -1 };
+  const worst = a => a.reduce((w, s) => RANK[s] > RANK[w] ? s : w, "na");
+
+  // ---------- main ----------
+  /* cfg: {score, outcome, period, segment?, scoreType:'points'|'pd', higherIsSafer:bool, baselineEnd, threshold?} */
+  function run(parsed, cfg) {
+    const H = parsed.header, col = n => H.indexOf(n);
+    const ci = col(cfg.score), oi = col(cfg.outcome), pi = col(cfg.period), si = cfg.segment ? col(cfg.segment) : -1;
+    if (ci < 0 || pi < 0) throw new Error("Choose the score and date columns.");
+    const pd = cfg.scoreType === "pd";
+    const safer = pd ? false : !!cfg.higherIsSafer;
+    const issues = { badScore: 0, badOutcome: 0, badPeriod: 0, pdRange: 0 };
+    const recs = [];
+    for (const r of parsed.rows) {
+      const p = toPeriod(r[pi]); if (!p) { issues.badPeriod++; continue; }
+      const raw = (r[ci] || "").trim().replace(/,/g, "");
+      const x = raw === "" ? NaN : Number(raw);
+      let y = null;
+      if (oi >= 0) {
+        const o = (r[oi] || "").trim().toLowerCase();
+        if (o === "1" || o === "1.0" || o === "true" || o === "yes" || o === "bad") y = 1;
+        else if (o === "0" || o === "0.0" || o === "false" || o === "no" || o === "good") y = 0;
+        else if (o !== "" && o !== "na" && o !== "nan" && o !== "null") issues.badOutcome++;
+      }
+      if (!isFinite(x)) { issues.badScore++; recs.push({ p, x: NaN, y, g: si >= 0 ? (r[si] || "").trim() || "(blank)" : null }); continue; }
+      if (pd && (x < 0 || x > 1)) issues.pdRange++;
+      recs.push({ p, x, y, g: si >= 0 ? (r[si] || "").trim() || "(blank)" : null });
+    }
+    const periods = [...new Set(recs.map(r => r.p))].sort();
+    if (periods.length < 2) throw new Error("Need at least two months of data to compare.");
+    const bEnd = cfg.baselineEnd || periods[Math.max(0, Math.floor(periods.length / 3) - 1)];
+    const isBase = p => p <= bEnd;
+    const good = recs.filter(r => isFinite(r.x));
+    const o = r => safer ? r.x : -r.x;  // orientated: higher = safer
+    const base = good.filter(r => isBase(r.p));
+    if (base.length < T.minRows) throw new Error(`The baseline (up to ${label(bEnd)}) has only ${base.length} usable rows; choose a later baseline end.`);
+    const bs = base.map(r => r.x).sort((a, b) => a - b);
+    const cuts = quantileCuts(bs, 10);
+    const bShare = shares(base.map(r => r.x), cuts);
+    // baseline bad rate per band (for expected bad rate on points scores)
+    const bandN = new Array(cuts.length + 1).fill(0), bandB = new Array(cuts.length + 1).fill(0);
+    for (const r of base) if (r.y !== null) { const k = bin(r.x, cuts); bandN[k]++; bandB[k] += r.y; }
+    const bandRate = bandN.map((n, k) => n ? bandB[k] / n : null);
+    const baseKnown = base.filter(r => r.y !== null);
+    const baseBadRate = baseKnown.length ? baseKnown.reduce((s, r) => s + r.y, 0) / baseKnown.length : null;
+    const bPerf = baseKnown.length ? aucKs(baseKnown.map(o), baseKnown.map(r => r.y)) : null;
+    const approve = r => cfg.threshold == null || cfg.threshold === "" ? null : (safer ? r.x >= +cfg.threshold : r.x <= +cfg.threshold);
+
+    const out = [];
+    for (const p of periods) {
+      const all = recs.filter(r => r.p === p), rs = all.filter(r => isFinite(r.x));
+      const row = { period: p, label: label(p), baseline: isBase(p), n: all.length, nScored: rs.length };
+      row.dq = all.length ? (all.length - rs.length) / all.length : 0;
+      row.dqStatus = row.dq >= T.dq.red ? "red" : row.dq >= T.dq.amber ? "amber" : "green";
+      row.meanScore = rs.length ? rs.reduce((s, r) => s + r.x, 0) / rs.length : null;
+      if (rs.length >= T.minRows) {
+        row.shares = shares(rs.map(r => r.x), cuts);
+        row.psi = psi(bShare, row.shares);
+        row.psiStatus = row.baseline ? "na" : row.psi >= T.psi.red ? "red" : row.psi >= T.psi.amber ? "amber" : "green";
+      } else { row.psi = null; row.psiStatus = "na"; }
+      const known = rs.filter(r => r.y !== null);
+      row.nKnown = known.length;
+      row.badRate = known.length ? known.reduce((s, r) => s + r.y, 0) / known.length : null;
+      const perf = known.length ? aucKs(known.map(o), known.map(r => r.y)) : null;
+      if (perf && perf.nBad >= T.minClass && perf.nGood >= T.minClass) {
+        row.gini = perf.gini; row.giniSE = perf.giniSE; row.ks = perf.ks;
+        const drop = bPerf ? bPerf.gini - perf.gini : null;
+        row.giniDrop = drop;
+        const sig = drop != null && drop > 1.96 * Math.sqrt(perf.giniSE ** 2 + bPerf.giniSE ** 2);
+        row.giniSig = sig;
+        row.giniStatus = row.baseline || drop == null ? "na" : sig && drop >= T.gini.red ? "red" : sig && drop >= T.gini.amber ? "amber" : "green";
+      } else { row.gini = null; row.giniStatus = "na"; }
+      // expected bad rate
+      if (known.length >= T.minRows) {
+        let E;
+        if (pd) E = known.reduce((s, r) => s + r.x, 0) / known.length;
+        else { let s = 0, n = 0; for (const r of known) { const br = bandRate[bin(r.x, cuts)]; if (br !== null) { s += br; n++; } } E = n ? s / n : null; }
+        if (E && E > 0 && E < 1) {
+          row.expected = E; row.ae = row.badRate / E;
+          const z = (row.badRate - E) / Math.sqrt(E * (1 - E) / known.length); row.z = z;
+          const sig = Math.abs(z) >= 1.96, out_ = (b) => row.ae < b[0] || row.ae > b[1];
+          row.calStatus = (row.baseline && !pd) ? "na" : sig && out_(T.cal.red) ? "red" : sig && out_(T.cal.amber) ? "amber" : "green";
+        } else row.calStatus = "na";
+      } else row.calStatus = "na";
+      // segments
+      if (si >= 0) {
+        const segs = {};
+        for (const r of rs) { (segs[r.g] = segs[r.g] || { n: 0, appr: 0, bad: 0, known: 0 }); const s = segs[r.g]; s.n++; const a = approve(r); if (a) s.appr++; if (r.y !== null) { s.known++; s.bad += r.y; } }
+        row.segments = segs;
+        if (cfg.threshold !== "" && cfg.threshold != null) {
+          const rates = Object.values(segs).filter(s => s.n >= 50).map(s => s.appr / s.n);
+          if (rates.length >= 2 && Math.max(...rates) > 0) {
+            row.air = Math.min(...rates) / Math.max(...rates);
+            row.airStatus = row.air < T.air.red ? "red" : row.air < T.air.amber ? "amber" : "green";
+          } else row.airStatus = "na";
+        } else row.airStatus = "na";
+      } else row.airStatus = "na";
+      if (cfg.threshold !== "" && cfg.threshold != null && rs.length) row.approval = rs.filter(approve).length / rs.length;
+      out.push(row);
+    }
+
+    const after = out.filter(r => !r.baseline);
+    const lastWith = k => [...after].reverse().find(r => r[k] !== "na" && r[k] !== undefined);
+    const checks = [
+      { id: "ACM-1 M1", name: "Data quality", key: "dqStatus", row: after[after.length - 1], value: r => r.dq === 0 ? "Every row has a usable score" : pct(r.dq) + " of rows unscored" },
+      { id: "ACM-1 M2", name: "Population stability", key: "psiStatus", row: lastWith("psiStatus"), value: r => "PSI " + r.psi.toFixed(3) },
+      { id: "ACM-1 M3", name: "Rank-ordering", key: "giniStatus", row: lastWith("giniStatus"), value: r => `Gini ${(r.gini * 100).toFixed(1)} vs ${(bPerf.gini * 100).toFixed(1)} at baseline` },
+      { id: "ACM-1 M4", name: "Calibration", key: "calStatus", row: lastWith("calStatus"), value: r => `actual ${pct(r.badRate)} vs expected ${pct(r.expected)} (×${r.ae.toFixed(2)})` },
+      { id: "ACM-1 M5", name: "Fair access", key: "airStatus", row: lastWith("airStatus"), value: r => `lowest approval rate is ${(r.air * 100).toFixed(0)}% of highest` }
+    ].map(c => ({ ...c, status: c.row ? c.row[c.key] : "na", value: c.row ? c.value(c.row) : "not enough data", period: c.row ? c.row.label : "" }));
+    // first month each check went red/amber
+    for (const c of checks) {
+      const f = after.find(r => r[c.key] === "amber" || r[c.key] === "red");
+      c.firstFlag = f ? f.label : null;
+    }
+    const overall = worst(checks.map(c => c.status));
+    return {
+      version: VERSION, cfg: { ...cfg, baselineEnd: bEnd }, thresholds: T, issues,
+      rows: out, cuts, baseShare: bShare, baseBadRate, baseGini: bPerf ? bPerf.gini : null, baseGiniSE: bPerf ? bPerf.giniSE : null,
+      nRows: recs.length, nBaseline: base.length, firstPeriod: periods[0], lastPeriod: periods[periods.length - 1],
+      checks, overall
+    };
+  }
+  function pct(x) { return x == null ? "–" : (x * 100).toFixed(x < 0.1 ? 2 : 1) + "%"; }
+
+  const api = { parseCSV, toPeriod, label, run, psi, aucKs, quantileCuts, VERSION, T, pct };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AngelosEngine = api;
+})(typeof self !== "undefined" ? self : this);
+</script><script>/* Angelos Monitor: a small Excel (.xlsx) reader with no outside code.
+   Reads the first worksheet into {header, rows} with every cell as text. Dates become YYYY-MM-DD. */
+(function (root) {
+  "use strict";
+  const u16 = (b, o) => b[o] | (b[o + 1] << 8);
+  const u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+
+  async function inflate(bytes) {
+    const ds = new DecompressionStream("deflate-raw");
+    const out = new Response(new Blob([bytes]).stream().pipeThrough(ds));
+    return new Uint8Array(await out.arrayBuffer());
+  }
+  async function unzip(buf) {
+    const b = new Uint8Array(buf), files = {};
+    let e = b.length - 22;
+    while (e >= 0 && u32(b, e) !== 0x06054b50) e--;
+    if (e < 0) throw new Error("This does not look like an Excel (.xlsx) file.");
+    const n = u16(b, e + 10); let p = u32(b, e + 16);
+    for (let i = 0; i < n; i++) {
+      if (u32(b, p) !== 0x02014b50) throw new Error("The Excel file is damaged.");
+      const method = u16(b, p + 10), csize = u32(b, p + 20), nl = u16(b, p + 28), xl = u16(b, p + 30), cl = u16(b, p + 32), lo = u32(b, p + 42);
+      const name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl));
+      files[name] = { method, csize, lo };
+      p += 46 + nl + xl + cl;
+    }
+    return {
+      has: n => !!files[n],
+      async text(name) {
+        const f = files[name]; if (!f) return null;
+        const start = f.lo + 30 + u16(b, f.lo + 26) + u16(b, f.lo + 28);
+        const data = b.subarray(start, start + f.csize);
+        const raw = f.method === 0 ? data : f.method === 8 ? await inflate(data) : null;
+        if (!raw) throw new Error("The Excel file uses a compression this reader does not support.");
+        return new TextDecoder().decode(raw);
+      }
+    };
+  }
+  const ent = s => s.replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-f]+);/gi, (m, c) => ({ lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" }[c.toLowerCase()] || (c[1] === "x" || c[1] === "X" ? String.fromCodePoint(parseInt(c.slice(2), 16)) : String.fromCodePoint(+c.slice(1)))));
+  const texts = x => { let s = "", m; const re = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g; while ((m = re.exec(x))) s += m[1]; return ent(s); };
+  const colIdx = ref => { let n = 0; for (const ch of ref.replace(/\d+/g, "")) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  const BUILTIN_DATE = new Set([14, 15, 16, 17, 18, 19, 20, 21, 22, 45, 46, 47]);
+  function serialToISO(v, date1904) {
+    const ms = Math.round((+v + (date1904 ? 1462 : 0) - 25569) * 86400000);
+    const d = new Date(ms); if (isNaN(d)) return String(v);
+    return d.toISOString().slice(0, 10);
+  }
+
+  async function readXLSX(buf) {
+    if (typeof DecompressionStream === "undefined") throw new Error("This browser cannot open Excel files. Save the sheet as CSV, or use a recent Chrome, Edge, Firefox or Safari.");
+    const z = await unzip(buf);
+    const wb = await z.text("xl/workbook.xml");
+    if (!wb) throw new Error("This does not look like an Excel (.xlsx) file.");
+    const date1904 = /date1904="(1|true)"/.test(wb);
+    const first = /<sheet\b[^>]*?r:id="([^"]+)"/.exec(wb) || /<sheet\b[^>]*?\bid="([^"]+)"/.exec(wb);
+    let path = "xl/worksheets/sheet1.xml";
+    const rels = await z.text("xl/_rels/workbook.xml.rels");
+    if (first && rels) {
+      const re = new RegExp(`<Relationship\\b[^>]*Id="${first[1]}"[^>]*>`), r = re.exec(rels);
+      const t = r && /Target="([^"]+)"/.exec(r[0]);
+      if (t) path = t[1].startsWith("/") ? t[1].slice(1) : "xl/" + t[1].replace(/^\.\//, "");
+    }
+    const sheetName = (/<sheet\b[^>]*name="([^"]+)"/.exec(wb) || [])[1] || "Sheet1";
+    // shared strings
+    const ss = [], sx = await z.text("xl/sharedStrings.xml");
+    if (sx) { let m; const re = /<si>([\s\S]*?)<\/si>/g; while ((m = re.exec(sx))) ss.push(texts(m[1])); }
+    // date styles
+    const dateStyle = new Set(), st = await z.text("xl/styles.xml");
+    if (st) {
+      const custom = {}; let m; const nf = /<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g;
+      while ((m = nf.exec(st))) { const code = ent(m[2]).replace(/"[^"]*"|\[[^\]]*\]|\\./g, ""); custom[m[1]] = /[dmy]/i.test(code) && !/^[#0.,%\s]+$/.test(code); }
+      const xfs = /<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(st);
+      if (xfs) { let i = 0; const xr = /<xf\b([^>]*)\/?>/g; while ((m = xr.exec(xfs[1]))) { const id = +((/numFmtId="(\d+)"/.exec(m[1]) || [0, 0])[1]); if (BUILTIN_DATE.has(id) || custom[id]) dateStyle.add(i); i++; } }
+    }
+    const sheet = await z.text(path);
+    if (!sheet) throw new Error("Could not find the first worksheet in this file.");
+    const grid = []; let m; const rowRe = /<row\b[^>]*>([\s\S]*?)<\/row>/g, cRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+    let width = 0;
+    while ((m = rowRe.exec(sheet))) {
+      const row = []; let c, auto = 0; cRe.lastIndex = 0;
+      while ((c = cRe.exec(m[1]))) {
+        const a = c[1], inner = c[2] || "";
+        const ref = /\br="([A-Z]+)\d+"/.exec(a), t = (/\bt="(\w+)"/.exec(a) || [])[1] || "n", s = +((/\bs="(\d+)"/.exec(a) || [0, 0])[1]);
+        const idx = ref ? colIdx(ref[1]) : auto; auto = idx + 1;
+        const v = /<v>([\s\S]*?)<\/v>/.exec(inner); let val = "";
+        if (t === "s") val = v ? ss[+v[1]] ?? "" : "";
+        else if (t === "inlineStr") val = texts(inner);
+        else if (t === "b") val = v ? (v[1] === "1" ? "1" : "0") : "";
+        else if (t === "str" || t === "e") val = v ? ent(v[1]) : "";
+        else val = v ? v[1] : "";
+        if (t === "n" && val !== "" && dateStyle.has(s)) val = serialToISO(val, date1904);
+        row[idx] = val;
+      }
+      for (let i = 0; i < row.length; i++) if (row[i] === undefined) row[i] = "";
+      width = Math.max(width, row.length);
+      grid.push(row);
+    }
+    while (grid.length && grid[0].every(v => String(v).trim() === "")) grid.shift();
+    while (grid.length && grid[grid.length - 1].every(v => String(v).trim() === "")) grid.pop();
+    if (!grid.length) throw new Error("The first worksheet is empty.");
+    const header = grid[0].map((h, i) => String(h).trim() || `column ${i + 1}`);
+    while (header.length < width) header.push(`column ${header.length + 1}`);
+    return { header, rows: grid.slice(1), delim: "xlsx", sheet: sheetName };
+  }
+  const api = { readXLSX };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AngelosXLSX = api;
+})(typeof self !== "undefined" ? self : this);
+</script><script>/* Angelos Monitor interface. Everything happens on this device. */
+(function () {
+  "use strict";
+  const E = window.AngelosEngine, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  let parsed = null, fileInfo = null, result = null;
+  const WORD = { green: "Pass", amber: "Watch", red: "Breach", na: "Not enough data" };
+  const ICON = { green: "●", amber: "▲", red: "■", na: "○" };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const pct = E.pct;
+
+  // ---------- loading ----------
+  async function sha256(buf) {
+    if (!crypto.subtle) return "unavailable";
+    const h = await crypto.subtle.digest("SHA-256", buf);
+    return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  async function loadText(text, name, size, buf, sample) {
+    try {
+      $("#lmsg").textContent = "Reading…";
+      await new Promise(r => setTimeout(r, 20));
+      parsed = E.parseCSV(text);
+      fileInfo = { name, size, rows: parsed.rows.length, sha256: await sha256(buf || new TextEncoder().encode(text)), sample: !!sample };
+      $("#lmsg").innerHTML = `<b>${esc(name)}</b> · ${parsed.rows.length.toLocaleString("en-IN")} rows · ${parsed.header.length} columns`;
+      mapping(sample);
+    } catch (e) { $("#lmsg").textContent = e.message; }
+  }
+  async function loadXLSX(buf, name, size) {
+    try {
+      $("#lmsg").textContent = "Opening the workbook…";
+      await new Promise(r => setTimeout(r, 20));
+      parsed = await window.AngelosXLSX.readXLSX(buf);
+      fileInfo = { name, size, rows: parsed.rows.length, sha256: await sha256(buf), sample: false, sheet: parsed.sheet };
+      $("#lmsg").innerHTML = `<b>${esc(name)}</b> · sheet “${esc(parsed.sheet)}” · ${parsed.rows.length.toLocaleString("en-IN")} rows · ${parsed.header.length} columns`;
+      mapping(false);
+    } catch (e) { $("#lmsg").textContent = e.message; }
+  }
+  function readFile(f) {
+    if (!f) return;
+    if (f.size > 200 * 1024 * 1024) { $("#lmsg").textContent = "This file is over 200 MB. Use a sample of up to a few hundred thousand rows."; return; }
+    if (/\.xls$/i.test(f.name)) { $("#lmsg").textContent = "This is the old .xls format. Open it in Excel and save it as .xlsx or CSV."; return; }
+    const r = new FileReader();
+    r.onload = () => { const buf = r.result; if (/\.xlsx$/i.test(f.name) || (new Uint8Array(buf)[0] === 0x50 && new Uint8Array(buf)[1] === 0x4b)) loadXLSX(buf, f.name, f.size); else loadText(new TextDecoder().decode(buf), f.name, f.size, buf, false); };
+    r.readAsArrayBuffer(f);
+  }
+  $("#file").addEventListener("change", e => readFile(e.target.files[0]));
+  const dz = $("#drop");
+  ["dragenter", "dragover"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove("over"); }));
+  dz.addEventListener("drop", e => readFile(e.dataTransfer.files[0]));
+  if ($("#sample")) $("#sample").addEventListener("click", () => {
+    const go = () => loadText(window.ANGELOS_SAMPLE, "northwind-personal-loans-simulated.csv", window.ANGELOS_SAMPLE.length, null, true);
+    if (window.ANGELOS_SAMPLE) return go();
+    $("#lmsg").textContent = "Loading the sample…";
+    const s = document.createElement("script"); s.src = "sample.js"; s.onload = go; document.head.appendChild(s);
+  });
+
+  // ---------- mapping ----------
+  function guess(re) { return parsed.header.find(h => re.test(h)) || ""; }
+  function opts(sel, list, val, blank) {
+    sel.innerHTML = (blank ? `<option value="">${blank}</option>` : "") + list.map(h => `<option${h === val ? " selected" : ""}>${esc(h)}</option>`).join("");
+  }
+  function mapping(sample) {
+    const H = parsed.header;
+    opts($("#mDate"), H, guess(/date|month|period|disburs|applic|vintage|time/i));
+    opts($("#mScore"), H, guess(/score|pd|prob|rating|grade/i));
+    opts($("#mOut"), H, guess(/default|bad|dpd|delinq|target|outcome|label|npa/i), "No outcomes yet");
+    opts($("#mSeg"), H, sample ? "gender" : "", "No segment check");
+    if (sample) { $("#mScore").value = "bureau_score"; $("#mType").value = "hi"; $("#mCut").value = "600"; }
+    else { $("#mCut").value = ""; autoType(); }
+    months();
+    if (sample) $("#mBase").value = "2026-06";
+    $("#map").hidden = false; $("#map").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function autoType() {
+    const i = parsed.header.indexOf($("#mScore").value); let lo = Infinity, hi = -Infinity;
+    for (const r of parsed.rows.slice(0, 2000)) { const x = +r[i]; if (isFinite(x)) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }
+    if (lo >= 0 && hi <= 1) $("#mType").value = "pd";
+  }
+  function months() {
+    const i = parsed.header.indexOf($("#mDate").value);
+    const ps = [...new Set(parsed.rows.map(r => E.toPeriod(r[i])).filter(Boolean))].sort();
+    $("#mBase").innerHTML = ps.slice(0, -1).map(p => `<option value="${esc(p)}">${esc(E.label(p))}</option>`).join("");
+    if (ps.length > 1) $("#mBase").value = ps[Math.max(0, Math.floor(ps.length / 3) - 1)];
+    $("#mInfo").textContent = ps.length ? `${ps.length} periods found, ${E.label(ps[0])} to ${E.label(ps[ps.length - 1])}` : "No dates recognised in this column";
+  }
+  $("#mDate").addEventListener("change", months);
+  $("#mScore").addEventListener("change", autoType);
+
+  $("#runb").addEventListener("click", () => {
+    const t = $("#mType").value;
+    const cfg = { period: $("#mDate").value, score: $("#mScore").value, outcome: $("#mOut").value, segment: $("#mSeg").value,
+      scoreType: t === "pd" ? "pd" : "points", higherIsSafer: t === "hi", baselineEnd: $("#mBase").value, threshold: $("#mCut").value.trim() };
+    try { $("#rerr").textContent = ""; result = E.run(parsed, cfg); result.file = fileInfo; result.ranAt = new Date().toISOString(); render(); }
+    catch (e) { $("#rerr").textContent = e.message; }
+  });
+
+  // ---------- charts ----------
+  const tip = $("#tip");
+  function bindTips(root) {
+    root.querySelectorAll("[data-tip]").forEach(el => {
+      el.addEventListener("pointerenter", () => { tip.innerHTML = el.getAttribute("data-tip"); tip.hidden = false; });
+      el.addEventListener("pointermove", e => { const w = tip.offsetWidth; tip.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+      el.addEventListener("pointerleave", () => tip.hidden = true);
+    });
+  }
+  const W = 640, Hh = 230, L = 46, R = 14, Tp = 16, B = 34;
+  function frame(rows, ymax, fmt, ticks) {
+    const n = rows.length, bw = (W - L - R) / n, Y = v => Tp + (Hh - Tp - B) * (1 - v / ymax);
+    let g = "";
+    for (const t of ticks) g += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="gr"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" class="ax">${fmt(t)}</text>`;
+    const step = Math.ceil(n / 8);
+    rows.forEach((r, i) => { if (i % step === 0 || i === n - 1) g += `<text x="${L + bw * i + bw / 2}" y="${Hh - 12}" text-anchor="middle" class="ax">${esc(r.label.replace(" 20", " ’"))}</text>`; });
+    const bEnd = rows.findIndex(r => !r.baseline);
+    if (bEnd > 0) g += `<rect x="${L}" y="${Tp}" width="${bw * bEnd}" height="${Hh - Tp - B}" class="bz"/><text x="${L + 6}" y="${Tp + 14}" class="ax">baseline</text>`;
+    return { g, bw, Y, X: i => L + bw * i + bw / 2 };
+  }
+  const svg = (inner, label) => `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(label)}">${inner}</svg>`;
+  function chartPSI(rows) {
+    const max = Math.max(0.3, ...rows.map(r => r.psi || 0)) * 1.1;
+    const f = frame(rows, max, v => v.toFixed(2), [0, 0.1, 0.25].filter(t => t < max));
+    let s = f.g + `<line x1="${L}" x2="${W - R}" y1="${f.Y(0.1)}" y2="${f.Y(0.1)}" class="th a"/><line x1="${L}" x2="${W - R}" y1="${f.Y(0.25)}" y2="${f.Y(0.25)}" class="th r"/>`;
+    rows.forEach((r, i) => { if (r.psi == null) return; const h = Math.max(1, f.Y(0) - f.Y(r.psi)); const w = Math.min(28, f.bw - 4);
+      s += `<rect x="${f.X(i) - w / 2}" y="${f.Y(r.psi)}" width="${w}" height="${h}" rx="3" class="m ${r.baseline ? "mb" : r.psiStatus}" data-tip="<b>${esc(r.label)}</b><br>PSI ${r.psi.toFixed(3)} · ${WORD[r.psiStatus]}<br>${r.nScored.toLocaleString("en-IN")} scored"/>`; });
+    return svg(s, "Population stability index by month");
+  }
+  function chartGini(res) {
+    const rows = res.rows, pts = rows.map((r, i) => [i, r.gini]).filter(p => p[1] != null);
+    if (!pts.length) return "<p class=note>Add an outcome column to see rank-ordering.</p>";
+    const max = Math.min(1, Math.max(...pts.map(p => p[1] + 0.1), res.baseGini + 0.15)), min = Math.max(0, Math.min(...pts.map(p => p[1] - 0.1)));
+    const f = frame(rows, max - min, v => ((v + min) * 100).toFixed(0), [0, 0.1, 0.2, 0.3, 0.4, 0.5].filter(t => t <= max - min));
+    const Y = v => f.Y(v - min);
+    let s = f.g + `<line x1="${L}" x2="${W - R}" y1="${Y(res.baseGini)}" y2="${Y(res.baseGini)}" class="th n"/><text x="${W - R}" y="${Y(res.baseGini) - 6}" text-anchor="end" class="ax">baseline ${(res.baseGini * 100).toFixed(1)}</text>`;
+    s += `<path d="${pts.map((p, k) => (k ? "L" : "M") + f.X(p[0]) + " " + Y(p[1])).join("")}" class="ln"/>`;
+    pts.forEach(p => { const r = rows[p[0]]; s += `<circle cx="${f.X(p[0])}" cy="${Y(p[1])}" r="5" class="dt ${r.baseline ? "mb" : r.giniStatus}" data-tip="<b>${esc(r.label)}</b><br>Gini ${(r.gini * 100).toFixed(1)} ± ${(1.96 * r.giniSE * 100).toFixed(1)}<br>${r.baseline ? "baseline month" : WORD[r.giniStatus]} · ${r.nKnown.toLocaleString("en-IN")} with outcomes"/><circle cx="${f.X(p[0])}" cy="${Y(p[1])}" r="14" class="hit" data-tip="<b>${esc(r.label)}</b><br>Gini ${(r.gini * 100).toFixed(1)} ± ${(1.96 * r.giniSE * 100).toFixed(1)}<br>${r.baseline ? "baseline month" : WORD[r.giniStatus]}"/>`; });
+    return svg(s, "Gini coefficient by month against baseline");
+  }
+  function chartCal(rows) {
+    const pts = rows.map((r, i) => [i, r.badRate, r.expected]).filter(p => p[1] != null && p[2] != null);
+    if (!pts.length) return "<p class=note>Add an outcome column to compare actual and expected bad rates.</p>";
+    const max = Math.max(...pts.map(p => Math.max(p[1], p[2]))) * 1.25;
+    const tk = [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5].filter(t => t < max);
+    const f = frame(rows, max, v => (v * 100).toFixed(0) + "%", tk);
+    let s = f.g;
+    s += `<path d="${pts.map((p, k) => (k ? "L" : "M") + f.X(p[0]) + " " + f.Y(p[2])).join("")}" class="ln ex"/>`;
+    s += `<path d="${pts.map((p, k) => (k ? "L" : "M") + f.X(p[0]) + " " + f.Y(p[1])).join("")}" class="ln"/>`;
+    pts.forEach(p => { const r = rows[p[0]]; const t = `<b>${esc(r.label)}</b><br>actual ${pct(r.badRate)} · expected ${pct(r.expected)}<br>${r.baseline ? "baseline month" : WORD[r.calStatus]}`;
+      s += `<circle cx="${f.X(p[0])}" cy="${f.Y(p[1])}" r="5" class="dt ${r.baseline ? "mb" : r.calStatus}"/><circle cx="${f.X(p[0])}" cy="${f.Y(p[1])}" r="14" class="hit" data-tip="${t}"/>`; });
+    const last = pts[pts.length - 1];
+    let ya = f.Y(last[1]) + 4, ye = f.Y(last[2]) + 4;
+    if (Math.abs(ya - ye) < 14) { const mid = (ya + ye) / 2, up = last[1] >= last[2]; ya = mid + (up ? -7 : 7); ye = mid + (up ? 7 : -7); }
+    const lx = Math.min(f.X(last[0]) + 10, W - 60);
+    s += `<text x="${lx}" y="${ya}" class="lb">actual</text><text x="${lx}" y="${ye}" class="lb mu">expected</text>`;
+    return svg(s, "Actual against expected bad rate by month");
+  }
+  function chartDist(res) {
+    const last = [...res.rows].reverse().find(r => r.shares), b = res.baseShare, n = b.length;
+    const max = Math.max(...b, ...last.shares) * 1.2, bw = (W - L - R) / n, Y = v => Tp + (Hh - Tp - B) * (1 - v / max);
+    let s = "";
+    [0, 0.1, 0.2, 0.3].filter(t => t < max).forEach(t => s += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="gr"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" class="ax">${(t * 100).toFixed(0)}%</text>`);
+    const safer = res.cfg.scoreType !== "pd" && res.cfg.higherIsSafer;
+    for (let i = 0; i < n; i++) {
+      const x = L + bw * i, w = (bw - 8) / 2;
+      const rng = i === 0 ? `up to ${fmtN(res.cuts[0])}` : i === n - 1 ? `above ${fmtN(res.cuts[n - 2])}` : `${fmtN(res.cuts[i - 1])}–${fmtN(res.cuts[i])}`;
+      s += `<rect x="${x + 3}" y="${Y(b[i])}" width="${w}" height="${Y(0) - Y(b[i])}" rx="3" class="m mb"/><rect x="${x + 5 + w}" y="${Y(last.shares[i])}" width="${w}" height="${Y(0) - Y(last.shares[i])}" rx="3" class="m cur"/>`;
+      s += `<rect x="${x}" y="${Tp}" width="${bw}" height="${Hh - Tp - B}" class="hit" data-tip="<b>Score ${rng}</b><br>baseline ${pct(b[i])} · ${esc(last.label)} ${pct(last.shares[i])}"/>`;
+    }
+    s += `<text x="${L}" y="${Hh - 12}" class="ax">${safer ? "riskiest" : "lowest score"}</text><text x="${W - R}" y="${Hh - 12}" text-anchor="end" class="ax">${safer ? "safest" : "highest score"}</text>`;
+    return { svg: svg(s, "Score distribution, baseline against latest month"), last };
+  }
+  const fmtN = v => Math.abs(v) < 1 ? v.toFixed(3) : Math.abs(v) < 100 ? v.toFixed(1) : Math.round(v).toLocaleString("en-IN");
+
+  // ---------- render ----------
+  function pill(s) { return `<span class="pill ${s}"><i aria-hidden="true">${ICON[s]}</i>${WORD[s]}</span>`; }
+  function verdict(res) {
+    const red = res.checks.filter(c => c.status === "red"), amb = res.checks.filter(c => c.status === "amber");
+    const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+    if (red.length) return cap(`${red.map(c => c.name.toLowerCase()).join(" and ")} ${red.length > 1 ? "are" : "is"} outside ACM-1 limits. The model needs a review before it is relied on further.`);
+    if (amb.length) return cap(`${amb.map(c => c.name.toLowerCase()).join(" and ")} ${amb.length > 1 ? "need" : "needs"} watching. No limit is breached yet.`);
+    return "Every check with enough data is within ACM-1 limits.";
+  }
+  function render() {
+    const res = result, after = res.rows.filter(r => !r.baseline);
+    $("#out").hidden = false;
+    $("#rFile").textContent = `${res.file.name}${res.file.sample ? " (simulated lender)" : ""} · ${res.nRows.toLocaleString("en-IN")} rows · ${E.label(res.firstPeriod)} to ${E.label(res.lastPeriod)} · baseline to ${E.label(res.cfg.baselineEnd)}`;
+    $("#rWhen").textContent = new Date(res.ranAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+    $("#rHash").textContent = res.file.sha256.slice(0, 16) + "…";
+    $("#rHash").title = res.file.sha256;
+    $("#ov").className = "ov " + res.overall;
+    $("#ov").innerHTML = `${pill(res.overall)}<p>${esc(verdict(res))}</p>`;
+    $("#checks").innerHTML = res.checks.map(c => `<div class="ck ${c.status}"><div class="ckh"><span class="cid">${c.id}</span>${pill(c.status)}</div><h3>${c.name}</h3><p class="cv">${esc(c.value)}</p><p class="cp">${c.period ? "Latest: " + esc(c.period) : ""}${c.firstFlag ? ` · first flagged ${esc(c.firstFlag)}` : ""}</p></div>`).join("");
+    $("#cPSI").innerHTML = chartPSI(res.rows);
+    $("#cGini").innerHTML = chartGini(res);
+    $("#cCal").innerHTML = chartCal(res.rows);
+    const d = chartDist(res); $("#cDist").innerHTML = d.svg; $("#dLab").textContent = d.last.label;
+    // segments
+    const segRow = [...after].reverse().find(r => r.segments) || [...res.rows].reverse().find(r => r.segments);
+    if (segRow) {
+      $("#segw").hidden = false; $("#segT").textContent = `${res.cfg.segment}, ${segRow.label}`;
+      const ss = Object.entries(segRow.segments).sort((a, b) => b[1].n - a[1].n).slice(0, 12);
+      $("#seg").innerHTML = `<thead><tr><th>${esc(res.cfg.segment)}</th><th>Applications</th>${res.cfg.threshold ? "<th>Approval rate</th>" : ""}<th>Bad rate (known)</th></tr></thead><tbody>` + ss.map(([k, s]) => `<tr><td>${esc(k)}</td><td>${s.n.toLocaleString("en-IN")}</td>${res.cfg.threshold ? `<td>${pct(s.appr / s.n)}</td>` : ""}<td>${s.known ? pct(s.bad / s.known) + ` <span class=mu>(${s.known})</span>` : "not yet known"}</td></tr>`).join("") + "</tbody>";
+    } else $("#segw").hidden = true;
+    // full table
+    $("#tbl").innerHTML = `<thead><tr><th>Month</th><th>Rows</th><th>PSI</th><th>Gini</th><th>Bad rate</th><th>Expected</th>${res.cfg.threshold ? "<th>Approval</th>" : ""}${res.cfg.segment && res.cfg.threshold ? "<th>Approval ratio</th>" : ""}</tr></thead><tbody>` +
+      res.rows.map(r => `<tr class="${r.baseline ? "b" : ""}"><td>${esc(r.label)}${r.baseline ? ' <span class="mu">baseline</span>' : ""}</td><td>${r.n.toLocaleString("en-IN")}</td><td>${r.psi == null ? "–" : r.psi.toFixed(3) + (r.baseline ? "" : " " + ICON[r.psiStatus])}</td><td>${r.gini == null ? "–" : (r.gini * 100).toFixed(1) + (r.baseline ? "" : " " + ICON[r.giniStatus])}</td><td>${r.badRate == null ? "–" : pct(r.badRate)}</td><td>${r.expected == null ? "–" : pct(r.expected)}</td>${res.cfg.threshold ? `<td>${r.approval == null ? "–" : pct(r.approval)}</td>` : ""}${res.cfg.segment && res.cfg.threshold ? `<td>${r.air == null ? "–" : (r.air * 100).toFixed(0) + "%" + (r.baseline ? "" : " " + ICON[r.airStatus])}</td>` : ""}</tr>`).join("") + "</tbody>";
+    const iss = res.issues, notes = [];
+    if (iss.badPeriod) notes.push(`${iss.badPeriod.toLocaleString("en-IN")} rows had no date and were left out.`);
+    if (iss.badScore) notes.push(`${iss.badScore.toLocaleString("en-IN")} rows had no usable score.`);
+    if (iss.badOutcome) notes.push(`${iss.badOutcome.toLocaleString("en-IN")} outcome values were not 0/1 and were treated as unknown.`);
+    if (iss.pdRange) notes.push(`${iss.pdRange.toLocaleString("en-IN")} probabilities were outside 0–1.`);
+    if (!res.cfg.outcome) notes.push("No outcome column was chosen, so rank-ordering and calibration were not checked.");
+    $("#dqn").textContent = notes.join(" ");
+    bindTips($("#out"));
+    $("#out").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ---------- exports ----------
+  function download(name, obj) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }));
+    a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  $("#pdf").addEventListener("click", () => window.print());
+  $("#ev").addEventListener("click", () => {
+    const r = result;
+    download(`angelos-evidence-${r.lastPeriod}.json`, {
+      tool: r.version, standard: "ACM-1 draft 0.1, https://getangelos.com/standard.html", ran_at: r.ranAt,
+      input: { file_name: r.file.name, bytes: r.file.size, rows: r.nRows, sha256: r.file.sha256 },
+      configuration: r.cfg, thresholds: r.thresholds, overall: r.overall,
+      checks: r.checks.map(c => ({ id: c.id, name: c.name, status: c.status, value: c.value, latest_period: c.period, first_flagged: c.firstFlag })),
+      baseline: { gini: r.baseGini, gini_se: r.baseGiniSE, bad_rate: r.baseBadRate, score_band_cuts: r.cuts, score_band_shares: r.baseShare },
+      periods: r.rows.map(x => ({ period: x.period, baseline: x.baseline, rows: x.n, psi: x.psi, gini: x.gini, gini_se: x.giniSE, bad_rate: x.badRate, expected_bad_rate: x.expected, approval_rate: x.approval, approval_ratio: x.air })),
+      note: "Recompute the SHA-256 of your input file to confirm this evidence refers to it. The file itself was never uploaded."
+    });
+  });
+  $("#bm").addEventListener("click", () => {
+    const r = result;
+    const ind = $("#bmInd").value, prod = $("#bmProd").value;
+    const obj = { contribution: "Angelos benchmark, aggregate metrics only", tool: r.version, lender_type: ind, product: prod,
+      months_observed: r.rows.length, baseline_gini: r.baseGini && +r.baseGini.toFixed(3),
+      periods: r.rows.filter(x => !x.baseline).map((x, i) => ({ month_after_baseline: i + 1, psi: x.psi && +x.psi.toFixed(3), gini_change: x.gini != null && r.baseGini != null ? +(x.gini - r.baseGini).toFixed(3) : null, actual_over_expected: x.ae && +x.ae.toFixed(3) })),
+      excludes: "No rows, no scores, no dates, no file name, no lender name." };
+    download("angelos-benchmark-contribution.json", obj);
+    $("#bmMsg").innerHTML = `Saved. If you choose to share it, attach the file to an email to <a href="mailto:hello@getangelos.com?subject=Benchmark%20contribution">hello@getangelos.com</a>. Nothing has been sent.`;
+  });
+  // ---------- committee pack (ACM-1 G2) ----------
+  const DEC = ["Choose a decision", "Accept, with the reason recorded", "Investigate further", "Recalibrate", "Redevelop", "Restrict use", "Retire"];
+  function addBiz(d, n) { const x = new Date(d); while (n > 0) { x.setDate(x.getDate() + 1); const w = x.getDay(); if (w && w !== 6) n--; } return x; }
+  const iso = d => d.toISOString().slice(0, 10);
+  function nextRun(tier) { const d = new Date(); d.setMonth(d.getMonth() + ({ High: 1, Medium: 3, Low: 12 }[tier] || 1)); return d.toLocaleDateString("en-GB", { month: "long", year: "numeric" }); }
+  function buildPack() {
+    const r = result, today = new Date(), flagged = r.checks.filter(c => c.status === "amber" || c.status === "red");
+    const ed = (id, ph, cls = "") => `<span class="ed ${cls}" id="${id}" contenteditable="true" data-ph="${esc(ph)}"></span>`;
+    const decisions = flagged.length ? flagged.map((c, i) => `<div class="dcard ${c.status}">
+      <div class="dh"><span class="cid">${c.id}</span>${pill(c.status)}</div>
+      <h4>${c.name}: ${esc(c.value)}</h4>
+      <p class="dm">Latest ${esc(c.period)}${c.firstFlag ? ` · first flagged ${esc(c.firstFlag)}` : ""} · ${c.status === "red" ? "Breach: committee decision required within 30 days" : "Watch: owner’s explanation required within 10 business days"}</p>
+      <label>Owner’s explanation</label><div class="ed box" contenteditable="true" data-ph="What changed, and why"></div>
+      <div class="drow"><div><label>Decision</label><select>${DEC.map(d => `<option>${d}</option>`).join("")}</select></div>
+      <div><label>Action owner</label>${ed("ao" + i, "Name")}</div>
+      <div><label>Due by</label><input type="date" value="${iso(c.status === "red" ? new Date(today.getTime() + 30 * 864e5) : addBiz(today, 10))}"></div></div></div>`).join("")
+      : `<p class="dm">No measure is at Watch or Breach. The committee notes the results; no decision is required.</p>`;
+    $("#pack").innerHTML = `<div class="pnav noprint"><button class="btn" id="pprint" type="button">Print or save the pack</button><button class="btn2" id="pback" type="button">Back to results</button><span class="meta">Click any grey field to type in it. Nothing is saved or sent.</span></div>
+    <div class="pg">
+      <div class="ph1"><span class="kick">Model risk committee pack</span><span class="meta">ACM-1 draft 0.1 · prepared with Angelos Monitor</span></div>
+      <h2>${ed("pModel", "Model name", "big")}</h2>
+      <div class="pmeta"><div><label>Model owner</label>${ed("pOwner", "Name, role")}</div><div><label>Risk tier</label><select id="pTier"><option>High</option><option>Medium</option><option>Low</option></select></div><div><label>Committee date</label><input type="date" value="${iso(today)}"></div><div><label>Prepared by</label>${ed("pBy", "Name")}</div></div>
+      <div class="ov ${r.overall}">${pill(r.overall)}<p>${esc(verdict(r))}</p></div>
+      <table class="t"><thead><tr><th>Measure</th><th>Status</th><th>Result</th><th>Latest</th><th>First flagged</th></tr></thead><tbody>${r.checks.map(c => `<tr><td>${c.id} ${c.name}</td><td>${pill(c.status)}</td><td>${esc(c.value)}</td><td>${esc(c.period)}</td><td>${c.firstFlag ? esc(c.firstFlag) : "–"}</td></tr>`).join("")}</tbody></table>
+      <div class="pch"><div><h4>Population stability</h4>${$("#cPSI").innerHTML}</div><div><h4>Rank-ordering (Gini)</h4>${$("#cGini").innerHTML}</div></div>
+      <p class="dm">Data: ${esc(r.file.name)} · ${r.nRows.toLocaleString("en-IN")} rows · ${esc(E.label(r.firstPeriod))} to ${esc(E.label(r.lastPeriod))} · baseline to ${esc(E.label(r.cfg.baselineEnd))} · run ${esc(new Date(r.ranAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))}<br>File fingerprint (SHA-256): <code>${r.file.sha256}</code></p>
+    </div>
+    <div class="pg pg2">
+      <div class="ph1"><span class="kick">Decisions required</span><span class="meta">ACM-1 G2: Watch to the owner within 10 business days; Breach to the committee within 30 days</span></div>
+      ${decisions}
+      <div class="sign"><div><label>Committee chair</label><span class="line"></span><span class="meta">Name, signature, date</span></div><div><label>Independent reviewer (ACM-1 G5)</label><span class="line"></span><span class="meta">Not the model’s builder or owner</span></div></div>
+      <p class="dm">Next monitoring run due: <b id="pNext">${nextRun("High")}</b> (by risk tier, ACM-1 G1). Keep this pack with the evidence file for the same run (ACM-1 G3).</p>
+      <p class="dm">These are statistical checks, not a validation opinion. A breach means a person should look, not that the model is wrong.</p>
+    </div>`;
+    $("#pTier").addEventListener("change", e => $("#pNext").textContent = nextRun(e.target.value));
+    $("#pprint").addEventListener("click", () => { document.body.classList.add("packprint"); window.print(); });
+    $("#pback").addEventListener("click", () => { $("#pack").hidden = true; $("#out").hidden = false; $("#out").scrollIntoView({ block: "start" }); });
+    $("#out").hidden = true; $("#pack").hidden = false; $("#pack").scrollIntoView({ block: "start" });
+  }
+  addEventListener("afterprint", () => document.body.classList.remove("packprint"));
+  $("#cpack").addEventListener("click", buildPack);
+  $("#pdf").addEventListener("click", () => document.body.classList.remove("packprint"), true);
+})();
+</script></body></html>

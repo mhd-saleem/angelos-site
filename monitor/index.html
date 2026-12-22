@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Angelos Monitor: check a credit model in your browser</title>
-<meta name="description" content="Free, private credit-model monitoring. Load a CSV of scores and outcomes; drift, rank-ordering, calibration and fair-access checks run on your device. Nothing is uploaded.">
+<meta name="description" content="Free, private credit-model monitoring. Load a CSV or Excel file of scores and outcomes; drift, rank-ordering, calibration and fair-access checks run on your device. Nothing is uploaded.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
@@ -13,7 +13,7 @@
 <link rel="canonical" href="https://getangelos.com/monitor/index.html">
 <meta property="og:site_name" content="Angelos">
 <meta property="og:title" content="Angelos Monitor: check a credit model in your browser">
-<meta property="og:description" content="Free, private credit-model monitoring. Load a CSV of scores and outcomes; drift, rank-ordering, calibration and fair-access checks run on your device. Nothing is uploaded.">
+<meta property="og:description" content="Free, private credit-model monitoring. Load a CSV or Excel file of scores and outcomes; drift, rank-ordering, calibration and fair-access checks run on your device. Nothing is uploaded.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://getangelos.com/monitor/index.html">
 <meta property="og:image" content="https://getangelos.com/og.png">
@@ -93,6 +93,40 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
  .ov p{font-size:16px} details.more2{display:block} details.more2>*{display:block}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+.fp code.h{word-break:break-all;font-size:12.5px}.fp td:first-child{white-space:nowrap}@media(max-width:640px){.fp td:first-child{white-space:normal;word-break:break-all;width:34%}.fp code.h{font-size:11px}}
+.pnav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pg{border:1px solid var(--line);border-radius:14px;padding:30px;background:#fff;margin-top:18px}
+.ph1{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}
+.pg h2{font-size:30px;margin:4px 0 14px}.pg h4{font:600 15px "Instrument Sans",sans-serif;margin:0 0 6px}
+.pg label{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.pmeta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:8px}
+.pg select,.pg input{font:inherit;font-size:15px;padding:5px 8px;border:1px solid #c9c4b6;border-radius:6px;background:#fff}
+.ed{display:inline-block;min-width:150px;background:#f0ede4;padding:3px 8px;border-radius:5px;border-bottom:1px solid #b9b4a6;outline:none;min-height:1.6em}
+.ed:focus{background:#e7f0f0}.ed:empty:before{content:attr(data-ph);color:#9a968c}
+.ed.big{min-width:320px;font-size:inherit}.ed.box{display:block;min-height:64px;margin:0 0 12px;font-size:15px}
+.pch{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.pch svg{width:100%;height:auto}
+.dm{font-size:13.5px;color:var(--mute)}.dm code{word-break:break-all;font-size:12px}
+.dcard{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:16px 18px;margin-bottom:14px}.dcard.red{border-left-color:var(--bad)}
+.dh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.drow{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:30px 0 18px}.sign .line{display:block;border-bottom:1px solid var(--ink);height:44px;margin-bottom:6px}
+@media(max-width:700px){.pmeta,.pch,.drow,.sign{grid-template-columns:1fr}.pg{padding:18px}}
+@media print{
+ body.packprint #out,body.packprint .pnav,body.packprint #offline{display:none!important}
+ body.packprint #pack{display:block!important;padding:0;border:0}
+ body.packprint .pg{border:0;padding:0;margin:0}body.packprint .pg2{break-before:page}
+ body.packprint #pack{border-top:0!important;font-size:11px}body.packprint .step{border-top:0!important}
+ body.packprint .pmeta{grid-template-columns:repeat(4,1fr)!important;gap:10px}
+ body.packprint .pch{grid-template-columns:1fr 1fr!important;gap:14px;margin:10px 0}
+ body.packprint .drow{grid-template-columns:1.3fr 1fr 1fr!important}
+ body.packprint .sign{grid-template-columns:1fr 1fr!important;margin:18px 0 10px}
+ body.packprint .pg h2{font-size:24px;margin:2px 0 8px}body.packprint .ov{margin:10px 0;padding:12px 16px}body.packprint .ov p{font-size:14px}
+ body.packprint table.t{font-size:11px;margin-top:4px}body.packprint table.t td,body.packprint table.t th{padding:4px 8px 4px 0}
+ body.packprint .dcard{padding:10px 14px;margin-bottom:10px}body.packprint .ed.box{min-height:56px;margin-bottom:6px}
+ body.packprint input::-webkit-calendar-picker-indicator{display:none}
+ .ed{background:none!important}.ed:empty:before{content:""}.ed.box{border:1px solid #bbb;min-height:80px}
+ #offline{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -113,10 +147,10 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
 
 <section class="step" id="load">
 <span class="sn">Step 1</span><h2>Load your file</h2>
-<div id="drop"><p>Drop a CSV file here</p>
-<label class="btn fb">Choose a file<input type="file" id="file" accept=".csv,.txt,.tsv,text/csv"></label><span class="or">or</span><button class="btn2" id="sample" type="button">Try a sample lender</button>
+<div id="drop"><p>Drop a CSV or Excel (.xlsx) file here</p>
+<label class="btn fb">Choose a file<input type="file" id="file" accept=".csv,.txt,.tsv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><span class="or">or</span><button class="btn2" id="sample" type="button">Try a sample lender</button>
 <div id="lmsg" role="status" aria-live="polite"></div></div>
-<p class="fmt">One row per application or loan. You need a <code>date</code> column (any common format, or a label such as <code>2024Q1</code>) and a <code>score</code> column (points or a probability of default). Add an <code>outcome</code> column (1 = went bad, 0 = good, blank = not yet known) to check rank-ordering and calibration. You can also add a segment, such as region or gender, for the fair-access check. The sample is a simulated lender, Northwind Finance: 18,900 personal loans over 15 months, with outcomes left blank where they could not yet be known.</p>
+<p class="fmt">Excel files are read from the first sheet. One row per application or loan. You need a <code>date</code> column (any common format, or a label such as <code>2024Q1</code>) and a <code>score</code> column (points or a probability of default). Add an <code>outcome</code> column (1 = went bad, 0 = good, blank = not yet known) to check rank-ordering and calibration. You can also add a segment, such as region or gender, for the fair-access check. The sample is a simulated lender, Northwind Finance: 18,900 personal loans over 15 months, with outcomes left blank where they could not yet be known.</p>
 </section>
 
 <section class="step" id="map" hidden>
@@ -150,24 +184,30 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
 <details class="more2" open><summary>Every month, in numbers</summary><div class="tw"><table class="t" id="tbl"></table></div></details>
 <p class="fmt" id="dqn"></p>
 <p class="fmt">These are statistical checks of the model’s behaviour, not a validation opinion. A breach means a person should look, not that the model is wrong. Thresholds and methods are set out in <a href="../standard.html">ACM-1</a>.</p>
-<div class="acts2"><button class="btn" id="pdf" type="button">Save as PDF</button><button class="btn2" id="ev" type="button">Download evidence file</button><a class="btn2" href="../plans.html">Run this every month for you</a></div>
+<div class="acts2"><button class="btn" id="cpack" type="button">Make the committee pack</button><button class="btn2" id="pdf" type="button">Save as PDF</button><button class="btn2" id="ev" type="button">Download evidence file</button><a class="btn2" href="verify.html">Verify an evidence file</a><a class="btn2" href="../plans.html">Run this every month for you</a></div>
 <div class="bmk"><h3>Help build the benchmark (optional)</h3><p>A file with aggregate figures only: stability, Gini change and actual over expected by month after the baseline. It holds no rows, scores, dates or names. Nothing is sent: you choose whether to email it. Contributors get the benchmark report when it is published.</p>
 <div class="row"><select id="bmInd" aria-label="Lender type"><option>Bank</option><option>NBFC</option><option>Small finance bank</option><option>Co-operative bank</option><option>Fintech lender</option><option>Other</option></select><select id="bmProd" aria-label="Product"><option>Personal loan</option><option>Credit card</option><option>Microfinance</option><option>Gold loan</option><option>Two-wheeler or auto</option><option>Home loan</option><option>MSME</option><option>Other</option></select><button class="btn2" id="bm" type="button">Save contribution file</button></div><p id="bmMsg" role="status"></p></div>
 </section>
 
 <section class="step">
 <div class="isnt">
-<div><h3>What Monitor does</h3><ul><li>Checks any scoring model from its scores and outcomes alone, so it works on vendor models whose internals you cannot see.</li><li>Uses outcomes only once they are known, and checks drift from the first day.</li><li>Gives every run a fingerprint of the input file and an evidence file, so an auditor can confirm what was checked.</li><li>Works offline, on files up to a few hundred thousand rows.</li></ul></div>
+<div><h3>What Monitor does</h3><ul><li>Checks any scoring model from its scores and outcomes alone, so it works on vendor models whose internals you cannot see.</li><li>Uses outcomes only once they are known, and checks drift from the first day.</li><li>Gives every run a fingerprint of the input file and an evidence file, so an auditor can confirm what was checked.</li><li>Works offline, on files up to a few hundred thousand rows. A bank with no internet on its network can use the <a href="#offline">offline edition</a>.</li></ul></div>
 <div><h3>What it does not do</h3><ul><li>It does not replace an independent validation or a signed opinion. Those are <a href="../plans.html">Angelos Verify</a>.</li><li>It does not see your model’s inputs, so it cannot say why a score moved, only that it did.</li><li>It does not store anything. Close the tab and the data is gone.</li><li>It is a draft tool against a draft standard. Tell us what is wrong at <a href="mailto:hello@getangelos.com">hello@getangelos.com</a>.</li></ul></div>
 </div>
 </section>
-</div></main>
-<div id="tip" hidden></div>
-<script src="engine.js"></script><script src="app.js"></script>
+<section class="step" id="pack" hidden></section>
+<section class="step" id="offline"><span class="sn">For locked-down networks</span><h2>Offline edition</h2>
+<p class="fmt" style="margin-top:0">One HTML file with everything inside it. Download it once, let your security team inspect it, then open it from any computer, including one with no internet connection. It cannot make a network request: its security policy allows none.</p>
+<div class="acts2" style="margin-top:14px"><a class="btn" href="angelos-monitor-offline.html" download>Download the offline edition</a><a class="btn2" href="checksums.txt">Checksums file</a></div>
+<h3 style="font-size:24px;margin:34px 0 6px">Check that the code is ours</h3>
+<p class="fmt" style="margin-top:0">These are the SHA-256 fingerprints of every file Monitor runs. Compare them with your copy (<code>sha256sum file</code> on Linux or Mac, <code>certutil -hashfile file SHA256</code> on Windows). The browser also refuses to run the online files if they differ from what this page expects. Fingerprints change only when we publish a new version, listed on our <a href="../updates.html">updates log</a>.</p>
+<div class="tw"><table class="t fp"><thead><tr><th>File</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>engine.js</code></td><td><code class="h">339dd109b8f4318c7f6bd570ae84bb27bcea24fe9a8989cd9f0ac4f878e1b46d</code></td></tr><tr><td><code>xlsx.js</code></td><td><code class="h">cb4036e667a01dbafbf421348f7ec3fbb365b790f685a1f3683655318a430e1f</code></td></tr><tr><td><code>app.js</code></td><td><code class="h">169392e70391b38b5f36f1ea5a3c324b4e6b040f324dc2e31d1686a2afcb2518</code></td></tr><tr><td><code>verify.js</code></td><td><code class="h">f088efd83cce1e7aacf3d3f0f88045ce4d665fb9a96c1fba40ccb6f1045538dc</code></td></tr><tr><td><code>angelos-monitor-offline.html</code></td><td><code class="h">86ba5d0f042f48afa98fa8f3b9f0ac64ca50bad143551c561e189311f08bc326</code></td></tr></tbody></table></div></section>
+</div></main><div id="tip" hidden></div>
+<script src="engine.js" integrity="sha384-YcyRiswfxWp8434Nq0CljywCOZAmU7NLP3JBAP4ajHcQfCR9zno9DsnJ4JQdq1uW"></script><script src="xlsx.js" integrity="sha384-vsBtlDA60czrXnv6geHkOeXjMKy+YmWOka83N/xqw2fab/HQG3e8sNptE7bgtUrx"></script><script src="app.js" integrity="sha384-Xi8ESbHd6x9crnkYhMhAFq6UbSYqj2fhH3XAIFjGGwACPljZDKZJJmJZ4iKTw0FY"></script>
 <footer><div class="w">
   <div class="cols">
     <div><p class="mis">Angelos independently tests, monitors and verifies the AI that institutions rely on.<br><br><i>Your AI made a promise when you approved it. We check that it keeps it.</i></p></div>
-    <details class="fcol" open><summary><h4>Research</h4></summary><div><a href="../research/agents-under-pressure.html">Agents under pressure</a><a href="../research/agent-hidden-note.html">The agent that paid a scam</a><a href="../research/silent-decay.html">Silent decay, three sectors</a></div></details>
+    <details class="fcol" open><summary><h4>Research</h4></summary><div><a href="../research/agents-under-pressure.html">Agents under pressure</a><a href="../research/agent-hidden-note.html">The agent that paid a scam</a><a href="../research/silent-decay.html">Silent decay, three sectors</a><a href="../research/trap-gallery.html">The trap gallery</a></div></details>
     <details class="fcol" open><summary><h4>Platform</h4></summary><div><a href="../monitor/">Angelos Monitor (free)</a><a href="../standard.html">ACM-1 standard</a><a href="../plans.html">Plans</a><a href="../demo.html">Demonstrations</a><a href="../report/sample-assurance-report.html">Sample report</a><a href="../docs.html">Documentation</a><a href="../engage.html">How engagements work</a><a href="../regulation.html">Regulatory mapping</a><a href="../angelos-for-boards.pdf">Angelos for boards (PDF)</a></div></details>
     <details class="fcol" open><summary><h4>Company</h4></summary><div><a href="../company.html">About Angelos</a><a href="../trust.html">How we earn trust</a><a href="../method.html">How we judge AI</a><a href="../views.html">Why independence</a><a href="../updates.html">Updates</a><a href="../contact.html">Contact</a><a href="https://www.linkedin.com/company/getangelos" rel="noopener">LinkedIn ↗</a></div></details>
   </div>

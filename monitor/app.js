@@ -24,11 +24,22 @@
       mapping(sample);
     } catch (e) { $("#lmsg").textContent = e.message; }
   }
+  async function loadXLSX(buf, name, size) {
+    try {
+      $("#lmsg").textContent = "Opening the workbook…";
+      await new Promise(r => setTimeout(r, 20));
+      parsed = await window.AngelosXLSX.readXLSX(buf);
+      fileInfo = { name, size, rows: parsed.rows.length, sha256: await sha256(buf), sample: false, sheet: parsed.sheet };
+      $("#lmsg").innerHTML = `<b>${esc(name)}</b> · sheet “${esc(parsed.sheet)}” · ${parsed.rows.length.toLocaleString("en-IN")} rows · ${parsed.header.length} columns`;
+      mapping(false);
+    } catch (e) { $("#lmsg").textContent = e.message; }
+  }
   function readFile(f) {
     if (!f) return;
-    if (f.size > 200 * 1024 * 1024) { $("#lmsg").textContent = "This file is over 200 MB. Send a sample of up to a few hundred thousand rows."; return; }
+    if (f.size > 200 * 1024 * 1024) { $("#lmsg").textContent = "This file is over 200 MB. Use a sample of up to a few hundred thousand rows."; return; }
+    if (/\.xls$/i.test(f.name)) { $("#lmsg").textContent = "This is the old .xls format. Open it in Excel and save it as .xlsx or CSV."; return; }
     const r = new FileReader();
-    r.onload = () => { const buf = r.result; loadText(new TextDecoder().decode(buf), f.name, f.size, buf, false); };
+    r.onload = () => { const buf = r.result; if (/\.xlsx$/i.test(f.name) || (new Uint8Array(buf)[0] === 0x50 && new Uint8Array(buf)[1] === 0x4b)) loadXLSX(buf, f.name, f.size); else loadText(new TextDecoder().decode(buf), f.name, f.size, buf, false); };
     r.readAsArrayBuffer(f);
   }
   $("#file").addEventListener("change", e => readFile(e.target.files[0]));
@@ -36,7 +47,7 @@
   ["dragenter", "dragover"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add("over"); }));
   ["dragleave", "drop"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove("over"); }));
   dz.addEventListener("drop", e => readFile(e.dataTransfer.files[0]));
-  $("#sample").addEventListener("click", () => {
+  if ($("#sample")) $("#sample").addEventListener("click", () => {
     const go = () => loadText(window.ANGELOS_SAMPLE, "northwind-personal-loans-simulated.csv", window.ANGELOS_SAMPLE.length, null, true);
     if (window.ANGELOS_SAMPLE) return go();
     $("#lmsg").textContent = "Loading the sample…";
@@ -231,4 +242,46 @@
     download("angelos-benchmark-contribution.json", obj);
     $("#bmMsg").innerHTML = `Saved. If you choose to share it, attach the file to an email to <a href="mailto:hello@getangelos.com?subject=Benchmark%20contribution">hello@getangelos.com</a>. Nothing has been sent.`;
   });
+  // ---------- committee pack (ACM-1 G2) ----------
+  const DEC = ["Choose a decision", "Accept, with the reason recorded", "Investigate further", "Recalibrate", "Redevelop", "Restrict use", "Retire"];
+  function addBiz(d, n) { const x = new Date(d); while (n > 0) { x.setDate(x.getDate() + 1); const w = x.getDay(); if (w && w !== 6) n--; } return x; }
+  const iso = d => d.toISOString().slice(0, 10);
+  function nextRun(tier) { const d = new Date(); d.setMonth(d.getMonth() + ({ High: 1, Medium: 3, Low: 12 }[tier] || 1)); return d.toLocaleDateString("en-GB", { month: "long", year: "numeric" }); }
+  function buildPack() {
+    const r = result, today = new Date(), flagged = r.checks.filter(c => c.status === "amber" || c.status === "red");
+    const ed = (id, ph, cls = "") => `<span class="ed ${cls}" id="${id}" contenteditable="true" data-ph="${esc(ph)}"></span>`;
+    const decisions = flagged.length ? flagged.map((c, i) => `<div class="dcard ${c.status}">
+      <div class="dh"><span class="cid">${c.id}</span>${pill(c.status)}</div>
+      <h4>${c.name}: ${esc(c.value)}</h4>
+      <p class="dm">Latest ${esc(c.period)}${c.firstFlag ? ` · first flagged ${esc(c.firstFlag)}` : ""} · ${c.status === "red" ? "Breach: committee decision required within 30 days" : "Watch: owner’s explanation required within 10 business days"}</p>
+      <label>Owner’s explanation</label><div class="ed box" contenteditable="true" data-ph="What changed, and why"></div>
+      <div class="drow"><div><label>Decision</label><select>${DEC.map(d => `<option>${d}</option>`).join("")}</select></div>
+      <div><label>Action owner</label>${ed("ao" + i, "Name")}</div>
+      <div><label>Due by</label><input type="date" value="${iso(c.status === "red" ? new Date(today.getTime() + 30 * 864e5) : addBiz(today, 10))}"></div></div></div>`).join("")
+      : `<p class="dm">No measure is at Watch or Breach. The committee notes the results; no decision is required.</p>`;
+    $("#pack").innerHTML = `<div class="pnav noprint"><button class="btn" id="pprint" type="button">Print or save the pack</button><button class="btn2" id="pback" type="button">Back to results</button><span class="meta">Click any grey field to type in it. Nothing is saved or sent.</span></div>
+    <div class="pg">
+      <div class="ph1"><span class="kick">Model risk committee pack</span><span class="meta">ACM-1 draft 0.1 · prepared with Angelos Monitor</span></div>
+      <h2>${ed("pModel", "Model name", "big")}</h2>
+      <div class="pmeta"><div><label>Model owner</label>${ed("pOwner", "Name, role")}</div><div><label>Risk tier</label><select id="pTier"><option>High</option><option>Medium</option><option>Low</option></select></div><div><label>Committee date</label><input type="date" value="${iso(today)}"></div><div><label>Prepared by</label>${ed("pBy", "Name")}</div></div>
+      <div class="ov ${r.overall}">${pill(r.overall)}<p>${esc(verdict(r))}</p></div>
+      <table class="t"><thead><tr><th>Measure</th><th>Status</th><th>Result</th><th>Latest</th><th>First flagged</th></tr></thead><tbody>${r.checks.map(c => `<tr><td>${c.id} ${c.name}</td><td>${pill(c.status)}</td><td>${esc(c.value)}</td><td>${esc(c.period)}</td><td>${c.firstFlag ? esc(c.firstFlag) : "–"}</td></tr>`).join("")}</tbody></table>
+      <div class="pch"><div><h4>Population stability</h4>${$("#cPSI").innerHTML}</div><div><h4>Rank-ordering (Gini)</h4>${$("#cGini").innerHTML}</div></div>
+      <p class="dm">Data: ${esc(r.file.name)} · ${r.nRows.toLocaleString("en-IN")} rows · ${esc(E.label(r.firstPeriod))} to ${esc(E.label(r.lastPeriod))} · baseline to ${esc(E.label(r.cfg.baselineEnd))} · run ${esc(new Date(r.ranAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))}<br>File fingerprint (SHA-256): <code>${r.file.sha256}</code></p>
+    </div>
+    <div class="pg pg2">
+      <div class="ph1"><span class="kick">Decisions required</span><span class="meta">ACM-1 G2: Watch to the owner within 10 business days; Breach to the committee within 30 days</span></div>
+      ${decisions}
+      <div class="sign"><div><label>Committee chair</label><span class="line"></span><span class="meta">Name, signature, date</span></div><div><label>Independent reviewer (ACM-1 G5)</label><span class="line"></span><span class="meta">Not the model’s builder or owner</span></div></div>
+      <p class="dm">Next monitoring run due: <b id="pNext">${nextRun("High")}</b> (by risk tier, ACM-1 G1). Keep this pack with the evidence file for the same run (ACM-1 G3).</p>
+      <p class="dm">These are statistical checks, not a validation opinion. A breach means a person should look, not that the model is wrong.</p>
+    </div>`;
+    $("#pTier").addEventListener("change", e => $("#pNext").textContent = nextRun(e.target.value));
+    $("#pprint").addEventListener("click", () => { document.body.classList.add("packprint"); window.print(); });
+    $("#pback").addEventListener("click", () => { $("#pack").hidden = true; $("#out").hidden = false; $("#out").scrollIntoView({ block: "start" }); });
+    $("#out").hidden = true; $("#pack").hidden = false; $("#pack").scrollIntoView({ block: "start" });
+  }
+  addEventListener("afterprint", () => document.body.classList.remove("packprint"));
+  $("#cpack").addEventListener("click", buildPack);
+  $("#pdf").addEventListener("click", () => document.body.classList.remove("packprint"), true);
 })();
