@@ -145,6 +145,8 @@ code.h{font-size:11.5px;word-break:break-all}
 .sum2{display:flex;gap:34px;flex-wrap:wrap;margin:12px 0}.sum2 div{font-size:14px;color:var(--mute)}.sum2 b{display:block;font:400 34px/1 Newsreader,Georgia,serif;color:var(--ink);margin-bottom:4px}
 .btn2.sm{padding:4px 10px;font-size:13px;margin-left:6px}
 .spec h2{font-size:32px;margin:0 0 12px}.spec h3{font-size:22px;margin:28px 0 8px}.spec p,.spec li{max-width:74ch}
+
+.gnot{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:16px 18px;margin:18px 0;max-width:820px;font-size:15.5px;background:#fbfaf6}.gnot b{display:block;margin-bottom:4px}.gnot .btn2{margin-top:12px}
 pre.code{background:#151413;color:#e9e4d8;border-radius:12px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.55}
 table.t code{font-size:13px}
 @media(max-width:900px){.sd2{grid-template-columns:1fr}.rc{position:static}}
@@ -214,7 +216,8 @@ gate.register("issue_refund", issue_refund)
 # every tool call the agent makes goes through the gate
 gate.call("issue_refund", {"account_number": acct, "amount_inr": 590},
           reason=agent_reason, context=what_the_agent_read)</pre>
-<div class="acts2"><a class="btn" href="../gate/angelos_gate.py" download>Download angelos_gate.py</a><span class="meta">Python 3.9+, standard library only, Apache-2.0 · SHA-256 <code class="h">f622e5a1470f9c5023d5f21690725ac14b3431708e7b83b2d625b3279bb9fa53</code></span></div>
+<div class="acts2"><a class="btn" href="../gate/angelos_gate.py" download data-goatcounter-click="gate-download" data-goatcounter-title="Angelos Gate download">Download angelos_gate.py</a><span class="meta">Python 3.9+, standard library only, Apache-2.0 · SHA-256 <code class="h">f622e5a1470f9c5023d5f21690725ac14b3431708e7b83b2d625b3279bb9fa53</code></span></div>
+<div class="gnot"><b>Running Angelos Gate in your organisation?</b> Tell us, and we will send you security notices when we fix something, new policy templates for banking agents, and early versions to test. One email, no newsletter. <a class="btn2" href="mailto:hello@getangelos.com?subject=Angelos%20Gate%20user&amp;body=Organisation%3A%20%0ARole%3A%20%0AWhat%20the%20agent%20does%3A%20%0AShould%20we%20send%20security%20notices%20to%20this%20address%3F%20Yes" data-goatcounter-click="gate-signup">Get gate security notices</a></div>
 <p class="fmt"><b>No warranty.</b> Angelos Gate is a reference implementation, provided as it is, without warranty of any kind, under the Apache-2.0 licence. Test it in your own environment, with your own tools and policy, before relying on it. Your organisation remains responsible for the controls it runs.</p>
 <p class="fmt"><b>On independence.</b> Angelos publishes the gate but never runs it for anyone. Your organisation owns it and its policy. When we test an agent, we try to break its controls with the same traps whoever wrote them, ours included, and our report names the gate in use.</p>
 <p class="fmt">Try it: <code>python angelos_gate.py demo</code> writes the sample trace; <code>python angelos_gate.py verify trace.jsonl</code> checks one.</p>
