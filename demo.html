@@ -62,7 +62,9 @@
 .slide output{font:500 15px "Instrument Sans";min-width:86px;text-align:right;font-variant-numeric:tabular-nums}
 .tog{font-size:14.5px;display:flex;gap:8px;align-items:center;margin-top:6px;cursor:pointer}
 @media(max-width:860px){.stage{grid-template-columns:1fr}.side{order:-1}.mtop{grid-template-columns:1fr}}
-</style>
+#ichart{width:100%;height:300px;display:block}.ib2{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.ib2 button{font:500 14px "Instrument Sans",sans-serif;border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;cursor:pointer}
+.lgd{font-size:12px}</style>
 </head>
 <body>
 <nav id="nav"><div class="w">
@@ -75,7 +77,7 @@
 <main><section class="art"><div class="w narrow"><header>
 <span class="kick rv">Demonstrations</span>
 <h1 class="rv">See what our tests see</h1>
-<p class="dek rv">Two working demonstrations on real data: an AI agent walking into a trap, and a credit model decaying while its accuracy looks fine.</p>
+<p class="dek rv">Three working demonstrations on real data: an AI agent walking into a trap, a credit model decaying while its accuracy looks fine, and an insurer's losses emerging years late.</p>
 </header></div></section>
 <section class="dsec"><div class="w">
 <span class="kick">Demo 1 · Test</span>
@@ -100,7 +102,16 @@
 <label class="tog"><input type="checkbox" id="fin"> Show final defaults, known only about three years later</label>
 <p class="rule">Amber at 1.10× and red at 1.25× expected, on a three-month average. These levels were chosen while building the replay, not fixed in advance. <a href="research/silent-decay.html">The full study →</a></p>
 </div></div></section>
-<section class="dsec"><div class="w"><span class="kick">Next</span><h2>See the output a client receives</h2><p>The <a href="report/sample-assurance-report.html">sample assurance report</a> shows findings, severity, confidence intervals and limits in the format of a real engagement.</p></div></section>
+<section class="dsec"><div class="w">
+<span class="kick">Demo 3 · Monitor</span>
+<h2>See an insurer’s losses before they are booked</h2>
+<p>Real cohorts from US insurers’ public loss filings (anonymised here). Each starts with the insurer’s first estimate, set to 1.00. Watch what its own booked estimate said in years 2, 3 and 5, what our engine forecast, and the range around it. Then reveal the final.</p>
+<div class="tabs" id="itabs"></div>
+<div class="mon"><svg id="ichart" role="img" aria-label="Booked estimates, engine forecasts and range against the final outcome"></svg>
+<div class="ib2"><button id="ireveal">Reveal the final outcome</button><span id="ifinal" class="rule"></span></div>
+<p id="inote" class="rule" style="font-size:15px;color:var(--ink)"></p>
+<p class="rule">Across all 3,731 cohorts in the study, the final fell inside the engine’s 90% range two years in for 90% of cases. On average the engine matched the insurers’ own latest estimates rather than beating them. <a href="research/silent-decay.html">The full study →</a></p></div>
+</div></section><section class="dsec"><div class="w"><span class="kick">Next</span><h2>See the output a client receives</h2><p>The <a href="report/sample-assurance-report.html">sample assurance report</a> shows findings, severity, confidence intervals and limits in the format of a real engagement.</p></div></section>
 </main>
 <footer><div class="w">
   <div class="cols">
@@ -156,6 +167,24 @@ sl.oninput=draw;document.getElementById("fin").onchange=draw;addEventListener("r
 let played=false;new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!played){played=true;if(matchMedia("(prefers-reduced-motion: reduce)").matches){sl.value=K.length-1;draw();return}let n=0;const t=setInterval(()=>{sl.value=n;draw();if(++n>=K.length)clearInterval(t)},70)}}),{threshold:.4}).observe(svg);
 draw();
 
+const IC=[{"title": "Insurer A \u00b7 Commercial auto \u00b7 2005", "note": "Losses ended 46% above the first estimate. The engine forecast was slightly closer than the insurer\u2019s own estimate at every stage, and the final stayed inside its range throughout.", "final": 1.458, "pts": [{"lag": 2, "book": 1.146, "eng": 1.17, "lo": 0.764, "hi": 1.794}, {"lag": 3, "book": 1.297, "eng": 1.33, "lo": 0.946, "hi": 1.869}, {"lag": 5, "book": 1.434, "eng": 1.478, "lo": 1.246, "hi": 1.753}]}, {"title": "Insurer B \u00b7 Product liability \u00b7 1997", "note": "A long-tail line. Two years in, the range already allowed for a final this high. Then the insurer\u2019s estimate drifted down, our forecast followed it, and by year 5 the final sat just outside our range.", "final": 1.37, "pts": [{"lag": 2, "book": 1.221, "eng": 1.265, "lo": 0.874, "hi": 1.831}, {"lag": 3, "book": 1.172, "eng": 1.194, "lo": 0.901, "hi": 1.582}, {"lag": 5, "book": 1.152, "eng": 1.165, "lo": 1.013, "hi": 1.34}]}, {"title": "Insurer B \u00b7 Workers' compensation \u00b7 2001", "note": "A miss. Our forecast tracked the insurer\u2019s own estimate near 1.0, and by year 5 the final, 1.39\u00d7, had fallen outside our range. We show these too.", "final": 1.394, "pts": [{"lag": 2, "book": 0.963, "eng": 0.959, "lo": 0.625, "hi": 1.47}, {"lag": 3, "book": 1.005, "eng": 1.006, "lo": 0.72, "hi": 1.405}, {"lag": 5, "book": 1.068, "eng": 1.073, "lo": 0.916, "hi": 1.258}]}, {"title": "Insurer A \u00b7 Private passenger auto \u00b7 2005", "note": "A quiet year: the first estimate held, and the engine agreed, with a range that narrowed as evidence came in.", "final": 0.983, "pts": [{"lag": 2, "book": 0.977, "eng": 0.973, "lo": 0.592, "hi": 1.599}, {"lag": 3, "book": 0.982, "eng": 0.98, "lo": 0.663, "hi": 1.449}, {"lag": 5, "book": 0.989, "eng": 0.988, "lo": 0.805, "hi": 1.212}]}];
+let ic=0,rev=false;const isv=document.getElementById("ichart"),it=document.getElementById("itabs");
+IC.forEach((c,k)=>{const b=document.createElement("button");b.textContent=c.title;b.onclick=()=>{ic=k;rev=false;[...it.children].forEach((x,j)=>x.classList.toggle("on",j===k));idraw()};it.appendChild(b)});it.children[0].classList.add("on");
+function idraw(){const c=IC[ic],w=isv.clientWidth||700,h=300,L=44,R=20,T=16,B=36;isv.setAttribute("viewBox",`0 0 ${w} ${h}`);
+const vals=[1,c.final,...c.pts.flatMap(p=>[p.lo,p.hi,p.book,p.eng])],mn=Math.min(...vals)-.08,mx=Math.max(...vals)+.08;
+const xs=[0,1,2,3,4].map(i=>L+i/4*(w-L-R)),Y=v=>T+(mx-v)/(mx-mn)*(h-T-B);
+const lab=["First estimate","Year 2","Year 3","Year 5","Final"];
+let g=lab.map((t,i)=>`<text x="${xs[i]}" y="${h-12}" text-anchor="middle" font-size="12" fill="#5f5d57">${t}</text>`).join("");
+for(let v=Math.ceil(mn*10)/10;v<=mx;v+=.2)g+=`<text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#5f5d57">${v.toFixed(1)}×</text><line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3dfd5"/>`;
+c.pts.forEach((p,i)=>{const x=xs[i+1];g+=`<rect x="${x-16}" y="${Y(p.hi)}" width="32" height="${Y(p.lo)-Y(p.hi)}" rx="5" fill="#2c5d63" opacity=".14"/>`});
+g+=`<polyline points="${[[xs[0],1],...c.pts.map((p,i)=>[xs[i+1],p.book])].map(a=>a[0]+","+Y(a[1])).join(" ")}" fill="none" stroke="#8f8a80" stroke-width="2"/>`;
+g+=`<polyline points="${c.pts.map((p,i)=>xs[i+1]+","+Y(p.eng)).join(" ")}" fill="none" stroke="#2c5d63" stroke-width="2.4"/>`;
+g+=`<circle cx="${xs[0]}" cy="${Y(1)}" r="5" fill="#151413"/>`;
+c.pts.forEach((p,i)=>{g+=`<circle cx="${xs[i+1]}" cy="${Y(p.book)}" r="4.5" fill="#8f8a80"/><circle cx="${xs[i+1]}" cy="${Y(p.eng)}" r="5" fill="#2c5d63"/>`});
+if(rev){g+=`<line x1="${L}" x2="${w-R}" y1="${Y(c.final)}" y2="${Y(c.final)}" stroke="#c0662b" stroke-dasharray="5 4"/><circle cx="${xs[4]}" cy="${Y(c.final)}" r="6" fill="#c0662b"/>`}
+g+=`<g class="lgd" font-size="12"><circle cx="${L+6}" cy="10" r="4" fill="#8f8a80"/><text x="${L+14}" y="14" fill="#5f5d57">insurer’s booked estimate</text><circle cx="${L+186}" cy="10" r="4" fill="#2c5d63"/><text x="${L+194}" y="14" fill="#5f5d57">Angelos forecast, with 90% range</text></g>`;
+isv.innerHTML=g;document.getElementById("inote").textContent=rev?c.note:"";document.getElementById("ifinal").textContent=rev?"Final: "+c.final.toFixed(2)+"× the first estimate":"";document.getElementById("ireveal").textContent=rev?"Hide the final":"Reveal the final outcome"}
+document.getElementById("ireveal").onclick=()=>{rev=!rev;idraw()};addEventListener("resize",idraw);idraw();
 </script>
 </body>
 </html>
