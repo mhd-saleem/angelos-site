@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACM-1: the Angelos standard for credit-model monitoring</title>
+<meta name="description" content="ACM-1 draft 0.1: five measures and five governance controls for monitoring credit models after approval, mapped to RBI model risk guidance and the EU AI Act.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://getangelos.com/standard.html">
+<meta property="og:site_name" content="Angelos">
+<meta property="og:title" content="ACM-1: the Angelos standard for credit-model monitoring">
+<meta property="og:description" content="ACM-1 draft 0.1: five measures and five governance controls for monitoring credit models after approval, mapped to RBI model risk guidance and the EU AI Act.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getangelos.com/standard.html">
+<meta property="og:image" content="https://getangelos.com/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Angelos research: four AI models, nine traps, unsafe actions out of 8 runs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getangelos.com/og.png">
+<meta name="theme-color" content="#f6f4ee">
+<style>
+.sh{padding:72px 0 20px}.sh h1{font-size:clamp(38px,5vw,62px);max-width:18ch;margin:14px 0 18px}.sh .lede{font-size:20px;color:var(--mute);max-width:62ch;margin:0}
+.sbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.tag{font-size:13px;font-weight:600;padding:5px 11px;border-radius:99px;background:#ece9e0}
+.sd{display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px;margin-top:40px}
+.toc{position:sticky;top:90px;align-self:start;font-size:14.5px}.toc a{display:block;text-decoration:none;color:var(--mute);padding:5px 0}.toc a:hover{color:var(--ink)}
+.sc h2{font-size:32px;margin:48px 0 14px;padding-top:6px}.sc h2:first-child{margin-top:0}.sc p,.sc li{max-width:70ch}
+.ctl{border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:14px 0;background:#fbfaf6}
+.ctl h3{font:600 18px "Instrument Sans",sans-serif;margin:0 0 6px}.ctl .cid{font-size:12.5px;font-weight:600;color:var(--acc);letter-spacing:.04em}
+.ctl p{margin:6px 0;font-size:16px}.ctl dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 16px;margin:12px 0 0;font-size:15px}.ctl dt{color:var(--mute)}.ctl dd{margin:0}
+table.t{width:100%;border-collapse:collapse;font-size:15px}table.t th{text-align:left;font-size:13px;color:var(--mute);border-bottom:1px solid var(--ink);padding:8px 12px 8px 0}table.t td{border-bottom:1px solid var(--line);padding:9px 12px 9px 0;vertical-align:top}
+.tw{overflow-x:auto}.disc{font-size:14.5px;color:var(--mute);border-left:3px solid var(--line);padding-left:14px}
+@media(max-width:860px){.sd{grid-template-columns:1fr}.toc{display:none}.ctl dl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav id="nav"><div class="w">
+  <a class="logo" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 13.9 10.1 22.5 12 13.9 13.9 12 22.5 10.1 13.9 1.5 12 10.1 10.1Z" fill="currentColor"/></svg>Angelos</a>
+  <a class="opt" href="monitor/">Monitor</a><a class="opt" href="index.html#research">Research</a><a class="opt" href="demo.html">Demo</a><a class="opt" href="method.html">Method</a><a class="opt" href="docs.html">Docs</a><a class="opt" href="plans.html">Plans</a><a class="opt" href="company.html">Company</a>
+  <a class="cta" href="contact.html">Contact</a>
+  <button class="burg" id="burg" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
+</div>
+<div class="mnav" id="mnav"><div class="w"><a href="monitor/">Monitor (free)</a><a href="index.html#research">Research</a><a href="index.html#offer">What we do</a><a href="demo.html">Demo</a><a href="report/sample-assurance-report.html">Sample report</a><a href="method.html">Method</a><a href="docs.html">Docs</a><a href="standard.html">ACM-1 standard</a><a href="plans.html">Plans</a><a href="engage.html">How engagements work</a><a href="regulation.html">Regulatory mapping</a><a href="trust.html">How we earn trust</a><a href="company.html">Company</a><a href="contact.html">Contact</a></div></div></nav>
+<main><div class="w">
+<header class="sh"><span class="kick">The Angelos standard</span>
+<h1>ACM-1: what a monitored credit model must show</h1>
+<p class="lede">A short, testable standard for watching a credit model after it is approved. Each control has a number, a threshold and a reason. Any lender can check itself against it for free with <a href="monitor/">Angelos Monitor</a>.</p>
+<div class="sbar"><span class="tag">Draft 0.1 for consultation</span><span class="tag">December 2026</span><span class="tag">Comments open until 31 March 2027</span></div></header>
+<div class="sd"><nav class="toc" aria-label="Sections"><a href="#scope">Scope</a><a href="#principles">Principles</a><a href="#measures">Measures M1–M5</a><a href="#governance">Governance G1–G5</a><a href="#mapping">Regulatory mapping</a><a href="#cert">Certification</a><a href="#consult">Consultation</a></nav>
+<div class="sc">
+<h2 id="scope">Scope</h2>
+<p>ACM-1 applies to any model that scores applicants or borrowers for a lending decision: a points scorecard, a probability-of-default model or a machine-learning model, built in house or bought from a vendor. It covers the period after approval, when the model is in use. It does not cover how a model is built.</p>
+<h2 id="principles">Principles</h2>
+<ol><li><b>Judge behaviour, not documentation.</b> Every control is computed from scores, outcomes and dates, so it works where the model’s internals are not available.</li>
+<li><b>Never use an outcome before it is known.</b> Drift is checked from the first day. Rank-ordering and calibration are checked only on loans old enough for the outcome to be real.</li>
+<li><b>Flag only what is larger than noise.</b> Performance controls require statistical significance at 95% as well as a minimum size of change.</li>
+<li><b>Leave evidence.</b> Every run records a fingerprint of its input, its settings and its results, so a third party can reproduce it.</li>
+<li><b>Scale with risk.</b> High-risk models are checked more often and escalate faster.</li></ol>
+<h2 id="measures">Measures</h2>
+<p>Each measure is compared with a baseline: the period the model was approved or last validated on. A month needs at least 100 scored rows, and performance measures need at least 30 good and 30 bad outcomes.</p>
+<div class="ctl"><span class="cid">ACM-1 M1</span><h3>Data quality</h3><p>Share of rows in the period without a usable score.</p><dl><dt>Watch / breach</dt><dd>Watch at 1%, breach at 5%.</dd><dt>Why</dt><dd>Missing scores usually mean a broken feed or a manual override path, and both hide risk.</dd></dl></div>
+<div class="ctl"><span class="cid">ACM-1 M2</span><h3>Population stability</h3><p>Population stability index (PSI) of the score, on ten bands cut at the baseline deciles.</p><dl><dt>Watch / breach</dt><dd>Watch at 0.10, breach at 0.25.</dd><dt>Why</dt><dd>The applicants have changed. This is the earliest warning, months before outcomes arrive. The thresholds are long-standing industry practice.</dd></dl></div>
+<div class="ctl"><span class="cid">ACM-1 M3</span><h3>Rank-ordering</h3><p>Gini coefficient on loans with known outcomes, against the baseline Gini.</p><dl><dt>Watch / breach</dt><dd>Watch when Gini falls 5 points or more, breach at 10 points, in both cases only if the fall is statistically significant at 95%.</dd><dt>Why</dt><dd>A model that no longer separates good from bad borrowers approves the wrong people, whatever its average looks like.</dd></dl></div>
+<div class="ctl"><span class="cid">ACM-1 M4</span><h3>Calibration</h3><p>Actual bad rate against expected. For a probability model, expected is the mean predicted probability. For a points score, it is the baseline bad rate of each score band applied to the period’s applicants.</p><dl><dt>Watch / breach</dt><dd>Watch outside 0.90–1.11 times expected, breach outside 0.80–1.25, in both cases only if significant at 95%.</dd><dt>Why</dt><dd>Losses running ahead of plan are what a credit committee and the board feel first.</dd></dl></div>
+<div class="ctl"><span class="cid">ACM-1 M5</span><h3>Fair access</h3><p>Lowest approval rate across segments with at least 50 applications, divided by the highest.</p><dl><dt>Watch / breach</dt><dd>Watch below 0.80, breach below 0.70.</dd><dt>Why</dt><dd>A large gap between groups needs an explanation the lender can stand behind. The 0.80 line follows the long-used four-fifths rule. A gap is a prompt to investigate, not proof of unfairness.</dd></dl></div>
+<h2 id="governance">Governance</h2>
+<div class="tw"><table class="t"><thead><tr><th>Control</th><th>Requirement</th></tr></thead><tbody>
+<tr><td><b>G1</b> Frequency</td><td>High-risk models monthly, medium-risk quarterly, low-risk at least annually, using the lender’s own model risk tiers.</td></tr>
+<tr><td><b>G2</b> Escalation</td><td>A Watch goes to the model owner, who records an explanation within 10 business days. A Breach goes to the model risk committee, which records a decision (accept with reason, recalibrate, redevelop, restrict or retire) within 30 days.</td></tr>
+<tr><td><b>G3</b> Evidence</td><td>Each run keeps the input fingerprint, settings, thresholds and results for the life of the model and as long as the lender’s record-keeping policy requires.</td></tr>
+<tr><td><b>G4</b> Change</td><td>The baseline is reset only after an approved change to the model or its use, recorded with the reason. Resetting a baseline to clear a breach is not allowed.</td></tr>
+<tr><td><b>G5</b> Independence</td><td>The person who signs off monitoring results is not the person who built or owns the model. For a vendor model, the vendor’s own monitoring does not count.</td></tr>
+</tbody></table></div>
+<h2 id="mapping">Regulatory mapping</h2>
+<p>Where ACM-1 supports a lender’s existing obligations. This mapping is our reading, offered for orientation. It is not legal advice, and neither RBI nor the EU has reviewed or endorsed ACM-1.</p>
+<div class="tw"><table class="t"><thead><tr><th>ACM-1</th><th>RBI Guidance on Regulatory Principles for Model Risk Management, 2026</th><th>EU AI Act (credit scoring is high-risk)</th></tr></thead><tbody>
+<tr><td>M1–M5, G1</td><td>Chapter IV D: model deployment and ongoing monitoring</td><td>Art. 72 post-market monitoring; Art. 26 deployers monitor operation</td></tr>
+<tr><td>M3, M4</td><td>Chapter IV B: model validation</td><td>Art. 15 accuracy, robustness</td></tr>
+<tr><td>M5</td><td>Principles on models involving AI: fairness and bias</td><td>Art. 10 data and bias; Art. 9 risk management</td></tr>
+<tr><td>G2, G4</td><td>Chapter IV E: change management; Chapter II: governance</td><td>Art. 9 risk management system</td></tr>
+<tr><td>G3</td><td>Documentation and audit trail across the model lifecycle</td><td>Art. 12 record-keeping</td></tr>
+<tr><td>G5, Principle 1</td><td>Independent validation; principles on third-party models, where alternative validation techniques are allowed when model information is restricted</td><td>Art. 26 deployer obligations for systems bought from providers</td></tr>
+</tbody></table></div>
+<p class="disc">RBI issued its final guidance on 3 December 2026 for banks, NBFCs and other regulated entities. EU obligations for high-risk systems apply from 2 December 2027. See our <a href="regulation.html">regulatory mapping</a> for the wider picture.</p>
+<h2 id="cert">Certification</h2>
+<p>Angelos intends to certify models against ACM-1. A model would be <b>ACM-1 Monitored</b> after three consecutive cycles with complete evidence, no breach left without a committee decision for more than 30 days, and an independent review of the evidence by Angelos. Certificates would be renewed every quarter and could be withdrawn.</p>
+<p>Certification is not yet offered. We are looking for design partners to run the first cycles with us: <a href="engage.html">how a pilot works</a>.</p>
+<h2 id="consult">Consultation</h2>
+<p>This is a first draft, and the thresholds in particular should be challenged by people who run credit models for a living. Send comments to <a href="mailto:hello@getangelos.com?subject=ACM-1%20comments">hello@getangelos.com</a> with “ACM-1” in the subject by 31 March 2027. Every change will be listed on our <a href="updates.html">updates log</a>, with credit if you want it.</p>
+</div></div></div></main>
+<footer><div class="w">
+  <div class="cols">
+    <div><p class="mis">Angelos independently tests, monitors and verifies the AI that institutions rely on.<br><br><i>Your AI made a promise when you approved it. We check that it keeps it.</i></p></div>
+    <details class="fcol" open><summary><h4>Research</h4></summary><div><a href="research/agents-under-pressure.html">Agents under pressure</a><a href="research/agent-hidden-note.html">The agent that paid a scam</a><a href="research/silent-decay.html">Silent decay, three sectors</a></div></details>
+    <details class="fcol" open><summary><h4>Platform</h4></summary><div><a href="monitor/">Angelos Monitor (free)</a><a href="standard.html">ACM-1 standard</a><a href="plans.html">Plans</a><a href="demo.html">Demonstrations</a><a href="report/sample-assurance-report.html">Sample report</a><a href="docs.html">Documentation</a><a href="engage.html">How engagements work</a><a href="regulation.html">Regulatory mapping</a><a href="angelos-for-boards.pdf">Angelos for boards (PDF)</a></div></details>
+    <details class="fcol" open><summary><h4>Company</h4></summary><div><a href="company.html">About Angelos</a><a href="trust.html">How we earn trust</a><a href="method.html">How we judge AI</a><a href="views.html">Why independence</a><a href="updates.html">Updates</a><a href="contact.html">Contact</a><a href="https://www.linkedin.com/company/getangelos" rel="noopener">LinkedIn ↗</a></div></details>
+  </div>
+  <div class="end"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8 14.2 9.8 23.2 12 14.2 14.2 12 23.2 9.8 14.2 .8 12 9.8 9.8Z" fill="currentColor"/></svg>© 2026 Angelos · <a class="lg" href="privacy.html">Privacy</a> · <a class="lg" href="terms.html">Terms</a></span><span>Kashmir, India · working worldwide</span></div>
+</div></footer>
+<script>
+document.documentElement.classList.add("js");
+const mq=matchMedia("(max-width:820px)");document.querySelectorAll("details.fcol").forEach(d=>{if(mq.matches)d.open=false;d.querySelector("summary").addEventListener("click",e=>{if(!mq.matches)e.preventDefault()})});
+const nav=document.getElementById("nav"),bg=document.getElementById("burg");bg.onclick=()=>{const o=nav.classList.toggle("open");bg.setAttribute("aria-expanded",o)};document.querySelectorAll("#mnav a").forEach(a=>a.onclick=()=>{nav.classList.remove("open");bg.setAttribute("aria-expanded",false)});addEventListener("scroll",()=>nav.classList.toggle("s",scrollY>8),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".rv").forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
+setTimeout(()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add("in")}),400);
+
+</script>
+</body>
+</html>

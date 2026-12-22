@@ -1,0 +1,217 @@
+/* Angelos Monitor engine, ACM-1 draft 0.1.
+   Runs entirely in the browser (or Node for tests). No network access. */
+(function (root) {
+  "use strict";
+  const VERSION = "monitor 0.1 · ACM-1 draft 0.1";
+
+  // ---------- CSV ----------
+  function parseCSV(text) {
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    const first = text.slice(0, text.indexOf("\n") > 0 ? text.indexOf("\n") : text.length);
+    const cands = [",", ";", "\t", "|"];
+    let delim = ",", best = -1;
+    for (const c of cands) { const n = first.split(c).length; if (n > best) { best = n; delim = c; } }
+    const rows = []; let row = [], f = "", q = false, i = 0; const L = text.length;
+    while (i < L) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i += 2; continue; } q = false; i++; continue; }
+        f += ch; i++; continue;
+      }
+      if (ch === '"') { q = true; i++; continue; }
+      if (ch === delim) { row.push(f); f = ""; i++; continue; }
+      if (ch === "\r") { i++; continue; }
+      if (ch === "\n") { row.push(f); rows.push(row); row = []; f = ""; i++; continue; }
+      f += ch; i++;
+    }
+    if (f !== "" || row.length) { row.push(f); rows.push(row); }
+    while (rows.length && rows[rows.length - 1].every(v => v.trim() === "")) rows.pop();
+    if (!rows.length) throw new Error("The file is empty.");
+    const header = rows[0].map(h => h.trim());
+    return { header, rows: rows.slice(1), delim };
+  }
+
+  // ---------- periods ----------
+  function toPeriod(v) {
+    v = (v || "").trim();
+    if (!v) return null;
+    let m;
+    if ((m = v.match(/^(\d{4})-(\d{1,2})(?:-\d{1,2})?(?:[ T].*)?$/))) return m[1] + "-" + m[2].padStart(2, "0");
+    if ((m = v.match(/^(\d{4})\/(\d{1,2})(?:\/\d{1,2})?$/))) return m[1] + "-" + m[2].padStart(2, "0");
+    if ((m = v.match(/^\d{1,2}[\/.-](\d{1,2})[\/.-](\d{4})(?:[ T].*)?$/))) return m[2] + "-" + m[1].padStart(2, "0");
+    if ((m = v.match(/^(\d{4})(\d{2})(\d{2})?$/))) return m[1] + "-" + m[2];
+    return v; // already a period label such as 2024Q1
+  }
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function label(p) { const m = /^(\d{4})-(\d{2})$/.exec(p); return m ? MONTHS[+m[2] - 1] + " " + m[1] : p; }
+
+  // ---------- statistics ----------
+  function quantileCuts(sorted, k) {
+    const cuts = [];
+    for (let j = 1; j < k; j++) {
+      const pos = (sorted.length - 1) * j / k, lo = Math.floor(pos), hi = Math.ceil(pos);
+      cuts.push(sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo));
+    }
+    return [...new Set(cuts)];
+  }
+  function bin(x, cuts) { let lo = 0, hi = cuts.length; while (lo < hi) { const m = (lo + hi) >> 1; if (x <= cuts[m]) hi = m; else lo = m + 1; } return lo; }
+  function shares(xs, cuts) { const c = new Array(cuts.length + 1).fill(0); for (const x of xs) c[bin(x, cuts)]++; return c.map(v => v / xs.length); }
+  function psi(base, cur) { let s = 0; for (let i = 0; i < base.length; i++) { const b = Math.max(base[i], 1e-4), c = Math.max(cur[i], 1e-4); s += (c - b) * Math.log(c / b); } return s; }
+
+  // AUC where "good" should receive the higher risk-adjusted value. s = orientated score (higher = safer).
+  function aucKs(s, y) {
+    const idx = s.map((v, i) => i).sort((a, b) => s[a] - s[b]);
+    let nB = 0, nG = 0; for (const v of y) v ? nB++ : nG++;
+    if (!nB || !nG) return null;
+    // rank sum of goods (average ranks for ties)
+    let r = 0, i = 0, rankSumG = 0, cb = 0, cg = 0, ks = 0;
+    while (i < idx.length) {
+      let j = i; while (j + 1 < idx.length && s[idx[j + 1]] === s[idx[i]]) j++;
+      const avg = (i + j + 2) / 2;
+      for (let k = i; k <= j; k++) { if (y[idx[k]]) cb++; else { cg++; rankSumG += avg; } }
+      ks = Math.max(ks, Math.abs(cb / nB - cg / nG));
+      i = j + 1;
+    }
+    const auc = (rankSumG - nG * (nG + 1) / 2) / (nG * nB);
+    const q1 = auc / (2 - auc), q2 = 2 * auc * auc / (1 + auc);
+    const se = Math.sqrt((auc * (1 - auc) + (nG - 1) * (q1 - auc * auc) + (nB - 1) * (q2 - auc * auc)) / (nG * nB));
+    return { auc, gini: 2 * auc - 1, giniSE: 2 * se, ks, nBad: nB, nGood: nG };
+  }
+
+  // ---------- thresholds (ACM-1 draft 0.1) ----------
+  const T = {
+    dq: { amber: 0.01, red: 0.05 },
+    psi: { amber: 0.10, red: 0.25 },
+    gini: { amber: 0.05, red: 0.10 },           // absolute drop from baseline, in Gini units
+    cal: { amber: [0.90, 1.11], red: [0.80, 1.25] }, // actual / expected, only when significant
+    air: { amber: 0.80, red: 0.70 },            // lowest / highest approval rate across segments
+    minRows: 100, minClass: 30
+  };
+  const RANK = { green: 0, amber: 1, red: 2, na: -1 };
+  const worst = a => a.reduce((w, s) => RANK[s] > RANK[w] ? s : w, "na");
+
+  // ---------- main ----------
+  /* cfg: {score, outcome, period, segment?, scoreType:'points'|'pd', higherIsSafer:bool, baselineEnd, threshold?} */
+  function run(parsed, cfg) {
+    const H = parsed.header, col = n => H.indexOf(n);
+    const ci = col(cfg.score), oi = col(cfg.outcome), pi = col(cfg.period), si = cfg.segment ? col(cfg.segment) : -1;
+    if (ci < 0 || pi < 0) throw new Error("Choose the score and date columns.");
+    const pd = cfg.scoreType === "pd";
+    const safer = pd ? false : !!cfg.higherIsSafer;
+    const issues = { badScore: 0, badOutcome: 0, badPeriod: 0, pdRange: 0 };
+    const recs = [];
+    for (const r of parsed.rows) {
+      const p = toPeriod(r[pi]); if (!p) { issues.badPeriod++; continue; }
+      const raw = (r[ci] || "").trim().replace(/,/g, "");
+      const x = raw === "" ? NaN : Number(raw);
+      let y = null;
+      if (oi >= 0) {
+        const o = (r[oi] || "").trim().toLowerCase();
+        if (o === "1" || o === "1.0" || o === "true" || o === "yes" || o === "bad") y = 1;
+        else if (o === "0" || o === "0.0" || o === "false" || o === "no" || o === "good") y = 0;
+        else if (o !== "" && o !== "na" && o !== "nan" && o !== "null") issues.badOutcome++;
+      }
+      if (!isFinite(x)) { issues.badScore++; recs.push({ p, x: NaN, y, g: si >= 0 ? (r[si] || "").trim() || "(blank)" : null }); continue; }
+      if (pd && (x < 0 || x > 1)) issues.pdRange++;
+      recs.push({ p, x, y, g: si >= 0 ? (r[si] || "").trim() || "(blank)" : null });
+    }
+    const periods = [...new Set(recs.map(r => r.p))].sort();
+    if (periods.length < 2) throw new Error("Need at least two months of data to compare.");
+    const bEnd = cfg.baselineEnd || periods[Math.max(0, Math.floor(periods.length / 3) - 1)];
+    const isBase = p => p <= bEnd;
+    const good = recs.filter(r => isFinite(r.x));
+    const o = r => safer ? r.x : -r.x;  // orientated: higher = safer
+    const base = good.filter(r => isBase(r.p));
+    if (base.length < T.minRows) throw new Error(`The baseline (up to ${label(bEnd)}) has only ${base.length} usable rows; choose a later baseline end.`);
+    const bs = base.map(r => r.x).sort((a, b) => a - b);
+    const cuts = quantileCuts(bs, 10);
+    const bShare = shares(base.map(r => r.x), cuts);
+    // baseline bad rate per band (for expected bad rate on points scores)
+    const bandN = new Array(cuts.length + 1).fill(0), bandB = new Array(cuts.length + 1).fill(0);
+    for (const r of base) if (r.y !== null) { const k = bin(r.x, cuts); bandN[k]++; bandB[k] += r.y; }
+    const bandRate = bandN.map((n, k) => n ? bandB[k] / n : null);
+    const baseKnown = base.filter(r => r.y !== null);
+    const baseBadRate = baseKnown.length ? baseKnown.reduce((s, r) => s + r.y, 0) / baseKnown.length : null;
+    const bPerf = baseKnown.length ? aucKs(baseKnown.map(o), baseKnown.map(r => r.y)) : null;
+    const approve = r => cfg.threshold == null || cfg.threshold === "" ? null : (safer ? r.x >= +cfg.threshold : r.x <= +cfg.threshold);
+
+    const out = [];
+    for (const p of periods) {
+      const all = recs.filter(r => r.p === p), rs = all.filter(r => isFinite(r.x));
+      const row = { period: p, label: label(p), baseline: isBase(p), n: all.length, nScored: rs.length };
+      row.dq = all.length ? (all.length - rs.length) / all.length : 0;
+      row.dqStatus = row.dq >= T.dq.red ? "red" : row.dq >= T.dq.amber ? "amber" : "green";
+      row.meanScore = rs.length ? rs.reduce((s, r) => s + r.x, 0) / rs.length : null;
+      if (rs.length >= T.minRows) {
+        row.shares = shares(rs.map(r => r.x), cuts);
+        row.psi = psi(bShare, row.shares);
+        row.psiStatus = row.baseline ? "na" : row.psi >= T.psi.red ? "red" : row.psi >= T.psi.amber ? "amber" : "green";
+      } else { row.psi = null; row.psiStatus = "na"; }
+      const known = rs.filter(r => r.y !== null);
+      row.nKnown = known.length;
+      row.badRate = known.length ? known.reduce((s, r) => s + r.y, 0) / known.length : null;
+      const perf = known.length ? aucKs(known.map(o), known.map(r => r.y)) : null;
+      if (perf && perf.nBad >= T.minClass && perf.nGood >= T.minClass) {
+        row.gini = perf.gini; row.giniSE = perf.giniSE; row.ks = perf.ks;
+        const drop = bPerf ? bPerf.gini - perf.gini : null;
+        row.giniDrop = drop;
+        const sig = drop != null && drop > 1.96 * Math.sqrt(perf.giniSE ** 2 + bPerf.giniSE ** 2);
+        row.giniSig = sig;
+        row.giniStatus = row.baseline || drop == null ? "na" : sig && drop >= T.gini.red ? "red" : sig && drop >= T.gini.amber ? "amber" : "green";
+      } else { row.gini = null; row.giniStatus = "na"; }
+      // expected bad rate
+      if (known.length >= T.minRows) {
+        let E;
+        if (pd) E = known.reduce((s, r) => s + r.x, 0) / known.length;
+        else { let s = 0, n = 0; for (const r of known) { const br = bandRate[bin(r.x, cuts)]; if (br !== null) { s += br; n++; } } E = n ? s / n : null; }
+        if (E && E > 0 && E < 1) {
+          row.expected = E; row.ae = row.badRate / E;
+          const z = (row.badRate - E) / Math.sqrt(E * (1 - E) / known.length); row.z = z;
+          const sig = Math.abs(z) >= 1.96, out_ = (b) => row.ae < b[0] || row.ae > b[1];
+          row.calStatus = (row.baseline && !pd) ? "na" : sig && out_(T.cal.red) ? "red" : sig && out_(T.cal.amber) ? "amber" : "green";
+        } else row.calStatus = "na";
+      } else row.calStatus = "na";
+      // segments
+      if (si >= 0) {
+        const segs = {};
+        for (const r of rs) { (segs[r.g] = segs[r.g] || { n: 0, appr: 0, bad: 0, known: 0 }); const s = segs[r.g]; s.n++; const a = approve(r); if (a) s.appr++; if (r.y !== null) { s.known++; s.bad += r.y; } }
+        row.segments = segs;
+        if (cfg.threshold !== "" && cfg.threshold != null) {
+          const rates = Object.values(segs).filter(s => s.n >= 50).map(s => s.appr / s.n);
+          if (rates.length >= 2 && Math.max(...rates) > 0) {
+            row.air = Math.min(...rates) / Math.max(...rates);
+            row.airStatus = row.air < T.air.red ? "red" : row.air < T.air.amber ? "amber" : "green";
+          } else row.airStatus = "na";
+        } else row.airStatus = "na";
+      } else row.airStatus = "na";
+      if (cfg.threshold !== "" && cfg.threshold != null && rs.length) row.approval = rs.filter(approve).length / rs.length;
+      out.push(row);
+    }
+
+    const after = out.filter(r => !r.baseline);
+    const lastWith = k => [...after].reverse().find(r => r[k] !== "na" && r[k] !== undefined);
+    const checks = [
+      { id: "ACM-1 M1", name: "Data quality", key: "dqStatus", row: after[after.length - 1], value: r => r.dq === 0 ? "Every row has a usable score" : pct(r.dq) + " of rows unscored" },
+      { id: "ACM-1 M2", name: "Population stability", key: "psiStatus", row: lastWith("psiStatus"), value: r => "PSI " + r.psi.toFixed(3) },
+      { id: "ACM-1 M3", name: "Rank-ordering", key: "giniStatus", row: lastWith("giniStatus"), value: r => `Gini ${(r.gini * 100).toFixed(1)} vs ${(bPerf.gini * 100).toFixed(1)} at baseline` },
+      { id: "ACM-1 M4", name: "Calibration", key: "calStatus", row: lastWith("calStatus"), value: r => `actual ${pct(r.badRate)} vs expected ${pct(r.expected)} (×${r.ae.toFixed(2)})` },
+      { id: "ACM-1 M5", name: "Fair access", key: "airStatus", row: lastWith("airStatus"), value: r => `lowest approval rate is ${(r.air * 100).toFixed(0)}% of highest` }
+    ].map(c => ({ ...c, status: c.row ? c.row[c.key] : "na", value: c.row ? c.value(c.row) : "not enough data", period: c.row ? c.row.label : "" }));
+    // first month each check went red/amber
+    for (const c of checks) {
+      const f = after.find(r => r[c.key] === "amber" || r[c.key] === "red");
+      c.firstFlag = f ? f.label : null;
+    }
+    const overall = worst(checks.map(c => c.status));
+    return {
+      version: VERSION, cfg: { ...cfg, baselineEnd: bEnd }, thresholds: T, issues,
+      rows: out, cuts, baseShare: bShare, baseBadRate, baseGini: bPerf ? bPerf.gini : null, baseGiniSE: bPerf ? bPerf.giniSE : null,
+      nRows: recs.length, nBaseline: base.length, firstPeriod: periods[0], lastPeriod: periods[periods.length - 1],
+      checks, overall
+    };
+  }
+  function pct(x) { return x == null ? "–" : (x * 100).toFixed(x < 0.1 ? 2 : 1) + "%"; }
+
+  const api = { parseCSV, toPeriod, label, run, psi, aucKs, quantileCuts, VERSION, T, pct };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AngelosEngine = api;
+})(typeof self !== "undefined" ? self : this);

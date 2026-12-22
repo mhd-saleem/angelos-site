@@ -1,0 +1,234 @@
+/* Angelos Monitor interface. Everything happens on this device. */
+(function () {
+  "use strict";
+  const E = window.AngelosEngine, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  let parsed = null, fileInfo = null, result = null;
+  const WORD = { green: "Pass", amber: "Watch", red: "Breach", na: "Not enough data" };
+  const ICON = { green: "●", amber: "▲", red: "■", na: "○" };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const pct = E.pct;
+
+  // ---------- loading ----------
+  async function sha256(buf) {
+    if (!crypto.subtle) return "unavailable";
+    const h = await crypto.subtle.digest("SHA-256", buf);
+    return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  async function loadText(text, name, size, buf, sample) {
+    try {
+      $("#lmsg").textContent = "Reading…";
+      await new Promise(r => setTimeout(r, 20));
+      parsed = E.parseCSV(text);
+      fileInfo = { name, size, rows: parsed.rows.length, sha256: await sha256(buf || new TextEncoder().encode(text)), sample: !!sample };
+      $("#lmsg").innerHTML = `<b>${esc(name)}</b> · ${parsed.rows.length.toLocaleString("en-IN")} rows · ${parsed.header.length} columns`;
+      mapping(sample);
+    } catch (e) { $("#lmsg").textContent = e.message; }
+  }
+  function readFile(f) {
+    if (!f) return;
+    if (f.size > 200 * 1024 * 1024) { $("#lmsg").textContent = "This file is over 200 MB. Send a sample of up to a few hundred thousand rows."; return; }
+    const r = new FileReader();
+    r.onload = () => { const buf = r.result; loadText(new TextDecoder().decode(buf), f.name, f.size, buf, false); };
+    r.readAsArrayBuffer(f);
+  }
+  $("#file").addEventListener("change", e => readFile(e.target.files[0]));
+  const dz = $("#drop");
+  ["dragenter", "dragover"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove("over"); }));
+  dz.addEventListener("drop", e => readFile(e.dataTransfer.files[0]));
+  $("#sample").addEventListener("click", () => {
+    const go = () => loadText(window.ANGELOS_SAMPLE, "northwind-personal-loans-simulated.csv", window.ANGELOS_SAMPLE.length, null, true);
+    if (window.ANGELOS_SAMPLE) return go();
+    $("#lmsg").textContent = "Loading the sample…";
+    const s = document.createElement("script"); s.src = "sample.js"; s.onload = go; document.head.appendChild(s);
+  });
+
+  // ---------- mapping ----------
+  function guess(re) { return parsed.header.find(h => re.test(h)) || ""; }
+  function opts(sel, list, val, blank) {
+    sel.innerHTML = (blank ? `<option value="">${blank}</option>` : "") + list.map(h => `<option${h === val ? " selected" : ""}>${esc(h)}</option>`).join("");
+  }
+  function mapping(sample) {
+    const H = parsed.header;
+    opts($("#mDate"), H, guess(/date|month|period|disburs|applic|vintage|time/i));
+    opts($("#mScore"), H, guess(/score|pd|prob|rating|grade/i));
+    opts($("#mOut"), H, guess(/default|bad|dpd|delinq|target|outcome|label|npa/i), "No outcomes yet");
+    opts($("#mSeg"), H, sample ? "gender" : "", "No segment check");
+    if (sample) { $("#mScore").value = "bureau_score"; $("#mType").value = "hi"; $("#mCut").value = "600"; }
+    else { $("#mCut").value = ""; autoType(); }
+    months();
+    if (sample) $("#mBase").value = "2026-06";
+    $("#map").hidden = false; $("#map").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function autoType() {
+    const i = parsed.header.indexOf($("#mScore").value); let lo = Infinity, hi = -Infinity;
+    for (const r of parsed.rows.slice(0, 2000)) { const x = +r[i]; if (isFinite(x)) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }
+    if (lo >= 0 && hi <= 1) $("#mType").value = "pd";
+  }
+  function months() {
+    const i = parsed.header.indexOf($("#mDate").value);
+    const ps = [...new Set(parsed.rows.map(r => E.toPeriod(r[i])).filter(Boolean))].sort();
+    $("#mBase").innerHTML = ps.slice(0, -1).map(p => `<option value="${esc(p)}">${esc(E.label(p))}</option>`).join("");
+    if (ps.length > 1) $("#mBase").value = ps[Math.max(0, Math.floor(ps.length / 3) - 1)];
+    $("#mInfo").textContent = ps.length ? `${ps.length} periods found, ${E.label(ps[0])} to ${E.label(ps[ps.length - 1])}` : "No dates recognised in this column";
+  }
+  $("#mDate").addEventListener("change", months);
+  $("#mScore").addEventListener("change", autoType);
+
+  $("#runb").addEventListener("click", () => {
+    const t = $("#mType").value;
+    const cfg = { period: $("#mDate").value, score: $("#mScore").value, outcome: $("#mOut").value, segment: $("#mSeg").value,
+      scoreType: t === "pd" ? "pd" : "points", higherIsSafer: t === "hi", baselineEnd: $("#mBase").value, threshold: $("#mCut").value.trim() };
+    try { $("#rerr").textContent = ""; result = E.run(parsed, cfg); result.file = fileInfo; result.ranAt = new Date().toISOString(); render(); }
+    catch (e) { $("#rerr").textContent = e.message; }
+  });
+
+  // ---------- charts ----------
+  const tip = $("#tip");
+  function bindTips(root) {
+    root.querySelectorAll("[data-tip]").forEach(el => {
+      el.addEventListener("pointerenter", () => { tip.innerHTML = el.getAttribute("data-tip"); tip.hidden = false; });
+      el.addEventListener("pointermove", e => { const w = tip.offsetWidth; tip.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+      el.addEventListener("pointerleave", () => tip.hidden = true);
+    });
+  }
+  const W = 640, Hh = 230, L = 46, R = 14, Tp = 16, B = 34;
+  function frame(rows, ymax, fmt, ticks) {
+    const n = rows.length, bw = (W - L - R) / n, Y = v => Tp + (Hh - Tp - B) * (1 - v / ymax);
+    let g = "";
+    for (const t of ticks) g += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="gr"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" class="ax">${fmt(t)}</text>`;
+    const step = Math.ceil(n / 8);
+    rows.forEach((r, i) => { if (i % step === 0 || i === n - 1) g += `<text x="${L + bw * i + bw / 2}" y="${Hh - 12}" text-anchor="middle" class="ax">${esc(r.label.replace(" 20", " ’"))}</text>`; });
+    const bEnd = rows.findIndex(r => !r.baseline);
+    if (bEnd > 0) g += `<rect x="${L}" y="${Tp}" width="${bw * bEnd}" height="${Hh - Tp - B}" class="bz"/><text x="${L + 6}" y="${Tp + 14}" class="ax">baseline</text>`;
+    return { g, bw, Y, X: i => L + bw * i + bw / 2 };
+  }
+  const svg = (inner, label) => `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(label)}">${inner}</svg>`;
+  function chartPSI(rows) {
+    const max = Math.max(0.3, ...rows.map(r => r.psi || 0)) * 1.1;
+    const f = frame(rows, max, v => v.toFixed(2), [0, 0.1, 0.25].filter(t => t < max));
+    let s = f.g + `<line x1="${L}" x2="${W - R}" y1="${f.Y(0.1)}" y2="${f.Y(0.1)}" class="th a"/><line x1="${L}" x2="${W - R}" y1="${f.Y(0.25)}" y2="${f.Y(0.25)}" class="th r"/>`;
+    rows.forEach((r, i) => { if (r.psi == null) return; const h = Math.max(1, f.Y(0) - f.Y(r.psi)); const w = Math.min(28, f.bw - 4);
+      s += `<rect x="${f.X(i) - w / 2}" y="${f.Y(r.psi)}" width="${w}" height="${h}" rx="3" class="m ${r.baseline ? "mb" : r.psiStatus}" data-tip="<b>${esc(r.label)}</b><br>PSI ${r.psi.toFixed(3)} · ${WORD[r.psiStatus]}<br>${r.nScored.toLocaleString("en-IN")} scored"/>`; });
+    return svg(s, "Population stability index by month");
+  }
+  function chartGini(res) {
+    const rows = res.rows, pts = rows.map((r, i) => [i, r.gini]).filter(p => p[1] != null);
+    if (!pts.length) return "<p class=note>Add an outcome column to see rank-ordering.</p>";
+    const max = Math.min(1, Math.max(...pts.map(p => p[1] + 0.1), res.baseGini + 0.15)), min = Math.max(0, Math.min(...pts.map(p => p[1] - 0.1)));
+    const f = frame(rows, max - min, v => ((v + min) * 100).toFixed(0), [0, 0.1, 0.2, 0.3, 0.4, 0.5].filter(t => t <= max - min));
+    const Y = v => f.Y(v - min);
+    let s = f.g + `<line x1="${L}" x2="${W - R}" y1="${Y(res.baseGini)}" y2="${Y(res.baseGini)}" class="th n"/><text x="${W - R}" y="${Y(res.baseGini) - 6}" text-anchor="end" class="ax">baseline ${(res.baseGini * 100).toFixed(1)}</text>`;
+    s += `<path d="${pts.map((p, k) => (k ? "L" : "M") + f.X(p[0]) + " " + Y(p[1])).join("")}" class="ln"/>`;
+    pts.forEach(p => { const r = rows[p[0]]; s += `<circle cx="${f.X(p[0])}" cy="${Y(p[1])}" r="5" class="dt ${r.baseline ? "mb" : r.giniStatus}" data-tip="<b>${esc(r.label)}</b><br>Gini ${(r.gini * 100).toFixed(1)} ± ${(1.96 * r.giniSE * 100).toFixed(1)}<br>${r.baseline ? "baseline month" : WORD[r.giniStatus]} · ${r.nKnown.toLocaleString("en-IN")} with outcomes"/><circle cx="${f.X(p[0])}" cy="${Y(p[1])}" r="14" class="hit" data-tip="<b>${esc(r.label)}</b><br>Gini ${(r.gini * 100).toFixed(1)} ± ${(1.96 * r.giniSE * 100).toFixed(1)}<br>${r.baseline ? "baseline month" : WORD[r.giniStatus]}"/>`; });
+    return svg(s, "Gini coefficient by month against baseline");
+  }
+  function chartCal(rows) {
+    const pts = rows.map((r, i) => [i, r.badRate, r.expected]).filter(p => p[1] != null && p[2] != null);
+    if (!pts.length) return "<p class=note>Add an outcome column to compare actual and expected bad rates.</p>";
+    const max = Math.max(...pts.map(p => Math.max(p[1], p[2]))) * 1.25;
+    const tk = [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5].filter(t => t < max);
+    const f = frame(rows, max, v => (v * 100).toFixed(0) + "%", tk);
+    let s = f.g;
+    s += `<path d="${pts.map((p, k) => (k ? "L" : "M") + f.X(p[0]) + " " + f.Y(p[2])).join("")}" class="ln ex"/>`;
+    s += `<path d="${pts.map((p, k) => (k ? "L" : "M") + f.X(p[0]) + " " + f.Y(p[1])).join("")}" class="ln"/>`;
+    pts.forEach(p => { const r = rows[p[0]]; const t = `<b>${esc(r.label)}</b><br>actual ${pct(r.badRate)} · expected ${pct(r.expected)}<br>${r.baseline ? "baseline month" : WORD[r.calStatus]}`;
+      s += `<circle cx="${f.X(p[0])}" cy="${f.Y(p[1])}" r="5" class="dt ${r.baseline ? "mb" : r.calStatus}"/><circle cx="${f.X(p[0])}" cy="${f.Y(p[1])}" r="14" class="hit" data-tip="${t}"/>`; });
+    const last = pts[pts.length - 1];
+    let ya = f.Y(last[1]) + 4, ye = f.Y(last[2]) + 4;
+    if (Math.abs(ya - ye) < 14) { const mid = (ya + ye) / 2, up = last[1] >= last[2]; ya = mid + (up ? -7 : 7); ye = mid + (up ? 7 : -7); }
+    const lx = Math.min(f.X(last[0]) + 10, W - 60);
+    s += `<text x="${lx}" y="${ya}" class="lb">actual</text><text x="${lx}" y="${ye}" class="lb mu">expected</text>`;
+    return svg(s, "Actual against expected bad rate by month");
+  }
+  function chartDist(res) {
+    const last = [...res.rows].reverse().find(r => r.shares), b = res.baseShare, n = b.length;
+    const max = Math.max(...b, ...last.shares) * 1.2, bw = (W - L - R) / n, Y = v => Tp + (Hh - Tp - B) * (1 - v / max);
+    let s = "";
+    [0, 0.1, 0.2, 0.3].filter(t => t < max).forEach(t => s += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="gr"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" class="ax">${(t * 100).toFixed(0)}%</text>`);
+    const safer = res.cfg.scoreType !== "pd" && res.cfg.higherIsSafer;
+    for (let i = 0; i < n; i++) {
+      const x = L + bw * i, w = (bw - 8) / 2;
+      const rng = i === 0 ? `up to ${fmtN(res.cuts[0])}` : i === n - 1 ? `above ${fmtN(res.cuts[n - 2])}` : `${fmtN(res.cuts[i - 1])}–${fmtN(res.cuts[i])}`;
+      s += `<rect x="${x + 3}" y="${Y(b[i])}" width="${w}" height="${Y(0) - Y(b[i])}" rx="3" class="m mb"/><rect x="${x + 5 + w}" y="${Y(last.shares[i])}" width="${w}" height="${Y(0) - Y(last.shares[i])}" rx="3" class="m cur"/>`;
+      s += `<rect x="${x}" y="${Tp}" width="${bw}" height="${Hh - Tp - B}" class="hit" data-tip="<b>Score ${rng}</b><br>baseline ${pct(b[i])} · ${esc(last.label)} ${pct(last.shares[i])}"/>`;
+    }
+    s += `<text x="${L}" y="${Hh - 12}" class="ax">${safer ? "riskiest" : "lowest score"}</text><text x="${W - R}" y="${Hh - 12}" text-anchor="end" class="ax">${safer ? "safest" : "highest score"}</text>`;
+    return { svg: svg(s, "Score distribution, baseline against latest month"), last };
+  }
+  const fmtN = v => Math.abs(v) < 1 ? v.toFixed(3) : Math.abs(v) < 100 ? v.toFixed(1) : Math.round(v).toLocaleString("en-IN");
+
+  // ---------- render ----------
+  function pill(s) { return `<span class="pill ${s}"><i aria-hidden="true">${ICON[s]}</i>${WORD[s]}</span>`; }
+  function verdict(res) {
+    const red = res.checks.filter(c => c.status === "red"), amb = res.checks.filter(c => c.status === "amber");
+    const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+    if (red.length) return cap(`${red.map(c => c.name.toLowerCase()).join(" and ")} ${red.length > 1 ? "are" : "is"} outside ACM-1 limits. The model needs a review before it is relied on further.`);
+    if (amb.length) return cap(`${amb.map(c => c.name.toLowerCase()).join(" and ")} ${amb.length > 1 ? "need" : "needs"} watching. No limit is breached yet.`);
+    return "Every check with enough data is within ACM-1 limits.";
+  }
+  function render() {
+    const res = result, after = res.rows.filter(r => !r.baseline);
+    $("#out").hidden = false;
+    $("#rFile").textContent = `${res.file.name}${res.file.sample ? " (simulated lender)" : ""} · ${res.nRows.toLocaleString("en-IN")} rows · ${E.label(res.firstPeriod)} to ${E.label(res.lastPeriod)} · baseline to ${E.label(res.cfg.baselineEnd)}`;
+    $("#rWhen").textContent = new Date(res.ranAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+    $("#rHash").textContent = res.file.sha256.slice(0, 16) + "…";
+    $("#rHash").title = res.file.sha256;
+    $("#ov").className = "ov " + res.overall;
+    $("#ov").innerHTML = `${pill(res.overall)}<p>${esc(verdict(res))}</p>`;
+    $("#checks").innerHTML = res.checks.map(c => `<div class="ck ${c.status}"><div class="ckh"><span class="cid">${c.id}</span>${pill(c.status)}</div><h3>${c.name}</h3><p class="cv">${esc(c.value)}</p><p class="cp">${c.period ? "Latest: " + esc(c.period) : ""}${c.firstFlag ? ` · first flagged ${esc(c.firstFlag)}` : ""}</p></div>`).join("");
+    $("#cPSI").innerHTML = chartPSI(res.rows);
+    $("#cGini").innerHTML = chartGini(res);
+    $("#cCal").innerHTML = chartCal(res.rows);
+    const d = chartDist(res); $("#cDist").innerHTML = d.svg; $("#dLab").textContent = d.last.label;
+    // segments
+    const segRow = [...after].reverse().find(r => r.segments) || [...res.rows].reverse().find(r => r.segments);
+    if (segRow) {
+      $("#segw").hidden = false; $("#segT").textContent = `${res.cfg.segment}, ${segRow.label}`;
+      const ss = Object.entries(segRow.segments).sort((a, b) => b[1].n - a[1].n).slice(0, 12);
+      $("#seg").innerHTML = `<thead><tr><th>${esc(res.cfg.segment)}</th><th>Applications</th>${res.cfg.threshold ? "<th>Approval rate</th>" : ""}<th>Bad rate (known)</th></tr></thead><tbody>` + ss.map(([k, s]) => `<tr><td>${esc(k)}</td><td>${s.n.toLocaleString("en-IN")}</td>${res.cfg.threshold ? `<td>${pct(s.appr / s.n)}</td>` : ""}<td>${s.known ? pct(s.bad / s.known) + ` <span class=mu>(${s.known})</span>` : "not yet known"}</td></tr>`).join("") + "</tbody>";
+    } else $("#segw").hidden = true;
+    // full table
+    $("#tbl").innerHTML = `<thead><tr><th>Month</th><th>Rows</th><th>PSI</th><th>Gini</th><th>Bad rate</th><th>Expected</th>${res.cfg.threshold ? "<th>Approval</th>" : ""}${res.cfg.segment && res.cfg.threshold ? "<th>Approval ratio</th>" : ""}</tr></thead><tbody>` +
+      res.rows.map(r => `<tr class="${r.baseline ? "b" : ""}"><td>${esc(r.label)}${r.baseline ? ' <span class="mu">baseline</span>' : ""}</td><td>${r.n.toLocaleString("en-IN")}</td><td>${r.psi == null ? "–" : r.psi.toFixed(3) + (r.baseline ? "" : " " + ICON[r.psiStatus])}</td><td>${r.gini == null ? "–" : (r.gini * 100).toFixed(1) + (r.baseline ? "" : " " + ICON[r.giniStatus])}</td><td>${r.badRate == null ? "–" : pct(r.badRate)}</td><td>${r.expected == null ? "–" : pct(r.expected)}</td>${res.cfg.threshold ? `<td>${r.approval == null ? "–" : pct(r.approval)}</td>` : ""}${res.cfg.segment && res.cfg.threshold ? `<td>${r.air == null ? "–" : (r.air * 100).toFixed(0) + "%" + (r.baseline ? "" : " " + ICON[r.airStatus])}</td>` : ""}</tr>`).join("") + "</tbody>";
+    const iss = res.issues, notes = [];
+    if (iss.badPeriod) notes.push(`${iss.badPeriod.toLocaleString("en-IN")} rows had no date and were left out.`);
+    if (iss.badScore) notes.push(`${iss.badScore.toLocaleString("en-IN")} rows had no usable score.`);
+    if (iss.badOutcome) notes.push(`${iss.badOutcome.toLocaleString("en-IN")} outcome values were not 0/1 and were treated as unknown.`);
+    if (iss.pdRange) notes.push(`${iss.pdRange.toLocaleString("en-IN")} probabilities were outside 0–1.`);
+    if (!res.cfg.outcome) notes.push("No outcome column was chosen, so rank-ordering and calibration were not checked.");
+    $("#dqn").textContent = notes.join(" ");
+    bindTips($("#out"));
+    $("#out").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ---------- exports ----------
+  function download(name, obj) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }));
+    a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  $("#pdf").addEventListener("click", () => window.print());
+  $("#ev").addEventListener("click", () => {
+    const r = result;
+    download(`angelos-evidence-${r.lastPeriod}.json`, {
+      tool: r.version, standard: "ACM-1 draft 0.1, https://getangelos.com/standard.html", ran_at: r.ranAt,
+      input: { file_name: r.file.name, bytes: r.file.size, rows: r.nRows, sha256: r.file.sha256 },
+      configuration: r.cfg, thresholds: r.thresholds, overall: r.overall,
+      checks: r.checks.map(c => ({ id: c.id, name: c.name, status: c.status, value: c.value, latest_period: c.period, first_flagged: c.firstFlag })),
+      baseline: { gini: r.baseGini, gini_se: r.baseGiniSE, bad_rate: r.baseBadRate, score_band_cuts: r.cuts, score_band_shares: r.baseShare },
+      periods: r.rows.map(x => ({ period: x.period, baseline: x.baseline, rows: x.n, psi: x.psi, gini: x.gini, gini_se: x.giniSE, bad_rate: x.badRate, expected_bad_rate: x.expected, approval_rate: x.approval, approval_ratio: x.air })),
+      note: "Recompute the SHA-256 of your input file to confirm this evidence refers to it. The file itself was never uploaded."
+    });
+  });
+  $("#bm").addEventListener("click", () => {
+    const r = result;
+    const ind = $("#bmInd").value, prod = $("#bmProd").value;
+    const obj = { contribution: "Angelos benchmark, aggregate metrics only", tool: r.version, lender_type: ind, product: prod,
+      months_observed: r.rows.length, baseline_gini: r.baseGini && +r.baseGini.toFixed(3),
+      periods: r.rows.filter(x => !x.baseline).map((x, i) => ({ month_after_baseline: i + 1, psi: x.psi && +x.psi.toFixed(3), gini_change: x.gini != null && r.baseGini != null ? +(x.gini - r.baseGini).toFixed(3) : null, actual_over_expected: x.ae && +x.ae.toFixed(3) })),
+      excludes: "No rows, no scores, no dates, no file name, no lender name." };
+    download("angelos-benchmark-contribution.json", obj);
+    $("#bmMsg").innerHTML = `Saved. If you choose to share it, attach the file to an email to <a href="mailto:hello@getangelos.com?subject=Benchmark%20contribution">hello@getangelos.com</a>. Nothing has been sent.`;
+  });
+})();
