@@ -22,3 +22,5 @@ https://getangelos.com/standard.html
 https://getangelos.com/plans.html
 https://getangelos.com/research/trap-gallery.html
 https://getangelos.com/agents/
+https://getangelos.com/trace/
+https://getangelos.com/assessors.html

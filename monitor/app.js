@@ -275,6 +275,7 @@
       periods: r.rows.map(x => ({ period: x.period, baseline: x.baseline, rows: x.n, psi: x.psi, gini: x.gini, gini_se: x.giniSE, bad_rate: x.badRate, expected_bad_rate: x.expected, approval_rate: x.approval, approval_ratio: x.air })),
       input_stability: (r.inputs || []).map(x => ({ input: x.name, type: x.type, latest: x.latest, status: x.latestStatus })),
       calibration_by_band: r.bands,
+      framework_mapping: window.ANGELOS_FRAMEWORKS ? { note: window.ANGELOS_FRAMEWORKS.note, by_check: Object.fromEntries(r.checks.map(c => [c.id, window.ANGELOS_FRAMEWORKS.map[c.id]]).concat(["ACM-1 G1", "ACM-1 G2", "ACM-1 G3", "ACM-1 G4", "ACM-1 G5"].map(k => [k, window.ANGELOS_FRAMEWORKS.map[k]]))) } : undefined,
       note: "Recompute the SHA-256 of your input file to confirm this evidence refers to it. The file itself was never uploaded."
     });
   });
