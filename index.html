@@ -49,6 +49,8 @@
 .stats div+div{padding-left:24px;border-left:1px solid var(--line)}
 .stats b{display:block;font:400 clamp(34px,4vw,50px)/1 Newsreader,Georgia,serif;letter-spacing:-.01em}
 .stats span{display:block;margin-top:10px;color:var(--mute);font-size:15px;max-width:24ch}
+.pgw{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.pk{display:block;margin-top:28px}.stats.two{grid-template-columns:1fr 1fr}.pgw>div+div{border-left:1px solid var(--line);padding-left:28px}
+@media(max-width:980px){.pgw{grid-template-columns:1fr}.pgw>div+div{border-left:0;padding-left:0}.stats.two div:nth-child(n+3){border-top:0}}
 .blk{padding:clamp(72px,9vw,112px) 0}
 .blk .kick{display:block;margin-bottom:12px}
 .blk h2.big{font-size:clamp(32px,3.6vw,48px);max-width:20ch;margin:0 0 40px}
@@ -132,11 +134,15 @@
   </figure>
 </div></section>
 
-<section id="proof"><div class="w stats">
+<section id="proof"><div class="w pgw">
+<div><span class="kick pk">Historical financial records</span><div class="stats two">
   <div class="rv"><b data-n="4.8" data-s=" million">4.8 million</b><span>real loans and mortgages tested for silent decay</span></div>
   <div class="rv"><b data-n="212">212</b><span>insurers’ loss histories checked against what actually happened</span></div>
-  <div class="rv"><b data-n="320">320</b><span>AI agent runs, under pressure, in a simulated company</span></div>
+</div></div>
+<div><span class="kick pk">Simulated agent tests</span><div class="stats two">
+  <div class="rv"><b data-n="320">320</b><span>AI agent runs, under pressure, in a simulated company, four small open models</span></div>
   <div class="rv"><b>5 of 9</b><span>traps that even the safest model we tested fell into</span></div>
+</div></div>
 </div><div class="w asof">Figures from Angelos studies published December 2026. <a href="updates.html">Updates and corrections →</a></div></section>
 
 <section class="blk" id="who"><div class="w">
