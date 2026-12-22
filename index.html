@@ -248,7 +248,7 @@ document.querySelectorAll(".heat .hc").forEach((c,i)=>c.style.transitionDelay=(2
 const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const dot=document.getElementById("dot");
 if(!red){let t0=performance.now();const f=t=>{const k=((t-t0)/2600)%1;dot.setAttribute("cx",94+106*k);dot.setAttribute("opacity",k<.9?1:1-(k-.9)*10);requestAnimationFrame(f)};requestAnimationFrame(f)}
-if(!red){const so=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;so.unobserve(e.target);const el=e.target,n=parseFloat(el.dataset.n),sx=el.dataset.s||"",dp=String(el.dataset.n).includes(".")?1:0,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1100),v=n*(1-Math.pow(1-k,3));el.textContent=v.toFixed(dp)+sx;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}),{threshold:.6});document.querySelectorAll("[data-n]").forEach(el=>so.observe(el))}
+
 
 </script>
 </body>
