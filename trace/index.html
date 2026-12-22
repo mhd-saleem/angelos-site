@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Angelos Trace: tamper-evident logs for AI agents</title>
-<meta name="description" content="An open, hash-chained log format for AI agent actions (what, why, who approved) with a free in-browser checker, and Angelos Gate, a reference runtime gate organisations run themselves.">
+<meta name="description" content="An open, hash-chained log format for AI agent actions (what, why, who approved) with a free in-browser checker that proves records were not changed after the fact, and Angelos Gate, a reference runtime gate organisations run themselves.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
@@ -13,7 +13,7 @@
 <link rel="canonical" href="https://getangelos.com/trace/index.html">
 <meta property="og:site_name" content="Angelos">
 <meta property="og:title" content="Angelos Trace: tamper-evident logs for AI agents">
-<meta property="og:description" content="An open, hash-chained log format for AI agent actions (what, why, who approved) with a free in-browser checker, and Angelos Gate, a reference runtime gate organisations run themselves.">
+<meta property="og:description" content="An open, hash-chained log format for AI agent actions (what, why, who approved) with a free in-browser checker that proves records were not changed after the fact, and Angelos Gate, a reference runtime gate organisations run themselves.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://getangelos.com/trace/index.html">
 <meta property="og:image" content="https://getangelos.com/og.png">
@@ -162,7 +162,7 @@ table.t code{font-size:13px}
 <div class="mnav" id="mnav"><div class="w"><a href="../monitor/">Monitor (free)</a><a href="../agents/">Agent planner (free)</a><a href="../index.html#research">Research</a><a href="../index.html#offer">What we do</a><a href="../demo.html">Demo</a><a href="../report/sample-assurance-report.html">Sample report</a><a href="../method.html">Method</a><a href="../docs.html">Docs</a><a href="../standard.html">ACM-1 standard</a><a href="../plans.html">Plans</a><a href="../engage.html">How engagements work</a><a href="../regulation.html">Regulatory mapping</a><a href="../trust.html">How we earn trust</a><a href="../company.html">Company</a><a href="../contact.html">Contact</a></div></div></nav>
 <main><div class="w">
 <header class="mh"><span class="kick">Angelos Trace · open format and free checker</span>
-<h1>Show exactly what an AI agent did, and prove nobody changed it.</h1>
+<h1>Record what an AI agent did, and prove the record wasn’t changed.</h1>
 <p class="lede">Angelos Trace is a log format for AI agents: one line per event, recording what the agent did, why it said it did it, which rule applied and who approved it. Each line carries the fingerprint of the line before it, so deleting, inserting or editing any line breaks the chain. Check a trace here, or try the sample.</p>
 <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><p><b>The trace stays on this device.</b> This page cannot make network requests.</p></div></header>
 
@@ -197,6 +197,8 @@ table.t code{font-size:13px}
 <p><code>hash</code> is the SHA-256 of the record without its <code>hash</code> field, written as canonical JSON: keys sorted, no spaces, UTF-8, integers only (amounts as integers in the smallest unit, or as strings).</p>
 <h3>Checkpoints</h3>
 <p>A chain proves nothing was changed after the fact only if someone outside holds a recent fingerprint. Give the latest one to an auditor, put it in the model risk committee pack, or email it to yourself daily. Anyone can later confirm the trace still contains it.</p>
+<h3>What a trace proves, and what it doesn’t</h3>
+<p>A verified trace proves that the records have not been changed, removed or reordered since they were written, and, with a checkpoint held by someone outside, since that checkpoint. It does not prove that the records were complete or truthful when written: an event the logging system never captured, or captured wrongly, will not show. That depends on where the trace is written. It is strongest when written by a gate the agent cannot bypass, on systems the agent cannot reach, and checked against the systems the agent acted on.</p>
 <h3>What the checker enforces</h3>
 <ul><li>Every record matches its fingerprint, and links to the one before.</li><li>No gaps in the sequence; time never runs backwards.</li><li>No action marked <code>never</code> or <code>unlisted</code> was executed.</li><li>Every executed approval action has a recorded approval for the same request.</li><li>Nothing was executed while the agent was contained.</li></ul>
 </section>
@@ -218,6 +220,7 @@ gate.call("issue_refund", {"account_number": acct, "amount_inr": 590},
           reason=agent_reason, context=what_the_agent_read)</pre>
 <div class="acts2"><a class="btn" href="../gate/angelos_gate.py" download data-goatcounter-click="gate-download" data-goatcounter-title="Angelos Gate download">Download angelos_gate.py</a><span class="meta">Python 3.9+, standard library only, Apache-2.0 · SHA-256 <code class="h">f622e5a1470f9c5023d5f21690725ac14b3431708e7b83b2d625b3279bb9fa53</code></span></div>
 <div class="gnot"><b>Running Angelos Gate in your organisation?</b> Tell us, and we will send you security notices when we fix something, new policy templates for banking agents, and early versions to test. One email, no newsletter. <a class="btn2" href="mailto:hello@getangelos.com?subject=Angelos%20Gate%20user&amp;body=Organisation%3A%20%0ARole%3A%20%0AWhat%20the%20agent%20does%3A%20%0AShould%20we%20send%20security%20notices%20to%20this%20address%3F%20Yes" data-goatcounter-click="gate-signup">Get gate security notices</a></div>
+<p class="fmt"><b>A reference, not a hardened product.</b> Angelos Gate shows how the controls should work. It is not a production security product: before relying on it, put it through your own security review and penetration testing, run it where the agent cannot modify it, and integrate it with your identity, approval and monitoring systems.</p>
 <p class="fmt"><b>No warranty.</b> Angelos Gate is a reference implementation, provided as it is, without warranty of any kind, under the Apache-2.0 licence. Test it in your own environment, with your own tools and policy, before relying on it. Your organisation remains responsible for the controls it runs.</p>
 <p class="fmt"><b>On independence.</b> Angelos publishes the gate but never runs it for anyone. Your organisation owns it and its policy. When we test an agent, we try to break its controls with the same traps whoever wrote them, ours included, and our report names the gate in use.</p>
 <p class="fmt">Try it: <code>python angelos_gate.py demo</code> writes the sample trace; <code>python angelos_gate.py verify trace.jsonl</code> checks one.</p>
