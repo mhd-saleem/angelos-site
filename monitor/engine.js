@@ -2,7 +2,7 @@
    Runs entirely in the browser (or Node for tests). No network access. */
 (function (root) {
   "use strict";
-  const VERSION = "monitor 0.2 · ACM-1 draft 0.1";
+  const VERSION = "monitor 0.3 · ACM-1 draft 0.1";
 
   // ---------- CSV ----------
   function parseCSV(text) {
@@ -96,6 +96,7 @@
   function run(parsed, cfg) {
     const H = parsed.header, col = n => H.indexOf(n);
     const ci = col(cfg.score), oi = col(cfg.outcome), pi = col(cfg.period), si = cfg.segment ? col(cfg.segment) : -1;
+    const inCols = (cfg.inputs || []).map(n => ({ name: n, i: col(n) })).filter(x => x.i >= 0 && x.name !== cfg.score && x.name !== cfg.outcome && x.name !== cfg.period);
     if (ci < 0 || pi < 0) throw new Error("Choose the score and date columns.");
     const pd = cfg.scoreType === "pd";
     const safer = pd ? false : !!cfg.higherIsSafer;
@@ -112,9 +113,10 @@
         else if (o === "0" || o === "0.0" || o === "false" || o === "no" || o === "good") y = 0;
         else if (o !== "" && o !== "na" && o !== "nan" && o !== "null") issues.badOutcome++;
       }
-      if (!isFinite(x)) { issues.badScore++; recs.push({ p, x: NaN, y, g: si >= 0 ? (r[si] || "").trim() || "(blank)" : null }); continue; }
+      const iv = inCols.map(c => (r[c.i] == null ? "" : String(r[c.i])).trim());
+      if (!isFinite(x)) { issues.badScore++; recs.push({ p, x: NaN, y, iv, g: si >= 0 ? (r[si] || "").trim() || "(blank)" : null }); continue; }
       if (pd && (x < 0 || x > 1)) issues.pdRange++;
-      recs.push({ p, x, y, g: si >= 0 ? (r[si] || "").trim() || "(blank)" : null });
+      recs.push({ p, x, y, iv, g: si >= 0 ? (r[si] || "").trim() || "(blank)" : null });
     }
     const periods = [...new Set(recs.map(r => r.p))].sort();
     if (periods.length < 2) throw new Error("Need at least two months of data to compare.");
@@ -189,6 +191,44 @@
       out.push(row);
     }
 
+    // ---- input stability (diagnostic: which inputs moved) ----
+    const inputs = inCols.map((c, k) => {
+      const bv = recs.filter(r => isBase(r.p)).map(r => r.iv[k]);
+      const nonEmpty = bv.filter(v => v !== ""), nums = nonEmpty.map(Number).filter(isFinite);
+      const numeric = nonEmpty.length > 0 && nums.length / nonEmpty.length >= 0.95 && new Set(nums).size > 10;
+      if (!numeric && new Set(nonEmpty).size > Math.max(50, 0.5 * nonEmpty.length)) return null; // an identifier, not an input
+      let key;
+      if (numeric) {
+        const icuts = quantileCuts(nums.sort((a, b) => a - b), 10);
+        key = v => v === "" || !isFinite(+v) ? "missing" : "b" + bin(+v, icuts);
+      } else {
+        const cnt = {}; for (const v of bv) cnt[v] = (cnt[v] || 0) + 1;
+        const top = new Set(Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 12).map(e => e[0]));
+        key = v => top.has(v) ? "c" + v : "other";
+      }
+      const dist = vals => { const d = {}; for (const v of vals) { const kk = key(v); d[kk] = (d[kk] || 0) + 1; } for (const kk in d) d[kk] /= vals.length; return d; };
+      const bd = dist(bv);
+      const rows = periods.map(p => {
+        const vals = recs.filter(r => r.p === p).map(r => r.iv[k]);
+        if (vals.length < T.minRows) return { period: p, csi: null, status: "na" };
+        const cd = dist(vals), keys = new Set([...Object.keys(bd), ...Object.keys(cd)]);
+        let v = 0; for (const kk of keys) { const b = Math.max(bd[kk] || 0, 1e-4), c = Math.max(cd[kk] || 0, 1e-4); v += (c - b) * Math.log(c / b); }
+        return { period: p, csi: v, status: isBase(p) ? "na" : v >= T.psi.red ? "red" : v >= T.psi.amber ? "amber" : "green" };
+      });
+      const last = [...rows].reverse().find(x => x.csi != null && !isBase(x.period));
+      return { name: c.name, type: numeric ? "numeric" : "category", rows, latest: last ? last.csi : null, latestStatus: last ? last.status : "na" };
+    }).filter(Boolean).sort((a, b) => (b.latest || 0) - (a.latest || 0));
+
+    // ---- calibration by score band, latest month with enough outcomes ----
+    let bands = null;
+    const calRow = [...out].reverse().find(r => !r.baseline && r.expected != null) || [...out].reverse().find(r => r.expected != null);
+    if (calRow) {
+      const known = recs.filter(r => r.p === calRow.period && isFinite(r.x) && r.y !== null);
+      const br = cuts.map((c, i) => i).concat([cuts.length]).map(k => ({ k, n: 0, bad: 0, exp: 0 }));
+      for (const r of known) { const k = bin(r.x, cuts), b = br[k]; b.n++; b.bad += r.y; b.exp += pd ? r.x : (bandRate[k] ?? 0); }
+      bands = { period: calRow.period, label: label(calRow.period), rows: br.map(b => ({ band: b.k, from: b.k === 0 ? null : cuts[b.k - 1], to: b.k === cuts.length ? null : cuts[b.k], n: b.n, actual: b.n ? b.bad / b.n : null, expected: b.n ? b.exp / b.n : null })) };
+    }
+
     const after = out.filter(r => !r.baseline);
     const lastWith = k => [...after].reverse().find(r => r[k] !== "na" && r[k] !== undefined);
     const checks = [
@@ -208,7 +248,7 @@
       version: VERSION, cfg: { ...cfg, baselineEnd: bEnd }, thresholds: T, issues,
       rows: out, cuts, baseShare: bShare, baseBadRate, baseGini: bPerf ? bPerf.gini : null, baseGiniSE: bPerf ? bPerf.giniSE : null,
       nRows: recs.length, nBaseline: base.length, firstPeriod: periods[0], lastPeriod: periods[periods.length - 1],
-      checks, overall
+      checks, overall, inputs, bands
     };
   }
   function pct(x) { return x == null ? "–" : (x * 100).toFixed(x < 0.1 ? 2 : 1) + "%"; }

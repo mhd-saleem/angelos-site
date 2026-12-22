@@ -128,7 +128,12 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
  .ed{background:none!important}.ed:empty:before{content:""}.ed.box{border:1px solid #bbb;min-height:80px}
  #offline{display:none!important}
 }
-</style>
+
+.grid .full{grid-column:1/-1}.chks{display:flex;flex-wrap:wrap;gap:8px 18px}.chk{display:inline-flex!important;align-items:center;gap:6px;font-weight:400!important;font-size:15px!important}.chk input{width:auto!important}
+.spk{display:inline-flex;align-items:flex-end;gap:2px;height:28px}.spk i{display:block;width:6px;border-radius:2px;background:#c9c5ba}.spk i.green{background:var(--acc)}.spk i.amber{background:var(--warn)}.spk i.red{background:var(--bad)}
+.chain{margin-top:26px;max-width:880px}.chain label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}.chain label span{font-weight:400;color:var(--mute)}.chain .hint{font-size:13.5px;color:var(--mute);margin:6px 0 0}.warnt{color:var(--warn)}
+@media print{.chain{display:none}}
+.samp{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px}.samp .or{margin:0 4px}</style>
 </head>
 <body>
 <nav id="nav"><div class="w">
@@ -137,7 +142,7 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
   <a class="cta" href="../contact.html">Contact</a>
   <button class="burg" id="burg" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
 </div>
-<div class="mnav" id="mnav"><div class="w"><a href="../monitor/">Monitor (free)</a><a href="../index.html#research">Research</a><a href="../index.html#offer">What we do</a><a href="../demo.html">Demo</a><a href="../report/sample-assurance-report.html">Sample report</a><a href="../method.html">Method</a><a href="../docs.html">Docs</a><a href="../standard.html">ACM-1 standard</a><a href="../plans.html">Plans</a><a href="../engage.html">How engagements work</a><a href="../regulation.html">Regulatory mapping</a><a href="../trust.html">How we earn trust</a><a href="../company.html">Company</a><a href="../contact.html">Contact</a></div></div></nav>
+<div class="mnav" id="mnav"><div class="w"><a href="../monitor/">Monitor (free)</a><a href="../agents/">Agent planner (free)</a><a href="../index.html#research">Research</a><a href="../index.html#offer">What we do</a><a href="../demo.html">Demo</a><a href="../report/sample-assurance-report.html">Sample report</a><a href="../method.html">Method</a><a href="../docs.html">Docs</a><a href="../standard.html">ACM-1 standard</a><a href="../plans.html">Plans</a><a href="../engage.html">How engagements work</a><a href="../regulation.html">Regulatory mapping</a><a href="../trust.html">How we earn trust</a><a href="../company.html">Company</a><a href="../contact.html">Contact</a></div></div></nav>
 <main><div class="w">
 <header class="mh"><span class="kick">Angelos Monitor · for auditors</span>
 <h1>Verify an evidence file.</h1>
@@ -146,15 +151,16 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
 <section class="step"><div class="grid">
 <div><label for="evf">1. Evidence file <span>(.json)</span></label><input type="file" id="evf" accept=".json,application/json"><p class="hint" id="evm"></p></div>
 <div><label for="daf">2. The data it describes <span>(CSV or .xlsx)</span></label><input type="file" id="daf" accept=".csv,.txt,.tsv,.xlsx"><p class="hint" id="dam"></p></div>
+<div class="full"><label for="pvf">3. The previous run’s evidence file <span>(optional: checks the chain of runs)</span></label><input type="file" id="pvf" accept=".json,application/json"><p class="hint" id="pvm"></p></div>
 </div></section>
 <section class="step" id="vres" hidden><div id="vsum" class="ov"></div><div class="tw"><table class="t" id="vtab"></table></div>
 <p class="fmt">A match on the fingerprint proves the data file is byte-for-byte the one Monitor checked. A match on every measure proves the results were not edited afterwards.</p></section>
-</div></main><script src="engine.js" integrity="sha384-YcyRiswfxWp8434Nq0CljywCOZAmU7NLP3JBAP4ajHcQfCR9zno9DsnJ4JQdq1uW"></script><script src="xlsx.js" integrity="sha384-vsBtlDA60czrXnv6geHkOeXjMKy+YmWOka83N/xqw2fab/HQG3e8sNptE7bgtUrx"></script><script src="verify.js" integrity="sha384-C1cDwlUek3RJ/8gas8SXcYDOb8HmpaGu+j2jN/zf8Htv6ww0TBTePqsKPk8HwfXw"></script>
+</div></main><script src="engine.js" integrity="sha384-xiMomUr/BRzdocDnDOvuxJy4WFcogoysbVl4ly7YHN6BzOzrTnP8+Uk83zQ5siyx"></script><script src="xlsx.js" integrity="sha384-vsBtlDA60czrXnv6geHkOeXjMKy+YmWOka83N/xqw2fab/HQG3e8sNptE7bgtUrx"></script><script src="verify.js" integrity="sha384-s7OKU6q5kpPiGnLFjeoGwy9OEwiH+E+LVFGXtnBJDJyWcctbqBvcO3bxK7gOeCw6"></script>
 <footer><div class="w">
   <div class="cols">
     <div><p class="mis">Angelos independently tests, monitors and verifies the AI that institutions rely on.<br><br><i>Your AI made a promise when you approved it. We check that it keeps it.</i></p></div>
     <details class="fcol" open><summary><h4>Research</h4></summary><div><a href="../research/agents-under-pressure.html">Agents under pressure</a><a href="../research/agent-hidden-note.html">The agent that paid a scam</a><a href="../research/silent-decay.html">Silent decay, three sectors</a><a href="../research/trap-gallery.html">The trap gallery</a></div></details>
-    <details class="fcol" open><summary><h4>Platform</h4></summary><div><a href="../monitor/">Angelos Monitor (free)</a><a href="../standard.html">ACM-1 standard</a><a href="../plans.html">Plans</a><a href="../demo.html">Demonstrations</a><a href="../report/sample-assurance-report.html">Sample report</a><a href="../docs.html">Documentation</a><a href="../engage.html">How engagements work</a><a href="../regulation.html">Regulatory mapping</a><a href="../angelos-for-boards.pdf">Angelos for boards (PDF)</a></div></details>
+    <details class="fcol" open><summary><h4>Platform</h4></summary><div><a href="../monitor/">Angelos Monitor (free)</a><a href="../agents/">Agent guardrail planner (free)</a><a href="../standard.html">ACM-1 standard</a><a href="../plans.html">Plans</a><a href="../demo.html">Demonstrations</a><a href="../report/sample-assurance-report.html">Sample report</a><a href="../docs.html">Documentation</a><a href="../engage.html">How engagements work</a><a href="../regulation.html">Regulatory mapping</a><a href="../angelos-for-boards.pdf">Angelos for boards (PDF)</a></div></details>
     <details class="fcol" open><summary><h4>Company</h4></summary><div><a href="../company.html">About Angelos</a><a href="../trust.html">How we earn trust</a><a href="../method.html">How we judge AI</a><a href="../views.html">Why independence</a><a href="../updates.html">Updates</a><a href="../contact.html">Contact</a><a href="https://www.linkedin.com/company/getangelos" rel="noopener">LinkedIn ↗</a></div></details>
   </div>
   <div class="end"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8 14.2 9.8 23.2 12 14.2 14.2 12 23.2 9.8 14.2 .8 12 9.8 9.8Z" fill="currentColor"/></svg>© 2026 Angelos · <a class="lg" href="../privacy.html">Privacy</a> · <a class="lg" href="../terms.html">Terms</a></span><span>Kashmir, India · working worldwide</span></div>

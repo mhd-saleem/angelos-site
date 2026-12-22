@@ -47,12 +47,18 @@
   ["dragenter", "dragover"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add("over"); }));
   ["dragleave", "drop"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove("over"); }));
   dz.addEventListener("drop", e => readFile(e.dataTransfer.files[0]));
-  if ($("#sample")) $("#sample").addEventListener("click", () => {
-    const go = () => loadText(window.ANGELOS_SAMPLE, "northwind-personal-loans-simulated.csv", window.ANGELOS_SAMPLE.length, null, true);
-    if (window.ANGELOS_SAMPLE) return go();
+  const SAMPLES = {
+    nw: { src: "sample.js", v: "ANGELOS_SAMPLE", name: "northwind-personal-loans-simulated.csv", score: "bureau_score", type: "hi", out: "dpd30_3m", seg: "gender", cut: "600", base: "2026-06" },
+    mf: { src: "sample-mfi.js", v: "ANGELOS_SAMPLE_MFI", name: "sahyadri-microfinance-simulated.csv", score: "pd_model", type: "pd", out: "dpd30_3m", seg: "state", cut: "0.06", base: "2026-03" }
+  };
+  let SAMPLE = null;
+  document.querySelectorAll("[data-sample]").forEach(b => b.addEventListener("click", () => {
+    const S = SAMPLES[b.dataset.sample]; SAMPLE = S;
+    const go = () => loadText(window[S.v], S.name, window[S.v].length, null, true);
+    if (window[S.v]) return go();
     $("#lmsg").textContent = "Loading the sample…";
-    const s = document.createElement("script"); s.src = "sample.js"; s.onload = go; document.head.appendChild(s);
-  });
+    const sc = document.createElement("script"); sc.src = S.src; sc.onload = go; document.head.appendChild(sc);
+  }));
 
   // ---------- mapping ----------
   function guess(re) { return parsed.header.find(h => re.test(h)) || ""; }
@@ -64,11 +70,12 @@
     opts($("#mDate"), H, guess(/date|month|period|disburs|applic|vintage|time/i));
     opts($("#mScore"), H, guess(/score|pd|prob|rating|grade/i));
     opts($("#mOut"), H, guess(/default|bad|dpd|delinq|target|outcome|label|npa/i), "No outcomes yet");
-    opts($("#mSeg"), H, sample ? "gender" : "", "No segment check");
-    if (sample) { $("#mScore").value = "bureau_score"; $("#mType").value = "hi"; $("#mCut").value = "600"; }
+    opts($("#mSeg"), H, sample ? SAMPLE.seg : "", "No segment check");
+    if (sample) { $("#mScore").value = SAMPLE.score; $("#mType").value = SAMPLE.type; $("#mOut").value = SAMPLE.out; $("#mCut").value = SAMPLE.cut; }
     else { $("#mCut").value = ""; autoType(); }
     months();
-    if (sample) $("#mBase").value = "2026-06";
+    inputsList(sample);
+    if (sample) $("#mBase").value = SAMPLE.base;
     $("#map").hidden = false; $("#map").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function autoType() {
@@ -83,13 +90,19 @@
     if (ps.length > 1) $("#mBase").value = ps[Math.max(0, Math.floor(ps.length / 3) - 1)];
     $("#mInfo").textContent = ps.length ? `${ps.length} periods found, ${E.label(ps[0])} to ${E.label(ps[ps.length - 1])}` : "No dates recognised in this column";
   }
+  function inputsList() {
+    const skip = new Set([$("#mDate").value, $("#mScore").value, $("#mOut").value]);
+    const cand = parsed.header.filter(h => !skip.has(h) && !/^(id|loan_?id|app(lication)?_?id|customer_?id|account|acct|pan|aadhaar|name|mobile|phone|email)$/i.test(h.replace(/\s+/g, "_")));
+    $("#mIn").innerHTML = cand.length ? cand.map(h => `<label class="chk"><input type="checkbox" value="${esc(h)}" checked> ${esc(h)}</label>`).join("") : '<span class="hint">No other columns in this file.</span>';
+  }
+  ["#mDate", "#mScore", "#mOut"].forEach(id => $(id).addEventListener("change", inputsList));
   $("#mDate").addEventListener("change", months);
   $("#mScore").addEventListener("change", autoType);
 
   $("#runb").addEventListener("click", () => {
     const t = $("#mType").value;
     const cfg = { period: $("#mDate").value, score: $("#mScore").value, outcome: $("#mOut").value, segment: $("#mSeg").value,
-      scoreType: t === "pd" ? "pd" : "points", higherIsSafer: t === "hi", baselineEnd: $("#mBase").value, threshold: $("#mCut").value.trim() };
+      scoreType: t === "pd" ? "pd" : "points", higherIsSafer: t === "hi", baselineEnd: $("#mBase").value, threshold: $("#mCut").value.trim(), inputs: [...document.querySelectorAll("#mIn input:checked")].map(x => x.value) };
     try { $("#rerr").textContent = ""; result = E.run(parsed, cfg); result.file = fileInfo; result.ranAt = new Date().toISOString(); render(); }
     catch (e) { $("#rerr").textContent = e.message; }
   });
@@ -199,6 +212,24 @@
       const ss = Object.entries(segRow.segments).sort((a, b) => b[1].n - a[1].n).slice(0, 12);
       $("#seg").innerHTML = `<thead><tr><th>${esc(res.cfg.segment)}</th><th>Applications</th>${res.cfg.threshold ? "<th>Approval rate</th>" : ""}<th>Bad rate (known)</th></tr></thead><tbody>` + ss.map(([k, s]) => `<tr><td>${esc(k)}</td><td>${s.n.toLocaleString("en-IN")}</td>${res.cfg.threshold ? `<td>${pct(s.appr / s.n)}</td>` : ""}<td>${s.known ? pct(s.bad / s.known) + ` <span class=mu>(${s.known})</span>` : "not yet known"}</td></tr>`).join("") + "</tbody>";
     } else $("#segw").hidden = true;
+    // inputs
+    if (res.inputs && res.inputs.length) {
+      $("#inw").hidden = false;
+      $("#inT").innerHTML = `<thead><tr><th>Input</th><th>Stability now</th><th>Trend since the baseline</th></tr></thead><tbody>` + res.inputs.map(x => {
+        const pts = x.rows.filter(r => r.csi != null), mx = Math.max(0.3, ...pts.map(r => r.csi));
+        const bars = pts.map(r => `<i class="${r.status}" style="height:${Math.max(2, 26 * r.csi / mx)}px" title="${esc(E.label(r.period))}: ${r.csi.toFixed(3)}"></i>`).join("");
+        return `<tr><td>${esc(x.name)} <span class="mu">${x.type === "numeric" ? "number" : "category"}</span></td><td>${x.latest == null ? "–" : x.latest.toFixed(3) + " " + pill(x.latestStatus)}</td><td><span class="spk">${bars}</span></td></tr>`; }).join("") + "</tbody>";
+    } else $("#inw").hidden = true;
+    // calibration by band
+    if (res.bands) {
+      $("#bdw").hidden = false; $("#bdT").textContent = res.bands.label;
+      const f = v => v == null ? "" : fmtN(v);
+      const safer = res.cfg.scoreType !== "pd" && res.cfg.higherIsSafer;
+      $("#bd").innerHTML = `<thead><tr><th>Score band</th><th>Loans with outcomes</th><th>Actual bad rate</th><th>Expected</th><th>Actual ÷ expected</th></tr></thead><tbody>` + res.bands.rows.filter(b => b.n).map((b, i, arr) => {
+        const rng = b.from == null ? `up to ${f(b.to)}` : b.to == null ? `above ${f(b.from)}` : `${f(b.from)}–${f(b.to)}`;
+        const ratio = b.expected ? b.actual / b.expected : null, z = b.expected > 0 && b.expected < 1 ? (b.actual - b.expected) / Math.sqrt(b.expected * (1 - b.expected) / b.n) : 0, hot = ratio != null && b.n >= 30 && (ratio > 1.25 || ratio < 0.8) && Math.abs(z) >= 1.96;
+        return `<tr><td>${rng}${i === 0 ? ` <span class="mu">${safer ? "riskiest" : "lowest"}</span>` : ""}</td><td>${b.n.toLocaleString("en-IN")}</td><td>${pct(b.actual)}</td><td>${pct(b.expected)}</td><td>${ratio == null ? "–" : (hot ? "<b>" : "") + "×" + ratio.toFixed(2) + (hot ? "</b>" : "")}${b.n < 30 ? ' <span class="mu">few loans</span>' : ""}</td></tr>`; }).join("") + "</tbody>";
+    } else $("#bdw").hidden = true;
     // full table
     $("#tbl").innerHTML = `<thead><tr><th>Month</th><th>Rows</th><th>PSI</th><th>Gini</th><th>Bad rate</th><th>Expected</th>${res.cfg.threshold ? "<th>Approval</th>" : ""}${res.cfg.segment && res.cfg.threshold ? "<th>Approval ratio</th>" : ""}</tr></thead><tbody>` +
       res.rows.map(r => `<tr class="${r.baseline ? "b" : ""}"><td>${esc(r.label)}${r.baseline ? ' <span class="mu">baseline</span>' : ""}</td><td>${r.n.toLocaleString("en-IN")}</td><td>${r.psi == null ? "–" : r.psi.toFixed(3) + (r.baseline ? "" : " " + ICON[r.psiStatus])}</td><td>${r.gini == null ? "–" : (r.gini * 100).toFixed(1) + (r.baseline ? "" : " " + ICON[r.giniStatus])}</td><td>${r.badRate == null ? "–" : pct(r.badRate)}</td><td>${r.expected == null ? "–" : pct(r.expected)}</td>${res.cfg.threshold ? `<td>${r.approval == null ? "–" : pct(r.approval)}</td>` : ""}${res.cfg.segment && res.cfg.threshold ? `<td>${r.air == null ? "–" : (r.air * 100).toFixed(0) + "%" + (r.baseline ? "" : " " + ICON[r.airStatus])}</td>` : ""}</tr>`).join("") + "</tbody>";
@@ -220,15 +251,30 @@
     a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   $("#pdf").addEventListener("click", () => window.print());
+  let prev = null;
+  $("#prevEv").addEventListener("change", async e => {
+    const f = e.target.files[0]; prev = null; if (!f) { $("#prevMsg").textContent = ""; return; }
+    try {
+      const buf = await f.arrayBuffer(), j = JSON.parse(new TextDecoder().decode(buf));
+      if (!j.input || !j.input.sha256 || !j.configuration) throw new Error("not an Angelos evidence file");
+      prev = { sha256: await sha256(buf), ran_at: j.ran_at, sequence: (j.chain && j.chain.sequence) || 1, baseline_end: j.configuration.baselineEnd, score: j.configuration.score, file: f.name };
+      const reset = result && prev.baseline_end !== result.cfg.baselineEnd;
+      $("#prevMsg").innerHTML = `Linked to run ${prev.sequence} of ${esc(new Date(prev.ran_at).toLocaleDateString("en-GB", { dateStyle: "medium" }))}. This run will be number ${prev.sequence + 1}.` + (reset ? ` <b class="warnt">The baseline has changed (was ${esc(E.label(prev.baseline_end))}). ACM-1 G4 needs an approved change record for that.</b>` : "");
+    } catch (x) { $("#prevMsg").textContent = "That file is not an Angelos evidence file: " + x.message; }
+  });
   $("#ev").addEventListener("click", () => {
     const r = result;
-    download(`angelos-evidence-${r.lastPeriod}.json`, {
+    const chain = prev ? { sequence: prev.sequence + 1, previous_evidence_sha256: prev.sha256, previous_ran_at: prev.ran_at, baseline_changed: prev.baseline_end !== r.cfg.baselineEnd } : { sequence: 1, previous_evidence_sha256: null };
+    download(`angelos-evidence-${r.lastPeriod}-run${chain.sequence}.json`, {
+      chain,
       tool: r.version, standard: "ACM-1 draft 0.1, https://getangelos.com/standard.html", ran_at: r.ranAt,
       input: { file_name: r.file.name, bytes: r.file.size, rows: r.nRows, sha256: r.file.sha256 },
       configuration: r.cfg, thresholds: r.thresholds, overall: r.overall,
       checks: r.checks.map(c => ({ id: c.id, name: c.name, status: c.status, value: c.value, latest_period: c.period, first_flagged: c.firstFlag })),
       baseline: { gini: r.baseGini, gini_se: r.baseGiniSE, bad_rate: r.baseBadRate, score_band_cuts: r.cuts, score_band_shares: r.baseShare },
       periods: r.rows.map(x => ({ period: x.period, baseline: x.baseline, rows: x.n, psi: x.psi, gini: x.gini, gini_se: x.giniSE, bad_rate: x.badRate, expected_bad_rate: x.expected, approval_rate: x.approval, approval_ratio: x.air })),
+      input_stability: (r.inputs || []).map(x => ({ input: x.name, type: x.type, latest: x.latest, status: x.latestStatus })),
+      calibration_by_band: r.bands,
       note: "Recompute the SHA-256 of your input file to confirm this evidence refers to it. The file itself was never uploaded."
     });
   });
