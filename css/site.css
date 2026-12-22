@@ -35,7 +35,7 @@ footer a{display:block;text-decoration:none;margin-bottom:10px;color:#e9e4d8;tra
 footer .mis{font:400 22px/1.4 Newsreader,Georgia,serif;margin:0;max-width:30ch;color:#f3efe6}
 footer .mis i{color:#9fd0d4}
 footer .end{margin-top:52px;padding-top:20px;border-top:1px solid #3a3733;color:#9c968a;font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-footer .end svg{width:13px;height:13px;vertical-align:-1px;margin-right:8px;color:#e9e4d8}
+footer .end a.lg{display:inline;margin:0;color:#9c968a}footer .end a.lg:hover{color:#e9e4d8}footer .end svg{width:13px;height:13px;vertical-align:-1px;margin-right:8px;color:#e9e4d8}
 @media(max-width:820px){footer .cols{grid-template-columns:1fr;gap:0}footer .cols>div:first-child{margin-bottom:28px}
 footer details{border-top:1px solid #3a3733}footer details:last-of-type{border-bottom:1px solid #3a3733}
 footer summary{cursor:pointer;margin:0;padding:20px 0;display:flex;justify-content:space-between;align-items:center}
