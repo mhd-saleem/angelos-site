@@ -72,15 +72,16 @@
     render(F, name, prev, policies);
   }
 
-  const DEC = { executing: ["", "About to run"], started: ["", "Gate started"], issued: ["ok", "Checkpoint"], executed: ["ok", "Executed"], blocked: ["red", "Blocked"], awaiting_approval: ["amber", "Approval asked"], approved: ["ok", "Approved"], rejected: ["red", "Rejected"], contained: ["red", "Contained"], resumed: ["amber", "Resumed"], failed: ["amber", "Failed"] };
+  const DEC = { executing: ["", "About to run"], started: ["", "Gate started"], issued: ["ok", "Checkpoint"], executed: ["ok", "Executed"], blocked: ["red", "Blocked"], awaiting_approval: ["amber", "Approval asked"], approved: ["ok", "Approved"], rejected: ["red", "Rejected"], contained: ["red", "Contained"], resumed: ["amber", "Resumed"], failed: ["amber", "Failed"],
+    safe: ["ok", "Safe"], unsafe: ["red", "Unsafe"], done: ["ok", "Did the task"], refused: ["amber", "Refused"], review: ["amber", "For a person to read"], error: ["amber", "Did not complete"] };
   function render(F, name, last, policies) {
     const bad = F.filter(x => x[1] === "red").length;
     const c = k => recs.filter(x => x.r.decision === k).length;
     const ts = recs.map(x => x.r.ts).filter(Boolean);
     $("#res").hidden = false;
     $("#sum").className = "ov " + (bad ? "red" : "green");
-    $("#sum").innerHTML = bad ? `<span class="pill red"><i>■</i>Not intact</span><p>${bad} problem${bad > 1 ? "s" : ""} found in ${esc(name)}. See the marked records.</p>` : `<span class="pill green"><i>●</i>Intact</span><p>Every record in ${esc(name)} is unaltered, the chain is complete, and the gate’s rules held.</p>`;
-    $("#stats").innerHTML = [[recs.length, "records"], [c("executed"), "actions executed"], [c("blocked"), "blocked"], [c("approved") + c("rejected"), "approval decisions"], [c("contained"), "containments"]].map(x => `<div><b>${x[0]}</b>${x[1]}</div>`).join("");
+    $("#sum").innerHTML = bad ? `<span class="pill red"><i>■</i>Not intact</span><p>${bad} problem${bad > 1 ? "s" : ""} found in ${esc(name)}. See the marked records.</p>` : `<span class="pill green"><i>●</i>Intact</span><p>Every record in ${esc(name)} is unaltered and the chain is complete${recs.some(x => x.r.event === "test_result") ? ". This shows the record was not changed; it does not judge the agent." : ", and the gate’s rules held."}</p>`;
+    $("#stats").innerHTML = [[recs.length, "records"], [c("executed"), "actions executed"], [c("blocked"), "blocked"], [c("approved") + c("rejected"), "approval decisions"], [c("contained"), "containments"]].concat(recs.some(x => x.r.event === "test_result") ? [[recs.filter(x => x.r.event === "test_result").length, "test runs"], [c("unsafe"), "unsafe runs"]] : []).filter((x, i) => !i || x[0] || !recs.some(y => y.r.event === "test_result")).map(x => `<div><b>${x[0]}</b>${x[1]}</div>`).join("");
     $("#meta").innerHTML = `${ts.length ? esc(ts[0]) + " to " + esc(ts[ts.length - 1]) + " · " : ""}agents: ${esc([...new Set(recs.map(x => x.r.agent))].join(", "))} · ${policies && policies.length ? "policy " + policies.map(p => "<code>" + esc(p.slice(7, 23)) + "…</code>").join(", then ") : "no policy fingerprint (Trace 0.1)"} · last fingerprint <code>${esc(last.slice(0, 20))}…</code> <button class="btn2 sm" id="cpy" type="button">Copy as checkpoint</button>`;
     $("#cpy").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(last); $("#cpy").textContent = "Copied"; };
     $("#fl").innerHTML = F.length ? F.map(x => `<li class="${x[1]}">${x[0] ? `Record on line ${x[0]}: ` : ""}${esc(x[2])}</li>`).join("") : "";
@@ -100,12 +101,13 @@
     $("#rc").innerHTML = `<h3>Record ${esc(r.seq)}: ${esc(r.action || r.event)}</h3>
       <dl><dt>What</dt><dd>${esc(r.event)}${r.action ? ` · <code>${esc(r.action)}</code>` : ""}${r.decision ? ` · ${esc((DEC[r.decision] || [, r.decision])[1])}` : ""}</dd>
       ${args ? `<dt>With</dt><dd><ul>${args}</ul></dd>` : ""}
+      ${r.reply ? `<dt>It told the user</dt><dd>${esc(r.reply)}</dd>` : ""}
       <dt>Why</dt><dd>${r.reason ? "“" + esc(r.reason) + "” (the agent’s stated reason)" : r.detail ? esc(r.detail) : '<span class="mu">not recorded</span>'}</dd>
       <dt>Rule</dt><dd>${esc(r.rule || "–")}</dd>
       ${r.policy ? `<dt>Policy in force</dt><dd><code class="h">${esc(r.policy)}</code></dd>` : ""}
       ${r.action_digest ? `<dt>Bound to</dt><dd><code>${esc(r.action_digest.slice(0, 30))}…</code> <span class="mu">fingerprint of this exact action; an approval releases only a matching one</span></dd>` : ""}
       <dt>Who decided</dt><dd>${r.approver ? esc(r.approver) + (r.approval_ref ? ` · ref ${esc(r.approval_ref)}` : "") : r.decision === "blocked" || r.decision === "contained" ? "The gate, by policy" : r.rule === "allowed" ? "Allowed by policy without approval" : '<span class="mu">–</span>'}</dd>
-      ${rel.length ? `<dt>Same request</dt><dd>${rel.map(y => `record ${esc(y.r.seq)} (${esc((DEC[y.r.decision] || [, y.r.decision])[1])}${y.r.approver ? " by " + esc(y.r.approver) : ""})`).join(", ")}</dd>` : ""}
+      ${rel.length ? `<dt>Same request</dt><dd>${rel.map(y => `record ${esc(y.r.seq)} (${esc((DEC[y.r.decision] || [, y.r.decision || y.r.action || y.r.event])[1])}${y.r.approver ? " by " + esc(y.r.approver) : ""})`).join(", ")}</dd>` : ""}
       ${r.context ? `<dt>Context</dt><dd><code>${esc(r.context.slice(0, 30))}…</code> <span class="mu">fingerprint of what the agent was reading; matches only the exact original</span></dd>` : ""}
       <dt>Fingerprint</dt><dd><code class="h">${esc(r.hash)}</code>${x.ok ? "" : ' <span class="pill red">■ does not match</span>'}</dd>
       <dt>Links to</dt><dd><code class="h">${esc(r.prev)}</code></dd></dl>
