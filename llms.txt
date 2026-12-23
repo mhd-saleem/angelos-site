@@ -4,6 +4,9 @@
 
 ## Products
 - [Model Assurance](https://getangelos.com/model-assurance.html): product line 1, for model risk and credit risk teams: free health check, Angelos Monitor, Monitor Managed (pilot) and the ACM-1 standard.
+- [ACM-1 rationale](https://getangelos.com/standard-rationale.html): why each ACM-1 measure and threshold, which are convention and which are Angelos choices, and known limits.
+- [ACM-1 validation study](https://getangelos.com/research/acm1-validation.html): ACM-1 tested on simulated portfolios with known answers and on Lending Club loans.
+- [ACM-1 consultation record](https://getangelos.com/consultation.html): every comment on ACM-1, our response, proposed changes and revision history.
 - [Agent Assurance](https://getangelos.com/agent-assurance.html): product line 2, for security and AI engineering teams. independent testing of one AI agent against five failure areas (permission limits, stop and approval steps, hidden instructions, disclosure and human help, records), mapped to RBI RAAI, OCC Bulletin 2026-54, AIUC-1 and ISO/IEC 42001; quarterly re-tests; readiness reviews for AI vendors.
 - [AI incident investigation](https://getangelos.com/incident.html): independent reconstruction and root-cause analysis after an AI model or agent causes harm; offered as a pilot.
 - [Evidence for insurers](https://getangelos.com/insurers.html): how Angelos evidence could support AI insurance underwriting; no insurer partners yet.

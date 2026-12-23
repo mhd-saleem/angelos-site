@@ -97,7 +97,7 @@ button.btn{font:inherit;font-size:15px;font-weight:500;cursor:pointer;border:0}
 .ck{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fbfaf6;border-top:3px solid var(--line)}
 .ck.red{border-top-color:var(--bad)}.ck.amber{border-top-color:var(--warn)}.ck.green{border-top-color:var(--ok)}
 .ckh{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.cid{font-size:12px;color:var(--mute);font-weight:600}
-.ck h3{font:600 16px "Instrument Sans",sans-serif;margin:12px 0 6px}.cv{margin:0;font-size:14.5px}.cp{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.ck h3{font:600 16px "Instrument Sans",sans-serif;margin:12px 0 6px}.cv{margin:0;font-size:14.5px}.cn{margin:6px 0 0;font-size:13px;color:#8a5a0b;background:#fbf3e6;border-radius:6px;padding:5px 8px}.howread{margin:18px 0 6px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:#fbfaf6;font-size:14.5px}.howread summary{font-weight:600;cursor:pointer}.howread li{margin:6px 0}.cp{margin:6px 0 0;font-size:13px;color:var(--mute)}
 .charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
 .chart{border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;background:#fbfaf6}
 .chart h3{font:600 16px "Instrument Sans",sans-serif;margin:0}.chart .sub{font-size:13.5px;color:var(--mute);margin:4px 0 8px}
@@ -174,7 +174,7 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
 .chain{margin-top:26px;max-width:880px}.chain label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}.chain label span{font-weight:400;color:var(--mute)}.chain .hint{font-size:13.5px;color:var(--mute);margin:6px 0 0}.warnt{color:var(--warn)}
 @media print{.chain{display:none}}
 .samp{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px}.samp .or{margin:0 4px}main{padding-bottom:40px}.offh{border-bottom:1px solid var(--line)}.offh .w{display:flex;justify-content:space-between;align-items:center;height:60px}.offh b{font:500 24px Newsreader,Georgia,serif}</style></head><body>
-<header class="offh"><div class="w"><b>✦ Angelos</b><span class="meta">offline · monitor 0.3.1 · ACM-1 draft 0.1</span></div></header>
+<header class="offh"><div class="w"><b>✦ Angelos</b><span class="meta">offline · monitor 0.4 · ACM-1 draft 0.1</span></div></header>
 <main><div class="w">
 <header class="mh">
 <span class="kick">Angelos Monitor · offline edition</span>
@@ -213,6 +213,7 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
 <p class="rmeta" id="rFile"></p><p class="rmeta">Run <span id="rWhen"></span> · file fingerprint (SHA-256) <code id="rHash"></code></p></div></div>
 <div id="ov" class="ov"></div>
 <div id="checks"></div>
+<details class="howread" open><summary>How to read these results</summary><ul><li><b>Moved scores are not a worse model.</b> Population stability (M2) shows your applicants changed. Whether the model still works is shown by rank-ordering (M3) and calibration (M4).</li><li><b>A worse result is not proof the model is at fault.</b> Defaults also move with the economy, lending policy, pricing, collections and operations. Look for what else changed in the same months.</li><li><b>“May be chance”</b> means the result is within the variation expected at this sample size. Watch the next months before acting on it alone.</li><li><b>Fair access (M5) is a prompt to look, not a finding of discrimination.</b> It compares approval rates across the segment you chose. Which characteristics you may use, and what gap matters, depend on the law that applies to you; small segments give noisy rates.</li><li><b>Without the model’s inputs, Monitor can show that scores moved but not why.</b> Add the main inputs as columns to see which ones shifted.</li></ul><p>These are statistical checks against ACM-1, a draft standard, not a validation opinion. <a href="https://getangelos.com/standard-rationale.html">Why each measure and threshold</a>.</p></details>
 <div class="charts">
 <div class="chart"><h3>Is the population changing?</h3><p class="sub">Population stability index of the score against the baseline. Watch from 0.10, breach from 0.25.</p><div id="cPSI"></div></div>
 <div class="chart"><h3>Does the score still rank risk?</h3><p class="sub">Gini coefficient each month, where outcomes are known. A drop counts only if it is larger than sampling noise.</p><div id="cGini"></div></div>
@@ -244,7 +245,7 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
    Runs entirely in the browser (or Node for tests). No network access. */
 (function (root) {
   "use strict";
-  const VERSION = "monitor 0.3.1 · ACM-1 draft 0.1";
+  const VERSION = "monitor 0.4 · ACM-1 draft 0.1";
 
   // ---------- CSV ----------
   function parseCSV(text) {
@@ -299,6 +300,10 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
   }
   function bin(x, cuts) { let lo = 0, hi = cuts.length; while (lo < hi) { const m = (lo + hi) >> 1; if (x <= cuts[m]) hi = m; else lo = m + 1; } return lo; }
   function shares(xs, cuts) { const c = new Array(cuts.length + 1).fill(0); for (const x of xs) c[bin(x, cuts)]++; return c.map(v => v / xs.length); }
+  // 95th percentile of chi-square with df degrees of freedom (Wilson–Hilferty); same formula in the Platform's Python engine
+  function chi2q95(df) { const a = 2 / (9 * df); return df * Math.pow(1 - a + 1.6448536269514722 * Math.sqrt(a), 3); }
+  // PSI a month can reach by chance alone, with no real shift: about chi2(k-1) x (1/n_baseline + 1/n_month)
+  function psiChance(k, nBase, n) { return chi2q95(k - 1) * (1 / nBase + 1 / n); }
   function psi(base, cur) { let s = 0; for (let i = 0; i < base.length; i++) { const b = Math.max(base[i], 1e-4), c = Math.max(cur[i], 1e-4); s += (c - b) * Math.log(c / b); } return s; }
 
   // AUC where "good" should receive the higher risk-adjusted value. s = orientated score (higher = safer).
@@ -391,6 +396,8 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
         row.shares = shares(rs.map(r => r.x), cuts);
         row.psi = psi(bShare, row.shares);
         row.psiStatus = row.baseline ? "na" : row.psi >= T.psi.red ? "red" : row.psi >= T.psi.amber ? "amber" : "green";
+        row.psiChance = psiChance(bShare.length, base.length, rs.length);
+        row.psiNoise = (row.psiStatus === "amber" || row.psiStatus === "red") && row.psi < row.psiChance;
       } else { row.psi = null; row.psiStatus = "na"; }
       const known = rs.filter(r => r.y !== null);
       row.nKnown = known.length;
@@ -422,10 +429,17 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
         for (const r of rs) { (segs[r.g] = segs[r.g] || { n: 0, appr: 0, bad: 0, known: 0 }); const s = segs[r.g]; s.n++; const a = approve(r); if (a) s.appr++; if (r.y !== null) { s.known++; s.bad += r.y; } }
         row.segments = segs;
         if (cfg.threshold !== "" && cfg.threshold != null) {
-          const rates = Object.values(segs).filter(s => s.n >= 50).map(s => s.appr / s.n);
+          const big = Object.values(segs).filter(s => s.n >= 50), rates = big.map(s => s.appr / s.n);
           if (rates.length >= 2 && Math.max(...rates) > 0) {
             row.air = Math.min(...rates) / Math.max(...rates);
             row.airStatus = row.air < T.air.red ? "red" : row.air < T.air.amber ? "amber" : "green";
+            // do approval rates really differ across ALL segments, or could the gap be chance? Pearson chi-square test of
+            // homogeneity, df = segments - 1. Testing all segments at once avoids the false alarms of comparing only the extremes.
+            const N = big.reduce((s, x) => s + x.n, 0), A = big.reduce((s, x) => s + x.appr, 0), pp = A / N;
+            let chi = 0;
+            if (pp > 0 && pp < 1) for (const x of big) { const ea = x.n * pp, er = x.n * (1 - pp); chi += (x.appr - ea) ** 2 / ea + (x.n - x.appr - er) ** 2 / er; }
+            row.airChi = chi; row.airChiCrit = chi2q95(big.length - 1);
+            row.airNoise = (row.airStatus === "amber" || row.airStatus === "red") && chi < row.airChiCrit;
           } else row.airStatus = "na";
         } else row.airStatus = "na";
       } else row.airStatus = "na";
@@ -479,7 +493,7 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
       { id: "ACM-1 M3", name: "Rank-ordering", key: "giniStatus", row: lastWith("giniStatus"), value: r => `Gini ${(r.gini * 100).toFixed(1)} vs ${(bPerf.gini * 100).toFixed(1)} at baseline` },
       { id: "ACM-1 M4", name: "Calibration", key: "calStatus", row: lastWith("calStatus"), value: r => `actual ${pct(r.badRate)} vs expected ${pct(r.expected)} (×${r.ae.toFixed(2)})` },
       { id: "ACM-1 M5", name: "Fair access", key: "airStatus", row: lastWith("airStatus"), value: r => `lowest approval rate is ${(r.air * 100).toFixed(0)}% of highest` }
-    ].map(c => ({ ...c, status: c.row ? c.row[c.key] : "na", value: c.row ? c.value(c.row) : "not enough data", period: c.row ? c.row.label : "" }));
+    ].map(c => ({ ...c, status: c.row ? c.row[c.key] : "na", value: c.row ? c.value(c.row) : "not enough data", period: c.row ? c.row.label : "", note: c.row ? chanceNote(c.id, c.row) : "" }));
     // first month each check went red/amber
     for (const c of checks) {
       const f = after.find(r => r[c.key] === "amber" || r[c.key] === "red");
@@ -493,9 +507,14 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
       checks, overall, inputs, bands
     };
   }
+  function chanceNote(id, r) {
+    if (id === "ACM-1 M2" && r.psiNoise) return `May be chance: with ${r.nScored.toLocaleString("en-US")} rows this month, a PSI up to ${r.psiChance.toFixed(3)} can arise with no real shift.`;
+    if (id === "ACM-1 M5" && r.airNoise) return "May be chance: approval rates across segments do not differ significantly at this sample size (chi-square test, 5%).";
+    return "";
+  }
   function pct(x) { return x == null ? "–" : (x * 100).toFixed(x < 0.1 ? 2 : 1) + "%"; }
 
-  const api = { parseCSV, toPeriod, label, run, psi, aucKs, quantileCuts, VERSION, T, pct };
+  const api = { parseCSV, toPeriod, label, run, psi, psiChance, chi2q95, aucKs, quantileCuts, VERSION, T, pct };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AngelosEngine = api;
 })(typeof self !== "undefined" ? self : this);
 </script><script>/* Angelos Monitor: a small Excel (.xlsx) reader with no outside code.
@@ -808,7 +827,7 @@ window.ANGELOS_FRAMEWORKS={"note": "Our reading, for orientation; not legal advi
     $("#rHash").title = res.file.sha256;
     $("#ov").className = "ov " + res.overall;
     $("#ov").innerHTML = `${pill(res.overall)}<p>${esc(verdict(res))}</p>`;
-    $("#checks").innerHTML = res.checks.map(c => `<div class="ck ${c.status}"><div class="ckh"><span class="cid">${c.id}</span>${pill(c.status)}</div><h3>${c.name}</h3><p class="cv">${esc(c.value)}</p><p class="cp">${c.period ? "Latest: " + esc(c.period) : ""}${c.firstFlag ? ` · first flagged ${esc(c.firstFlag)}` : ""}</p></div>`).join("");
+    $("#checks").innerHTML = res.checks.map(c => `<div class="ck ${c.status}"><div class="ckh"><span class="cid">${c.id}</span>${pill(c.status)}</div><h3>${c.name}</h3><p class="cv">${esc(c.value)}</p>${c.note ? `<p class="cn">${esc(c.note)}</p>` : ""}<p class="cp">${c.period ? "Latest: " + esc(c.period) : ""}${c.firstFlag ? ` · first flagged ${esc(c.firstFlag)}` : ""}</p></div>`).join("");
     $("#cPSI").innerHTML = chartPSI(res.rows);
     $("#cGini").innerHTML = chartGini(res);
     $("#cCal").innerHTML = chartCal(res.rows);
@@ -878,7 +897,7 @@ window.ANGELOS_FRAMEWORKS={"note": "Our reading, for orientation; not legal advi
       tool: r.version, standard: "ACM-1 draft 0.1, https://getangelos.com/standard.html", ran_at: r.ranAt,
       input: { file_name: r.file.name, bytes: r.file.size, rows: r.nRows, sha256: r.file.sha256 },
       configuration: r.cfg, thresholds: r.thresholds, overall: r.overall,
-      checks: r.checks.map(c => ({ id: c.id, name: c.name, status: c.status, value: c.value, latest_period: c.period, first_flagged: c.firstFlag })),
+      checks: r.checks.map(c => ({ id: c.id, name: c.name, status: c.status, value: c.value, latest_period: c.period, first_flagged: c.firstFlag, chance_note: c.note || undefined })),
       baseline: { gini: r.baseGini, gini_se: r.baseGiniSE, bad_rate: r.baseBadRate, score_band_cuts: r.cuts, score_band_shares: r.baseShare },
       periods: r.rows.map(x => ({ period: x.period, baseline: x.baseline, rows: x.n, psi: x.psi, gini: x.gini, gini_se: x.giniSE, bad_rate: x.badRate, expected_bad_rate: x.expected, approval_rate: x.approval, approval_ratio: x.air })),
       input_stability: (r.inputs || []).map(x => ({ input: x.name, type: x.type, latest: x.latest, status: x.latestStatus })),
@@ -920,7 +939,7 @@ window.ANGELOS_FRAMEWORKS={"note": "Our reading, for orientation; not legal advi
       <h2>${ed("pModel", "Model name", "big")}</h2>
       <div class="pmeta"><div><label>Model owner</label>${ed("pOwner", "Name, role")}</div><div><label>Risk tier</label><select id="pTier"><option>High</option><option>Medium</option><option>Low</option></select></div><div><label>Committee date</label><input type="date" value="${iso(today)}"></div><div><label>Prepared by</label>${ed("pBy", "Name")}</div></div>
       <div class="ov ${r.overall}">${pill(r.overall)}<p>${esc(verdict(r))}</p></div>
-      <table class="t"><thead><tr><th>Measure</th><th>Status</th><th>Result</th><th>Latest</th><th>First flagged</th></tr></thead><tbody>${r.checks.map(c => `<tr><td>${c.id} ${c.name}</td><td>${pill(c.status)}</td><td>${esc(c.value)}</td><td>${esc(c.period)}</td><td>${c.firstFlag ? esc(c.firstFlag) : "–"}</td></tr>`).join("")}</tbody></table>
+      <table class="t"><thead><tr><th>Measure</th><th>Status</th><th>Result</th><th>Latest</th><th>First flagged</th></tr></thead><tbody>${r.checks.map(c => `<tr><td>${c.id} ${c.name}</td><td>${pill(c.status)}</td><td>${esc(c.value)}${c.note ? `<br><small>${esc(c.note)}</small>` : ""}</td><td>${esc(c.period)}</td><td>${c.firstFlag ? esc(c.firstFlag) : "–"}</td></tr>`).join("")}</tbody></table>
       <div class="pch"><div><h4>Population stability</h4>${$("#cPSI").innerHTML}</div><div><h4>Rank-ordering (Gini)</h4>${$("#cGini").innerHTML}</div></div>
       <p class="dm">Data: ${esc(r.file.name)} · ${r.nRows.toLocaleString("en-IN")} rows · ${esc(E.label(r.firstPeriod))} to ${esc(E.label(r.lastPeriod))} · baseline to ${esc(E.label(r.cfg.baselineEnd))} · run ${esc(new Date(r.ranAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))}<br>File fingerprint (SHA-256): <code>${r.file.sha256}</code></p>
     </div>
@@ -928,6 +947,7 @@ window.ANGELOS_FRAMEWORKS={"note": "Our reading, for orientation; not legal advi
       <div class="ph1"><span class="kick">Decisions required</span><span class="meta">ACM-1 G2: Watch to the owner within 10 business days; Breach to the committee within 30 days</span></div>
       ${decisions}
       <div class="sign"><div><label>Committee chair</label><span class="line"></span><span class="meta">Name, signature, date</span></div><div><label>Independent reviewer (ACM-1 G5)</label><span class="line"></span><span class="meta">Not the model’s builder or owner</span></div></div>
+      <div class="dm"><b>How to read this pack</b><ul style="margin:4px 0 8px 18px;padding:0"><li><b>Moved scores are not a worse model.</b> Population stability (M2) shows your applicants changed. Whether the model still works is shown by rank-ordering (M3) and calibration (M4).</li><li><b>A worse result is not proof the model is at fault.</b> Defaults also move with the economy, lending policy, pricing, collections and operations. Look for what else changed in the same months.</li><li><b>“May be chance”</b> means the result is within the variation expected at this sample size. Watch the next months before acting on it alone.</li><li><b>Fair access (M5) is a prompt to look, not a finding of discrimination.</b> It compares approval rates across the segment you chose. Which characteristics you may use, and what gap matters, depend on the law that applies to you; small segments give noisy rates.</li><li><b>Without the model’s inputs, Monitor can show that scores moved but not why.</b> Add the main inputs as columns to see which ones shifted.</li></ul></div>
       <p class="dm">Next monitoring run due: <b id="pNext">${nextRun("High")}</b> (by risk tier, ACM-1 G1). Keep this pack with the evidence file for the same run (ACM-1 G3).</p>
       <p class="dm">These are statistical checks, not a validation opinion. A breach means a person should look, not that the model is wrong.</p>
       <p class="dm">You may share this pack and its evidence file, at your choice, as evidence for an RBI RAAI or model risk review, a customer’s AI questionnaire, or an AI insurer’s underwriting. The evidence file lists the framework references for each check (RBI, EU AI Act, ISO/IEC 42001, DORA, US OCC). A reference means the evidence is relevant, not that a requirement is met.</p>

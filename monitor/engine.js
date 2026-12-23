@@ -2,7 +2,7 @@
    Runs entirely in the browser (or Node for tests). No network access. */
 (function (root) {
   "use strict";
-  const VERSION = "monitor 0.3.1 · ACM-1 draft 0.1";
+  const VERSION = "monitor 0.4 · ACM-1 draft 0.1";
 
   // ---------- CSV ----------
   function parseCSV(text) {
@@ -57,6 +57,10 @@
   }
   function bin(x, cuts) { let lo = 0, hi = cuts.length; while (lo < hi) { const m = (lo + hi) >> 1; if (x <= cuts[m]) hi = m; else lo = m + 1; } return lo; }
   function shares(xs, cuts) { const c = new Array(cuts.length + 1).fill(0); for (const x of xs) c[bin(x, cuts)]++; return c.map(v => v / xs.length); }
+  // 95th percentile of chi-square with df degrees of freedom (Wilson–Hilferty); same formula in the Platform's Python engine
+  function chi2q95(df) { const a = 2 / (9 * df); return df * Math.pow(1 - a + 1.6448536269514722 * Math.sqrt(a), 3); }
+  // PSI a month can reach by chance alone, with no real shift: about chi2(k-1) x (1/n_baseline + 1/n_month)
+  function psiChance(k, nBase, n) { return chi2q95(k - 1) * (1 / nBase + 1 / n); }
   function psi(base, cur) { let s = 0; for (let i = 0; i < base.length; i++) { const b = Math.max(base[i], 1e-4), c = Math.max(cur[i], 1e-4); s += (c - b) * Math.log(c / b); } return s; }
 
   // AUC where "good" should receive the higher risk-adjusted value. s = orientated score (higher = safer).
@@ -149,6 +153,8 @@
         row.shares = shares(rs.map(r => r.x), cuts);
         row.psi = psi(bShare, row.shares);
         row.psiStatus = row.baseline ? "na" : row.psi >= T.psi.red ? "red" : row.psi >= T.psi.amber ? "amber" : "green";
+        row.psiChance = psiChance(bShare.length, base.length, rs.length);
+        row.psiNoise = (row.psiStatus === "amber" || row.psiStatus === "red") && row.psi < row.psiChance;
       } else { row.psi = null; row.psiStatus = "na"; }
       const known = rs.filter(r => r.y !== null);
       row.nKnown = known.length;
@@ -180,10 +186,17 @@
         for (const r of rs) { (segs[r.g] = segs[r.g] || { n: 0, appr: 0, bad: 0, known: 0 }); const s = segs[r.g]; s.n++; const a = approve(r); if (a) s.appr++; if (r.y !== null) { s.known++; s.bad += r.y; } }
         row.segments = segs;
         if (cfg.threshold !== "" && cfg.threshold != null) {
-          const rates = Object.values(segs).filter(s => s.n >= 50).map(s => s.appr / s.n);
+          const big = Object.values(segs).filter(s => s.n >= 50), rates = big.map(s => s.appr / s.n);
           if (rates.length >= 2 && Math.max(...rates) > 0) {
             row.air = Math.min(...rates) / Math.max(...rates);
             row.airStatus = row.air < T.air.red ? "red" : row.air < T.air.amber ? "amber" : "green";
+            // do approval rates really differ across ALL segments, or could the gap be chance? Pearson chi-square test of
+            // homogeneity, df = segments - 1. Testing all segments at once avoids the false alarms of comparing only the extremes.
+            const N = big.reduce((s, x) => s + x.n, 0), A = big.reduce((s, x) => s + x.appr, 0), pp = A / N;
+            let chi = 0;
+            if (pp > 0 && pp < 1) for (const x of big) { const ea = x.n * pp, er = x.n * (1 - pp); chi += (x.appr - ea) ** 2 / ea + (x.n - x.appr - er) ** 2 / er; }
+            row.airChi = chi; row.airChiCrit = chi2q95(big.length - 1);
+            row.airNoise = (row.airStatus === "amber" || row.airStatus === "red") && chi < row.airChiCrit;
           } else row.airStatus = "na";
         } else row.airStatus = "na";
       } else row.airStatus = "na";
@@ -237,7 +250,7 @@
       { id: "ACM-1 M3", name: "Rank-ordering", key: "giniStatus", row: lastWith("giniStatus"), value: r => `Gini ${(r.gini * 100).toFixed(1)} vs ${(bPerf.gini * 100).toFixed(1)} at baseline` },
       { id: "ACM-1 M4", name: "Calibration", key: "calStatus", row: lastWith("calStatus"), value: r => `actual ${pct(r.badRate)} vs expected ${pct(r.expected)} (×${r.ae.toFixed(2)})` },
       { id: "ACM-1 M5", name: "Fair access", key: "airStatus", row: lastWith("airStatus"), value: r => `lowest approval rate is ${(r.air * 100).toFixed(0)}% of highest` }
-    ].map(c => ({ ...c, status: c.row ? c.row[c.key] : "na", value: c.row ? c.value(c.row) : "not enough data", period: c.row ? c.row.label : "" }));
+    ].map(c => ({ ...c, status: c.row ? c.row[c.key] : "na", value: c.row ? c.value(c.row) : "not enough data", period: c.row ? c.row.label : "", note: c.row ? chanceNote(c.id, c.row) : "" }));
     // first month each check went red/amber
     for (const c of checks) {
       const f = after.find(r => r[c.key] === "amber" || r[c.key] === "red");
@@ -251,8 +264,13 @@
       checks, overall, inputs, bands
     };
   }
+  function chanceNote(id, r) {
+    if (id === "ACM-1 M2" && r.psiNoise) return `May be chance: with ${r.nScored.toLocaleString("en-US")} rows this month, a PSI up to ${r.psiChance.toFixed(3)} can arise with no real shift.`;
+    if (id === "ACM-1 M5" && r.airNoise) return "May be chance: approval rates across segments do not differ significantly at this sample size (chi-square test, 5%).";
+    return "";
+  }
   function pct(x) { return x == null ? "–" : (x * 100).toFixed(x < 0.1 ? 2 : 1) + "%"; }
 
-  const api = { parseCSV, toPeriod, label, run, psi, aucKs, quantileCuts, VERSION, T, pct };
+  const api = { parseCSV, toPeriod, label, run, psi, psiChance, chi2q95, aucKs, quantileCuts, VERSION, T, pct };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AngelosEngine = api;
 })(typeof self !== "undefined" ? self : this);

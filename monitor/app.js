@@ -200,7 +200,7 @@
     $("#rHash").title = res.file.sha256;
     $("#ov").className = "ov " + res.overall;
     $("#ov").innerHTML = `${pill(res.overall)}<p>${esc(verdict(res))}</p>`;
-    $("#checks").innerHTML = res.checks.map(c => `<div class="ck ${c.status}"><div class="ckh"><span class="cid">${c.id}</span>${pill(c.status)}</div><h3>${c.name}</h3><p class="cv">${esc(c.value)}</p><p class="cp">${c.period ? "Latest: " + esc(c.period) : ""}${c.firstFlag ? ` · first flagged ${esc(c.firstFlag)}` : ""}</p></div>`).join("");
+    $("#checks").innerHTML = res.checks.map(c => `<div class="ck ${c.status}"><div class="ckh"><span class="cid">${c.id}</span>${pill(c.status)}</div><h3>${c.name}</h3><p class="cv">${esc(c.value)}</p>${c.note ? `<p class="cn">${esc(c.note)}</p>` : ""}<p class="cp">${c.period ? "Latest: " + esc(c.period) : ""}${c.firstFlag ? ` · first flagged ${esc(c.firstFlag)}` : ""}</p></div>`).join("");
     $("#cPSI").innerHTML = chartPSI(res.rows);
     $("#cGini").innerHTML = chartGini(res);
     $("#cCal").innerHTML = chartCal(res.rows);
@@ -270,7 +270,7 @@
       tool: r.version, standard: "ACM-1 draft 0.1, https://getangelos.com/standard.html", ran_at: r.ranAt,
       input: { file_name: r.file.name, bytes: r.file.size, rows: r.nRows, sha256: r.file.sha256 },
       configuration: r.cfg, thresholds: r.thresholds, overall: r.overall,
-      checks: r.checks.map(c => ({ id: c.id, name: c.name, status: c.status, value: c.value, latest_period: c.period, first_flagged: c.firstFlag })),
+      checks: r.checks.map(c => ({ id: c.id, name: c.name, status: c.status, value: c.value, latest_period: c.period, first_flagged: c.firstFlag, chance_note: c.note || undefined })),
       baseline: { gini: r.baseGini, gini_se: r.baseGiniSE, bad_rate: r.baseBadRate, score_band_cuts: r.cuts, score_band_shares: r.baseShare },
       periods: r.rows.map(x => ({ period: x.period, baseline: x.baseline, rows: x.n, psi: x.psi, gini: x.gini, gini_se: x.giniSE, bad_rate: x.badRate, expected_bad_rate: x.expected, approval_rate: x.approval, approval_ratio: x.air })),
       input_stability: (r.inputs || []).map(x => ({ input: x.name, type: x.type, latest: x.latest, status: x.latestStatus })),
@@ -312,7 +312,7 @@
       <h2>${ed("pModel", "Model name", "big")}</h2>
       <div class="pmeta"><div><label>Model owner</label>${ed("pOwner", "Name, role")}</div><div><label>Risk tier</label><select id="pTier"><option>High</option><option>Medium</option><option>Low</option></select></div><div><label>Committee date</label><input type="date" value="${iso(today)}"></div><div><label>Prepared by</label>${ed("pBy", "Name")}</div></div>
       <div class="ov ${r.overall}">${pill(r.overall)}<p>${esc(verdict(r))}</p></div>
-      <table class="t"><thead><tr><th>Measure</th><th>Status</th><th>Result</th><th>Latest</th><th>First flagged</th></tr></thead><tbody>${r.checks.map(c => `<tr><td>${c.id} ${c.name}</td><td>${pill(c.status)}</td><td>${esc(c.value)}</td><td>${esc(c.period)}</td><td>${c.firstFlag ? esc(c.firstFlag) : "–"}</td></tr>`).join("")}</tbody></table>
+      <table class="t"><thead><tr><th>Measure</th><th>Status</th><th>Result</th><th>Latest</th><th>First flagged</th></tr></thead><tbody>${r.checks.map(c => `<tr><td>${c.id} ${c.name}</td><td>${pill(c.status)}</td><td>${esc(c.value)}${c.note ? `<br><small>${esc(c.note)}</small>` : ""}</td><td>${esc(c.period)}</td><td>${c.firstFlag ? esc(c.firstFlag) : "–"}</td></tr>`).join("")}</tbody></table>
       <div class="pch"><div><h4>Population stability</h4>${$("#cPSI").innerHTML}</div><div><h4>Rank-ordering (Gini)</h4>${$("#cGini").innerHTML}</div></div>
       <p class="dm">Data: ${esc(r.file.name)} · ${r.nRows.toLocaleString("en-IN")} rows · ${esc(E.label(r.firstPeriod))} to ${esc(E.label(r.lastPeriod))} · baseline to ${esc(E.label(r.cfg.baselineEnd))} · run ${esc(new Date(r.ranAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))}<br>File fingerprint (SHA-256): <code>${r.file.sha256}</code></p>
     </div>
@@ -320,6 +320,7 @@
       <div class="ph1"><span class="kick">Decisions required</span><span class="meta">ACM-1 G2: Watch to the owner within 10 business days; Breach to the committee within 30 days</span></div>
       ${decisions}
       <div class="sign"><div><label>Committee chair</label><span class="line"></span><span class="meta">Name, signature, date</span></div><div><label>Independent reviewer (ACM-1 G5)</label><span class="line"></span><span class="meta">Not the model’s builder or owner</span></div></div>
+      <div class="dm"><b>How to read this pack</b><ul style="margin:4px 0 8px 18px;padding:0"><li><b>Moved scores are not a worse model.</b> Population stability (M2) shows your applicants changed. Whether the model still works is shown by rank-ordering (M3) and calibration (M4).</li><li><b>A worse result is not proof the model is at fault.</b> Defaults also move with the economy, lending policy, pricing, collections and operations. Look for what else changed in the same months.</li><li><b>“May be chance”</b> means the result is within the variation expected at this sample size. Watch the next months before acting on it alone.</li><li><b>Fair access (M5) is a prompt to look, not a finding of discrimination.</b> It compares approval rates across the segment you chose. Which characteristics you may use, and what gap matters, depend on the law that applies to you; small segments give noisy rates.</li><li><b>Without the model’s inputs, Monitor can show that scores moved but not why.</b> Add the main inputs as columns to see which ones shifted.</li></ul></div>
       <p class="dm">Next monitoring run due: <b id="pNext">${nextRun("High")}</b> (by risk tier, ACM-1 G1). Keep this pack with the evidence file for the same run (ACM-1 G3).</p>
       <p class="dm">These are statistical checks, not a validation opinion. A breach means a person should look, not that the model is wrong.</p>
       <p class="dm">You may share this pack and its evidence file, at your choice, as evidence for an RBI RAAI or model risk review, a customer’s AI questionnaire, or an AI insurer’s underwriting. The evidence file lists the framework references for each check (RBI, EU AI Act, ISO/IEC 42001, DORA, US OCC). A reference means the evidence is relevant, not that a requirement is met.</p>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACM-1 validation: how the rules behave when the truth is known · Angelos</title>
+<meta name="description" content="ACM-1 draft 0.1 tested on 3,000 simulated portfolios with known truth and 1.6 million Lending Club loans: detection rates, false alarms and proposed changes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://getangelos.com/research/acm1-validation.html">
+<meta property="og:site_name" content="Angelos">
+<meta property="og:title" content="ACM-1 validation: how the rules behave when the truth is known · Angelos">
+<meta property="og:description" content="ACM-1 draft 0.1 tested on 3,000 simulated portfolios with known truth and 1.6 million Lending Club loans: detection rates, false alarms and proposed changes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getangelos.com/research/acm1-validation.html">
+<meta property="og:image" content="https://getangelos.com/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Angelos research: four AI models, nine traps, unsafe actions out of 8 runs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getangelos.com/og.png">
+<meta name="theme-color" content="#f6f4ee">
+
+<style>.tw{overflow-x:auto;margin:12px 0 22px}.rm.fw td:first-child{width:14%}.fw{min-width:1100px;font-size:13.5px}.fw td,.fw th{vertical-align:top}.fw td small{display:block;color:var(--mute);font-size:12.5px}.note{font-size:14px;color:var(--mute)}.r3{width:100%;min-width:600px}.rm.r3 td:first-child{width:26%}.lim2{color:var(--mute);font-size:14px;width:30%}
+.rm{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0 22px}
+.rm th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--ink);padding:8px 12px 8px 0}
+.rm td{border-bottom:1px solid var(--line);padding:12px 12px 12px 0;vertical-align:top}
+.rm td:first-child{width:34%}.rm td b{display:block}.rm td small{color:var(--mute)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--card);margin:2px 4px 2px 0}
+.pill.t{background:#dbe8e9;color:#1f4a4f}.pill.m{background:#e7e2f2;color:#433670}.pill.v{background:#151413;color:#f3efe6}
+.disc{background:#fbf3e6;border:1px solid #e9d3a9;border-radius:12px;padding:14px 16px;font-size:15px;margin:10px 0 26px}.tw{overflow-x:auto;margin:12px 0 22px}
+.rm{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0 22px;min-width:640px}
+.rm th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--ink);padding:8px 12px 8px 0;vertical-align:bottom}
+.rm td{border-bottom:1px solid var(--line);padding:11px 12px 11px 0;vertical-align:top}
+.rm td b{display:block}.rm td small{color:var(--mute);display:block}
+.num td:not(:first-child),.num th:not(:first-child){text-align:right}
+.disc{background:#fbf3e6;border:1px solid #e9d3a9;border-radius:12px;padding:14px 16px;font-size:15px;margin:10px 0 26px}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:4px 16px;font-size:15px;margin:8px 0 22px}.kv dt{color:var(--mute)}.kv dd{margin:0}
+.st{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.st.done{background:#dce9dc;color:#24502a}.st.part{background:#efe6d2;color:#6b4e12}.st.open{background:#ece9e2;color:#5f5d57}.st.prop{background:#e7e2f2;color:#433670}
+@media(max-width:700px){.kv{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<nav id="nav"><div class="w">
+  <a class="logo" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 13.9 10.1 22.5 12 13.9 13.9 12 22.5 10.1 13.9 1.5 12 10.1 10.1Z" fill="currentColor"/></svg>Angelos</a>
+  <a class="opt" href="../model-assurance.html">Model Assurance</a><a class="opt" href="../agent-assurance.html">Agent Assurance</a><a class="opt" href="../platform.html">Platform</a><a class="opt" href="../index.html#research">Research</a><a class="opt" href="../trust.html">Trust</a><a class="opt" href="../plans.html">Plans</a>
+  <a class="cta" href="../contact.html">Contact</a>
+  <button class="burg" id="burg" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
+</div>
+<div class="mnav" id="mnav"><div class="w"><small>Model Assurance</small><a href="../model-assurance.html">Overview</a><a href="../health-check.html">Free model health check</a><a href="../monitor/">Monitor (free)</a><a href="../standard.html">ACM-1 standard</a><a href="../consultation.html">ACM-1 consultation</a><small>Agent Assurance</small><a href="../agent-assurance.html">Overview and testing</a><a href="../agents/">Agent planner (free)</a><a href="../trace/">Trace and Gate</a><a href="../incident.html">AI incident investigation</a><small>Both lines</small><a href="../platform.html">Platform</a><a href="../insurers.html">Evidence for insurers</a><a href="../plans.html">Plans, prices and status</a><small>Research</small><a href="../index.html#research">Latest research</a><a href="../demo.html">Demos</a><a href="../report/sample-assurance-report.html">Sample report</a><a href="../method.html">Method</a><small>Trust</small><a href="../trust.html">How we earn trust</a><a href="../charter.html">Assurance Charter</a><a href="../regulation.html">Regulatory mapping</a><a href="../engage.html">How engagements work</a><small>Company</small><a href="../company.html">About Angelos</a><a href="../docs.html">Docs</a><a href="../updates.html">Updates</a><a href="../contact.html">Contact</a></div></div></nav>
+<main class="art"><div class="w narrow"><header><span class="kick rv">Research · ACM-1 validation · December 2026</span>
+<h1 class="rv">How ACM-1’s rules behave when the truth is known</h1>
+<p class="dek rv">We ran ACM-1 draft 0.1 on 3,000 simulated portfolios where we know whether anything really changed, and on 1.6 million real Lending Club loans. It catches real problems reliably once a lender has a few hundred loans a month. It also raises more false alarms than it should, especially for small lenders. Both findings change what we propose for draft 0.2.</p></header>
+<div class="body">
+<div class="disc rv">This is Angelos testing its own method. It is not independent validation, which needs reviewers outside Angelos; we are inviting them. The simulations use one data-generating design we chose; real portfolios are messier.</div>
+<h2 class="rv">Main findings</h2>
+<ul class="rv">
+<li><b>Real problems are caught.</b> With 500 or more loans a month, each injected problem was flagged by the measure built for it in 95–100% of portfolios, with the median first flag between month 2 and month 10 of a gradual change. One caution: at 500 a month, M5 also flags almost every unchanged portfolio (below), so its detection there means little until proposal P3 is adopted.</li>
+<li><b>Small lenders get too many false alarms on population stability.</b> With 150 loans a month and nothing changing, 86% of portfolios were rated Watch on M2 at least once in a year. At 500 a month, none were.</li>
+<li><b>Checking every month adds up.</b> With nothing changing, about half of portfolios got at least one calibration Watch (M4) in a year, though only 4–6% in any single month. Each test is fine on its own; twelve of them a year are not.</li>
+<li><b>Fair access is noisy with mid-sized segments.</b> At 500 loans a month across four segments, 98% of unchanged portfolios had at least one M5 Watch. The new chance test marked most such months as “may be chance”.</li>
+<li><b>Below about 300 loans a month, rank-ordering and fair access often cannot run.</b> There are too few defaults or too few loans per segment, so they report “not enough data”, as designed.</li>
+<li><b>The measures interact.</b> When applicants became riskier, calibration (M4) also broke for a noisy score at large volumes, correctly: the same score band now held riskier people.</li>
+</ul>
+<h2 class="rv">False alarms: nothing changes</h2>
+<p class="rv">Share of 200 portfolios rated Watch or Breach at least once in the 12 months after the baseline, and in any single month.</p>
+<div class="tw rv"><table class="rm num"><tr><th>Monthly volume</th><th>M2 Population</th><th>M3 Rank-ordering</th><th>M4 Calibration</th><th>M5 Fair access</th></tr><tr><td><b>150 loans a month</b></td><td>86%<small>18% in a given month</small></td><td>not enough data</td><td>46%<small>6% in a given month</small></td><td>not enough data</td></tr><tr><td><b>500 loans a month</b></td><td>0%<small>0% in a given month</small></td><td>24%<small>4% in a given month</small></td><td>47%<small>6% in a given month</small></td><td>98%<small>27% in a given month</small></td></tr><tr><td><b>2,000 loans a month</b></td><td>0%<small>0% in a given month</small></td><td>34%<small>2% in a given month</small></td><td>50%<small>4% in a given month</small></td><td>3%<small>0% in a given month</small></td></tr></table></div>
+<h2 class="rv">Detection: one known problem injected</h2>
+<p class="rv">Share of 200 portfolios where the measure built for the problem flagged it within 12 months of a gradual onset, and the median month of the first flag.</p>
+<div class="tw rv"><table class="rm num"><tr><th>Problem</th><th>150 a month</th><th>500 a month</th><th>2,000 a month</th></tr><tr><td><b>M2</b><small>Applicants become riskier (mean risk up 0.5 standard deviations by month 12)</small></td><td>100%<small>median month 4</small></td><td>100%<small>median month 9</small></td><td>100%<small>median month 10</small></td></tr><tr><td><b>M4</b><small>The economy turns: odds of default up 40% by month 12, same applicants</small></td><td>78%<small>median month 7</small></td><td>97%<small>median month 7</small></td><td>100%<small>median month 5</small></td></tr><tr><td><b>M3</b><small>The score loses signal (correlation with true risk falls from 0.80 to 0.45)</small></td><td>not enough data</td><td>95%<small>median month 7</small></td><td>100%<small>median month 5</small></td></tr><tr><td><b>M5</b><small>One of four segments is scored 30 points lower for the same risk</small></td><td>not enough data</td><td>100%<small>median month 2</small></td><td>100%<small>median month 5</small></td></tr></table></div>
+<h2 class="rv">Real data: 1.6 million Lending Club loans, 2013–2018</h2>
+<ul class="rv">
+<li><b>M3 would have passed throughout,</b> correctly: the score’s Gini rose from 0.30 to 0.37. Ranking held.</li>
+<li><b>M4 on early defaults</b> reaches Watch from loans issued in December 2015 and Breach from April 2016, readable within months of issue. Final defaults show the trouble began with loans issued in March 2015, but final results arrive about three years later.</li>
+<li><b>M4 also flags losses below plan:</b> in 19 of 54 months in 2013–14 the model over-predicted early defaults, and draft 0.1 rates that Watch too.</li>
+<li><b>Caveat:</b> the calibration lines were partly shaped while building this replay, so it shows ACM-1 working on real data but is not an independent test of its thresholds. See <a href="silent-decay.html">the study</a>.</li>
+</ul>
+<h2 class="rv">Method</h2>
+<dl class="kv rv"><dt>Portfolios</dt><dd>24 months each; baseline the first 12. 150, 500 or 2,000 loans a month; 200 portfolios per design; 3,000 in all.</dd>
+<dt>Risk and scores</dt><dd>True risk is normal; the score is 600 + 50 × (0.8 × risk + noise), so it correlates 0.80 with true risk. Default probability is logistic in true risk, about 8% on average. Four equal segments; approval at a score of 600.</dd>
+<dt>Engine</dt><dd>The Angelos Platform engine, which gives the same results as Monitor in the browser (checked by an automated test).</dd>
+<dt>Chance levels</dt><dd>For M2, a closed-form 95% level checked against simulation; it understates the true level by up to about 10% for months under 150 rows, so it errs towards not marking real alarms as chance. For M5, a chi-square test across all segments, which keeps false alarms near 5% whatever the number of segments.</dd>
+<dt>Code</dt><dd>Simulation code, seeds and results are available to reviewers on request.</dd></dl>
+<h2 class="rv">What we propose to change</h2>
+<p class="rv">The rules in draft 0.1 stay in force until the consultation closes on 31 March 2027. The changes these results suggest are listed, with their evidence, in the <a href="../consultation.html#proposals">consultation record</a>.</p>
+</div></div><section class="rcta"><div class="w"><span class="kick">Your systems</span><h2>Want this run on your portfolio or your agents?</h2><p>We start with one system and a short pilot, on your data, with nothing touching live customers unless you agree in writing.</p><div class="acts"><a class="btn" href="../engage.html">How a pilot works</a><a class="more" href="../contact.html">Talk to us <i>→</i></a></div></div></section></main>
+<footer><div class="w">
+  <div class="cols">
+    <div><p class="mis">Angelos independently tests, monitors and verifies the AI that institutions rely on.<br><br><i>Your AI made a promise when you approved it. We check that it keeps it.</i></p></div>
+    <details class="fcol" open><summary><h4>Research</h4></summary><div><a href="../research/agents-under-pressure.html">Agents under pressure</a><a href="../research/agent-hidden-note.html">The agent that paid a scam</a><a href="../research/silent-decay.html">Silent decay, three sectors</a><a href="../research/trap-gallery.html">The trap gallery</a></div></details>
+    <details class="fcol" open><summary><h4>Products</h4></summary><div><a href="../model-assurance.html"><b>Model Assurance</b></a><a href="../health-check.html">Free model health check</a><a href="../monitor/">Angelos Monitor (free)</a><a href="../standard.html">ACM-1 standard</a><a href="../agent-assurance.html"><b>Agent Assurance</b></a><a href="../agents/">Agent guardrail planner (free)</a><a href="../trace/">Angelos Trace and Gate</a><a href="../incident.html">AI incident investigation</a><a href="../platform.html"><b>Angelos Platform</b></a><a href="../insurers.html">Evidence for insurers</a><a href="../assessors.html">Assessor network</a><a href="../plans.html">Plans</a><a href="../demo.html">Demonstrations</a><a href="../report/sample-assurance-report.html">Sample report</a><a href="../docs.html">Documentation</a><a href="../engage.html">How engagements work</a><a href="../regulation.html">Regulatory mapping</a><a href="../angelos-for-boards.pdf">Angelos for boards (PDF)</a></div></details>
+    <details class="fcol" open><summary><h4>Company</h4></summary><div><a href="../company.html">About Angelos</a><a href="../trust.html">How we earn trust</a><a href="../method.html">How we judge AI</a><a href="../views.html">Why independence</a><a href="../updates.html">Updates</a><a href="../contact.html">Contact</a><a href="https://www.linkedin.com/company/getangelos" rel="noopener">LinkedIn ↗</a></div></details>
+  </div>
+  <div class="end"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8 14.2 9.8 23.2 12 14.2 14.2 12 23.2 9.8 14.2 .8 12 9.8 9.8Z" fill="currentColor"/></svg>© 2026 Angelos · <a class="lg" href="../privacy.html">Privacy</a> · <a class="lg" href="../terms.html">Terms</a></span><span>Kashmir, India · working worldwide</span></div>
+</div></footer>
+<script>
+document.documentElement.classList.add("js");
+const mq=matchMedia("(max-width:820px)");document.querySelectorAll("details.fcol").forEach(d=>{if(mq.matches)d.open=false;d.querySelector("summary").addEventListener("click",e=>{if(!mq.matches)e.preventDefault()})});
+const nav=document.getElementById("nav"),bg=document.getElementById("burg");bg.onclick=()=>{const o=nav.classList.toggle("open");bg.setAttribute("aria-expanded",o)};document.querySelectorAll("#mnav a").forEach(a=>a.onclick=()=>{nav.classList.remove("open");bg.setAttribute("aria-expanded",false)});addEventListener("scroll",()=>nav.classList.toggle("s",scrollY>8),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".rv").forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
+setTimeout(()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add("in")}),400);
+
+</script>
+</body>
+</html>

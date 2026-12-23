@@ -30,3 +30,6 @@ https://getangelos.com/agent-assurance.html
 https://getangelos.com/insurers.html
 https://getangelos.com/incident.html
 https://getangelos.com/model-assurance.html
+https://getangelos.com/standard-rationale.html
+https://getangelos.com/consultation.html
+https://getangelos.com/research/acm1-validation.html
