@@ -13,7 +13,7 @@
     try {
       ev = JSON.parse(new TextDecoder().decode(await read(f)));
       if (!ev.input || !ev.input.sha256 || !ev.configuration) throw new Error("This is not an Angelos evidence file.");
-      $("#evm").innerHTML = `<b>${esc(f.name)}</b> · run ${esc(new Date(ev.ran_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))} · ${esc(ev.tool)} · for <b>${esc(ev.input.file_name)}</b> (${(+ev.input.rows).toLocaleString("en-IN")} rows)`;
+      $("#evm").innerHTML = `<b>${esc(f.name)}</b> · run ${esc(new Date(ev.ran_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))} · ${esc(ev.tool)} · for <b>${esc(ev.input.file_name)}</b> (${(+ev.input.rows).toLocaleString("en-US")} rows)`;
     } catch (x) { ev = null; $("#evm").textContent = x.message.startsWith("Unexpected") ? "This file is not valid JSON." : x.message; }
     go();
   });

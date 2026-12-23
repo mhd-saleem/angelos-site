@@ -20,7 +20,7 @@
       await new Promise(r => setTimeout(r, 20));
       parsed = E.parseCSV(text);
       fileInfo = { name, size, rows: parsed.rows.length, sha256: await sha256(buf || new TextEncoder().encode(text)), sample: !!sample };
-      $("#lmsg").innerHTML = `<b>${esc(name)}</b> · ${parsed.rows.length.toLocaleString("en-IN")} rows · ${parsed.header.length} columns`;
+      $("#lmsg").innerHTML = `<b>${esc(name)}</b> · ${parsed.rows.length.toLocaleString("en-US")} rows · ${parsed.header.length} columns`;
       mapping(sample);
     } catch (e) { $("#lmsg").textContent = e.message; }
   }
@@ -30,7 +30,7 @@
       await new Promise(r => setTimeout(r, 20));
       parsed = await window.AngelosXLSX.readXLSX(buf);
       fileInfo = { name, size, rows: parsed.rows.length, sha256: await sha256(buf), sample: false, sheet: parsed.sheet };
-      $("#lmsg").innerHTML = `<b>${esc(name)}</b> · sheet “${esc(parsed.sheet)}” · ${parsed.rows.length.toLocaleString("en-IN")} rows · ${parsed.header.length} columns`;
+      $("#lmsg").innerHTML = `<b>${esc(name)}</b> · sheet “${esc(parsed.sheet)}” · ${parsed.rows.length.toLocaleString("en-US")} rows · ${parsed.header.length} columns`;
       mapping(false);
     } catch (e) { $("#lmsg").textContent = e.message; }
   }
@@ -67,42 +67,53 @@
   }
   function mapping(sample) {
     const H = parsed.header;
-    opts($("#mDate"), H, guess(/date|month|period|disburs|applic|vintage|time/i));
-    opts($("#mScore"), H, guess(/score|pd|prob|rating|grade/i));
-    opts($("#mOut"), H, guess(/default|bad|dpd|delinq|target|outcome|label|npa/i), "No outcomes yet");
+    opts($("#mDate"), H, guess(/date|month|period|disburs|applic|originat|vintage|booked|opened|time/i));
+    opts($("#mScore"), H, guess(/score|fico|vantage|pd|prob|rating|grade/i));
+    opts($("#mOut"), H, guess(/default|bad|dpd|delinq|arrear|charge.?off|charged|write.?off|target|outcome|label|npa|npl/i), "No outcomes yet");
     opts($("#mSeg"), H, sample ? SAMPLE.seg : "", "No segment check");
     if (sample) { $("#mScore").value = SAMPLE.score; $("#mType").value = SAMPLE.type; $("#mOut").value = SAMPLE.out; $("#mCut").value = SAMPLE.cut; }
     else { $("#mCut").value = ""; autoType(); }
-    months();
+    order();
     inputsList(sample);
     if (sample) $("#mBase").value = SAMPLE.base;
     $("#map").hidden = false; $("#map").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function autoType() {
     const i = parsed.header.indexOf($("#mScore").value); let lo = Infinity, hi = -Infinity;
-    for (const r of parsed.rows.slice(0, 2000)) { const x = +r[i]; if (isFinite(x)) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }
+    const dec = E.decimalMark(parsed.rows.map(r => r[i]), parsed.delim);
+    for (const r of parsed.rows.slice(0, 2000)) { const x = E.toNumber(r[i], dec); if (isFinite(x)) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }
     if (lo >= 0 && hi <= 1) $("#mType").value = "pd";
+  }
+  // Day first or month first: worked out from the file when it can be, asked when it cannot.
+  function order() {
+    const i = parsed.header.indexOf($("#mDate").value), o = E.dateOrder(parsed.rows.map(r => r[i]));
+    $("#mOrdW").hidden = o === "none" || o === "mixed";
+    $("#mOrd").value = o === "dmy" || o === "mdy" ? o : "";
+    $("#mOrdH").textContent = o === "ask" ? "This file does not show which. Please choose." : "Worked out from your file. Change it if it is wrong.";
+    months();
   }
   function months() {
     const i = parsed.header.indexOf($("#mDate").value);
-    const ps = [...new Set(parsed.rows.map(r => E.toPeriod(r[i])).filter(Boolean))].sort();
+    if (!$("#mOrdW").hidden && !$("#mOrd").value) { $("#mBase").innerHTML = ""; $("#mInfo").textContent = "Choose how the dates are written"; return; }
+    const ps = [...new Set(parsed.rows.map(r => E.toPeriod(r[i], $("#mOrd").value)).filter(Boolean))].sort();
     $("#mBase").innerHTML = ps.slice(0, -1).map(p => `<option value="${esc(p)}">${esc(E.label(p))}</option>`).join("");
     if (ps.length > 1) $("#mBase").value = ps[Math.max(0, Math.floor(ps.length / 3) - 1)];
     $("#mInfo").textContent = ps.length ? `${ps.length} periods found, ${E.label(ps[0])} to ${E.label(ps[ps.length - 1])}` : "No dates recognised in this column";
   }
   function inputsList() {
     const skip = new Set([$("#mDate").value, $("#mScore").value, $("#mOut").value]);
-    const cand = parsed.header.filter(h => !skip.has(h) && !/^(id|loan_?id|app(lication)?_?id|customer_?id|account|acct|pan|aadhaar|name|mobile|phone|email)$/i.test(h.replace(/\s+/g, "_")));
+    const cand = parsed.header.filter(h => !skip.has(h) && !/^(id|loan_?id|app(lication)?_?id|customer_?id|account|acct|pan|aadhaar|ssn|social_security(_number)?|sin|nino|national_id|id_number|nric|emirates_id|cpf|curp|bvn|iban|tax_id|passport|dob|date_of_birth|name|first_name|last_name|full_name|address|mobile|phone|email)$/i.test(h.replace(/\s+/g, "_")));
     $("#mIn").innerHTML = cand.length ? cand.map(h => `<label class="chk"><input type="checkbox" value="${esc(h)}" checked> ${esc(h)}</label>`).join("") : '<span class="hint">No other columns in this file.</span>';
   }
   ["#mDate", "#mScore", "#mOut"].forEach(id => $(id).addEventListener("change", inputsList));
-  $("#mDate").addEventListener("change", months);
+  $("#mDate").addEventListener("change", order);
+  $("#mOrd").addEventListener("change", months);
   $("#mScore").addEventListener("change", autoType);
 
   $("#runb").addEventListener("click", () => {
     const t = $("#mType").value;
     const cfg = { period: $("#mDate").value, score: $("#mScore").value, outcome: $("#mOut").value, segment: $("#mSeg").value,
-      scoreType: t === "pd" ? "pd" : "points", higherIsSafer: t === "hi", baselineEnd: $("#mBase").value, threshold: $("#mCut").value.trim(), inputs: [...document.querySelectorAll("#mIn input:checked")].map(x => x.value) };
+      scoreType: t === "pd" ? "pd" : "points", higherIsSafer: t === "hi", baselineEnd: $("#mBase").value, threshold: $("#mCut").value.trim(), dateOrder: $("#mOrdW").hidden ? undefined : $("#mOrd").value || undefined, inputs: [...document.querySelectorAll("#mIn input:checked")].map(x => x.value) };
     try { $("#rerr").textContent = ""; result = E.run(parsed, cfg); result.file = fileInfo; result.ranAt = new Date().toISOString(); render(); }
     catch (e) { $("#rerr").textContent = e.message; }
   });
@@ -133,7 +144,7 @@
     const f = frame(rows, max, v => v.toFixed(2), [0, 0.1, 0.25].filter(t => t < max));
     let s = f.g + `<line x1="${L}" x2="${W - R}" y1="${f.Y(0.1)}" y2="${f.Y(0.1)}" class="th a"/><line x1="${L}" x2="${W - R}" y1="${f.Y(0.25)}" y2="${f.Y(0.25)}" class="th r"/>`;
     rows.forEach((r, i) => { if (r.psi == null) return; const h = Math.max(1, f.Y(0) - f.Y(r.psi)); const w = Math.min(28, f.bw - 4);
-      s += `<rect x="${f.X(i) - w / 2}" y="${f.Y(r.psi)}" width="${w}" height="${h}" rx="3" class="m ${r.baseline ? "mb" : r.psiStatus}" data-tip="<b>${esc(r.label)}</b><br>PSI ${r.psi.toFixed(3)} · ${WORD[r.psiStatus]}<br>${r.nScored.toLocaleString("en-IN")} scored"/>`; });
+      s += `<rect x="${f.X(i) - w / 2}" y="${f.Y(r.psi)}" width="${w}" height="${h}" rx="3" class="m ${r.baseline ? "mb" : r.psiStatus}" data-tip="<b>${esc(r.label)}</b><br>PSI ${r.psi.toFixed(3)} · ${WORD[r.psiStatus]}<br>${r.nScored.toLocaleString("en-US")} scored"/>`; });
     return svg(s, "Population stability index by month");
   }
   function chartGini(res) {
@@ -144,7 +155,7 @@
     const Y = v => f.Y(v - min);
     let s = f.g + `<line x1="${L}" x2="${W - R}" y1="${Y(res.baseGini)}" y2="${Y(res.baseGini)}" class="th n"/><text x="${W - R}" y="${Y(res.baseGini) - 6}" text-anchor="end" class="ax">baseline ${(res.baseGini * 100).toFixed(1)}</text>`;
     s += `<path d="${pts.map((p, k) => (k ? "L" : "M") + f.X(p[0]) + " " + Y(p[1])).join("")}" class="ln"/>`;
-    pts.forEach(p => { const r = rows[p[0]]; s += `<circle cx="${f.X(p[0])}" cy="${Y(p[1])}" r="5" class="dt ${r.baseline ? "mb" : r.giniStatus}" data-tip="<b>${esc(r.label)}</b><br>Gini ${(r.gini * 100).toFixed(1)} ± ${(1.96 * r.giniSE * 100).toFixed(1)}<br>${r.baseline ? "baseline month" : WORD[r.giniStatus]} · ${r.nKnown.toLocaleString("en-IN")} with outcomes"/><circle cx="${f.X(p[0])}" cy="${Y(p[1])}" r="14" class="hit" data-tip="<b>${esc(r.label)}</b><br>Gini ${(r.gini * 100).toFixed(1)} ± ${(1.96 * r.giniSE * 100).toFixed(1)}<br>${r.baseline ? "baseline month" : WORD[r.giniStatus]}"/>`; });
+    pts.forEach(p => { const r = rows[p[0]]; s += `<circle cx="${f.X(p[0])}" cy="${Y(p[1])}" r="5" class="dt ${r.baseline ? "mb" : r.giniStatus}" data-tip="<b>${esc(r.label)}</b><br>Gini ${(r.gini * 100).toFixed(1)} ± ${(1.96 * r.giniSE * 100).toFixed(1)}<br>${r.baseline ? "baseline month" : WORD[r.giniStatus]} · ${r.nKnown.toLocaleString("en-US")} with outcomes"/><circle cx="${f.X(p[0])}" cy="${Y(p[1])}" r="14" class="hit" data-tip="<b>${esc(r.label)}</b><br>Gini ${(r.gini * 100).toFixed(1)} ± ${(1.96 * r.giniSE * 100).toFixed(1)}<br>${r.baseline ? "baseline month" : WORD[r.giniStatus]}"/>`; });
     return svg(s, "Gini coefficient by month against baseline");
   }
   function chartCal(rows) {
@@ -180,7 +191,7 @@
     s += `<text x="${L}" y="${Hh - 12}" class="ax">${safer ? "riskiest" : "lowest score"}</text><text x="${W - R}" y="${Hh - 12}" text-anchor="end" class="ax">${safer ? "safest" : "highest score"}</text>`;
     return { svg: svg(s, "Score distribution, baseline against latest month"), last };
   }
-  const fmtN = v => Math.abs(v) < 1 ? v.toFixed(3) : Math.abs(v) < 100 ? v.toFixed(1) : Math.round(v).toLocaleString("en-IN");
+  const fmtN = v => Math.abs(v) < 1 ? v.toFixed(3) : Math.abs(v) < 100 ? v.toFixed(1) : Math.round(v).toLocaleString("en-US");
 
   // ---------- render ----------
   function pill(s) { return `<span class="pill ${s}"><i aria-hidden="true">${ICON[s]}</i>${WORD[s]}</span>`; }
@@ -194,7 +205,7 @@
   function render() {
     const res = result, after = res.rows.filter(r => !r.baseline);
     $("#out").hidden = false;
-    $("#rFile").textContent = `${res.file.name}${res.file.sample ? " (simulated lender)" : ""} · ${res.nRows.toLocaleString("en-IN")} rows · ${E.label(res.firstPeriod)} to ${E.label(res.lastPeriod)} · baseline to ${E.label(res.cfg.baselineEnd)}`;
+    $("#rFile").textContent = `${res.file.name}${res.file.sample ? " (simulated lender)" : ""} · ${res.nRows.toLocaleString("en-US")} rows · ${E.label(res.firstPeriod)} to ${E.label(res.lastPeriod)} · baseline to ${E.label(res.cfg.baselineEnd)}`;
     $("#rWhen").textContent = new Date(res.ranAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
     $("#rHash").textContent = res.file.sha256.slice(0, 16) + "…";
     $("#rHash").title = res.file.sha256;
@@ -210,7 +221,7 @@
     if (segRow) {
       $("#segw").hidden = false; $("#segT").textContent = `${res.cfg.segment}, ${segRow.label}`;
       const ss = Object.entries(segRow.segments).sort((a, b) => b[1].n - a[1].n).slice(0, 12);
-      $("#seg").innerHTML = `<thead><tr><th>${esc(res.cfg.segment)}</th><th>Applications</th>${res.cfg.threshold ? "<th>Approval rate</th>" : ""}<th>Bad rate (known)</th></tr></thead><tbody>` + ss.map(([k, s]) => `<tr><td>${esc(k)}</td><td>${s.n.toLocaleString("en-IN")}</td>${res.cfg.threshold ? `<td>${pct(s.appr / s.n)}</td>` : ""}<td>${s.known ? pct(s.bad / s.known) + ` <span class=mu>(${s.known})</span>` : "not yet known"}</td></tr>`).join("") + "</tbody>";
+      $("#seg").innerHTML = `<thead><tr><th>${esc(res.cfg.segment)}</th><th>Applications</th>${res.cfg.threshold ? "<th>Approval rate</th>" : ""}<th>Bad rate (known)</th></tr></thead><tbody>` + ss.map(([k, s]) => `<tr><td>${esc(k)}</td><td>${s.n.toLocaleString("en-US")}</td>${res.cfg.threshold ? `<td>${pct(s.appr / s.n)}</td>` : ""}<td>${s.known ? pct(s.bad / s.known) + ` <span class=mu>(${s.known})</span>` : "not yet known"}</td></tr>`).join("") + "</tbody>";
     } else $("#segw").hidden = true;
     // inputs
     if (res.inputs && res.inputs.length) {
@@ -228,16 +239,16 @@
       $("#bd").innerHTML = `<thead><tr><th>Score band</th><th>Loans with outcomes</th><th>Actual bad rate</th><th>Expected</th><th>Actual ÷ expected</th></tr></thead><tbody>` + res.bands.rows.filter(b => b.n).map((b, i, arr) => {
         const rng = b.from == null ? `up to ${f(b.to)}` : b.to == null ? `above ${f(b.from)}` : `${f(b.from)}–${f(b.to)}`;
         const ratio = b.expected ? b.actual / b.expected : null, z = b.expected > 0 && b.expected < 1 ? (b.actual - b.expected) / Math.sqrt(b.expected * (1 - b.expected) / b.n) : 0, hot = ratio != null && b.n >= 30 && (ratio > 1.25 || ratio < 0.8) && Math.abs(z) >= 1.96;
-        return `<tr><td>${rng}${i === 0 ? ` <span class="mu">${safer ? "riskiest" : "lowest"}</span>` : ""}</td><td>${b.n.toLocaleString("en-IN")}</td><td>${pct(b.actual)}</td><td>${pct(b.expected)}</td><td>${ratio == null ? "–" : (hot ? "<b>" : "") + "×" + ratio.toFixed(2) + (hot ? "</b>" : "")}${b.n < 30 ? ' <span class="mu">few loans</span>' : ""}</td></tr>`; }).join("") + "</tbody>";
+        return `<tr><td>${rng}${i === 0 ? ` <span class="mu">${safer ? "riskiest" : "lowest"}</span>` : ""}</td><td>${b.n.toLocaleString("en-US")}</td><td>${pct(b.actual)}</td><td>${pct(b.expected)}</td><td>${ratio == null ? "–" : (hot ? "<b>" : "") + "×" + ratio.toFixed(2) + (hot ? "</b>" : "")}${b.n < 30 ? ' <span class="mu">few loans</span>' : ""}</td></tr>`; }).join("") + "</tbody>";
     } else $("#bdw").hidden = true;
     // full table
     $("#tbl").innerHTML = `<thead><tr><th>Month</th><th>Rows</th><th>PSI</th><th>Gini</th><th>Bad rate</th><th>Expected</th>${res.cfg.threshold ? "<th>Approval</th>" : ""}${res.cfg.segment && res.cfg.threshold ? "<th>Approval ratio</th>" : ""}</tr></thead><tbody>` +
-      res.rows.map(r => `<tr class="${r.baseline ? "b" : ""}"><td>${esc(r.label)}${r.baseline ? ' <span class="mu">baseline</span>' : ""}</td><td>${r.n.toLocaleString("en-IN")}</td><td>${r.psi == null ? "–" : r.psi.toFixed(3) + (r.baseline ? "" : " " + ICON[r.psiStatus])}</td><td>${r.gini == null ? "–" : (r.gini * 100).toFixed(1) + (r.baseline ? "" : " " + ICON[r.giniStatus])}</td><td>${r.badRate == null ? "–" : pct(r.badRate)}</td><td>${r.expected == null ? "–" : pct(r.expected)}</td>${res.cfg.threshold ? `<td>${r.approval == null ? "–" : pct(r.approval)}</td>` : ""}${res.cfg.segment && res.cfg.threshold ? `<td>${r.air == null ? "–" : (r.air * 100).toFixed(0) + "%" + (r.baseline ? "" : " " + ICON[r.airStatus])}</td>` : ""}</tr>`).join("") + "</tbody>";
-    const iss = res.issues, notes = [];
-    if (iss.badPeriod) notes.push(`${iss.badPeriod.toLocaleString("en-IN")} rows had no date and were left out.`);
-    if (iss.badScore) notes.push(`${iss.badScore.toLocaleString("en-IN")} rows had no usable score.`);
-    if (iss.badOutcome) notes.push(`${iss.badOutcome.toLocaleString("en-IN")} outcome values were not 0/1 and were treated as unknown.`);
-    if (iss.pdRange) notes.push(`${iss.pdRange.toLocaleString("en-IN")} probabilities were outside 0–1.`);
+      res.rows.map(r => `<tr class="${r.baseline ? "b" : ""}"><td>${esc(r.label)}${r.baseline ? ' <span class="mu">baseline</span>' : ""}</td><td>${r.n.toLocaleString("en-US")}</td><td>${r.psi == null ? "–" : r.psi.toFixed(3) + (r.baseline ? "" : " " + ICON[r.psiStatus])}</td><td>${r.gini == null ? "–" : (r.gini * 100).toFixed(1) + (r.baseline ? "" : " " + ICON[r.giniStatus])}</td><td>${r.badRate == null ? "–" : pct(r.badRate)}</td><td>${r.expected == null ? "–" : pct(r.expected)}</td>${res.cfg.threshold ? `<td>${r.approval == null ? "–" : pct(r.approval)}</td>` : ""}${res.cfg.segment && res.cfg.threshold ? `<td>${r.air == null ? "–" : (r.air * 100).toFixed(0) + "%" + (r.baseline ? "" : " " + ICON[r.airStatus])}</td>` : ""}</tr>`).join("") + "</tbody>";
+    const iss = res.issues, notes = [`Dates read as ${res.readAs.dates}; decimal mark read as ${res.readAs.decimalMark === "," ? "a comma" : "a point"}.`];
+    if (iss.badPeriod) notes.push(`${iss.badPeriod.toLocaleString("en-US")} rows had no date and were left out.`);
+    if (iss.badScore) notes.push(`${iss.badScore.toLocaleString("en-US")} rows had no usable score.`);
+    if (iss.badOutcome) notes.push(`${iss.badOutcome.toLocaleString("en-US")} outcome values were not 0/1 and were treated as unknown.`);
+    if (iss.pdRange) notes.push(`${iss.pdRange.toLocaleString("en-US")} probabilities were outside 0–1.`);
     if (!res.cfg.outcome) notes.push("No outcome column was chosen, so rank-ordering and calibration were not checked.");
     $("#dqn").textContent = notes.join(" ");
     bindTips($("#out"));
@@ -269,7 +280,7 @@
       chain,
       tool: r.version, standard: "ACM-1 draft 0.1, https://getangelos.com/standard.html", ran_at: r.ranAt,
       input: { file_name: r.file.name, bytes: r.file.size, rows: r.nRows, sha256: r.file.sha256 },
-      configuration: r.cfg, thresholds: r.thresholds, overall: r.overall,
+      configuration: r.cfg, read_as: { dates: r.readAs.dates, decimal_mark: r.readAs.decimalMark }, thresholds: r.thresholds, overall: r.overall,
       checks: r.checks.map(c => ({ id: c.id, name: c.name, status: c.status, value: c.value, latest_period: c.period, first_flagged: c.firstFlag, chance_note: c.note || undefined })),
       baseline: { gini: r.baseGini, gini_se: r.baseGiniSE, bad_rate: r.baseBadRate, score_band_cuts: r.cuts, score_band_shares: r.baseShare },
       periods: r.rows.map(x => ({ period: x.period, baseline: x.baseline, rows: x.n, psi: x.psi, gini: x.gini, gini_se: x.giniSE, bad_rate: x.badRate, expected_bad_rate: x.expected, approval_rate: x.approval, approval_ratio: x.air })),
@@ -314,7 +325,7 @@
       <div class="ov ${r.overall}">${pill(r.overall)}<p>${esc(verdict(r))}</p></div>
       <table class="t"><thead><tr><th>Measure</th><th>Status</th><th>Result</th><th>Latest</th><th>First flagged</th></tr></thead><tbody>${r.checks.map(c => `<tr><td>${c.id} ${c.name}</td><td>${pill(c.status)}</td><td>${esc(c.value)}${c.note ? `<br><small>${esc(c.note)}</small>` : ""}</td><td>${esc(c.period)}</td><td>${c.firstFlag ? esc(c.firstFlag) : "–"}</td></tr>`).join("")}</tbody></table>
       <div class="pch"><div><h4>Population stability</h4>${$("#cPSI").innerHTML}</div><div><h4>Rank-ordering (Gini)</h4>${$("#cGini").innerHTML}</div></div>
-      <p class="dm">Data: ${esc(r.file.name)} · ${r.nRows.toLocaleString("en-IN")} rows · ${esc(E.label(r.firstPeriod))} to ${esc(E.label(r.lastPeriod))} · baseline to ${esc(E.label(r.cfg.baselineEnd))} · run ${esc(new Date(r.ranAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))}<br>File fingerprint (SHA-256): <code>${r.file.sha256}</code></p>
+      <p class="dm">Data: ${esc(r.file.name)} · ${r.nRows.toLocaleString("en-US")} rows · ${esc(E.label(r.firstPeriod))} to ${esc(E.label(r.lastPeriod))} · baseline to ${esc(E.label(r.cfg.baselineEnd))} · run ${esc(new Date(r.ranAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))}<br>File fingerprint (SHA-256): <code>${r.file.sha256}</code></p>
     </div>
     <div class="pg pg2">
       <div class="ph1"><span class="kick">Decisions required</span><span class="meta">ACM-1 G2: Watch to the owner within 10 business days; Breach to the committee within 30 days</span></div>

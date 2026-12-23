@@ -2,7 +2,7 @@
    Runs entirely in the browser (or Node for tests). No network access. */
 (function (root) {
   "use strict";
-  const VERSION = "monitor 0.4 · ACM-1 draft 0.1";
+  const VERSION = "monitor 0.5 · ACM-1 draft 0.1";
 
   // ---------- CSV ----------
   function parseCSV(text) {
@@ -32,16 +32,58 @@
   }
 
   // ---------- periods ----------
-  function toPeriod(v) {
+  const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  const SHORT_DATE = /^(\d{1,2})([\/.-])(\d{1,2})[\/.-](\d{4}|\d{2})(?:[ T].*)?$/;
+  const yy = y => y.length === 2 ? String(+y + (+y < 70 ? 2000 : 1900)) : y;
+  const ym = (y, m) => +m >= 1 && +m <= 12 ? yy(String(y)) + "-" + String(+m).padStart(2, "0") : null;
+  /* order: "dmy" (15/03/2024) or "mdy" (03/15/2024); only matters for dates written with the year last */
+  function toPeriod(v, order) {
     v = (v || "").trim();
     if (!v) return null;
     let m;
-    if ((m = v.match(/^(\d{4})-(\d{1,2})(?:-\d{1,2})?(?:[ T].*)?$/))) return m[1] + "-" + m[2].padStart(2, "0");
-    if ((m = v.match(/^(\d{4})\/(\d{1,2})(?:\/\d{1,2})?$/))) return m[1] + "-" + m[2].padStart(2, "0");
-    if ((m = v.match(/^\d{1,2}[\/.-](\d{1,2})[\/.-](\d{4})(?:[ T].*)?$/))) return m[2] + "-" + m[1].padStart(2, "0");
-    if ((m = v.match(/^(\d{4})(\d{2})(\d{2})?$/))) return m[1] + "-" + m[2];
+    if ((m = v.match(/^(\d{4})[-\/.](\d{1,2})(?:[-\/.]\d{1,2})?(?:[ T].*)?$/))) return ym(m[1], m[2]);
+    if ((m = v.match(SHORT_DATE))) return ym(m[4], order === "mdy" ? m[1] : m[3]);
+    if ((m = v.match(/^(\d{1,2})[\/.-](\d{4})$/))) return ym(m[2], m[1]);
+    if ((m = v.match(/^(?:\d{1,2}[ -])?([A-Za-z]{3,9})\.?[ -](?:\d{1,2}, ?)?(\d{4}|\d{2})$/)) && MON[m[1].slice(0, 3).toLowerCase()]) return ym(m[2], MON[m[1].slice(0, 3).toLowerCase()]);
+    if ((m = v.match(/^(\d{4})(\d{2})(\d{2})?$/))) return ym(m[1], m[2]);
     if (/^\d{5}(\.\d+)?$/.test(v) && +v > 20000 && +v < 80000) { const d = new Date(Math.round((+v - 25569) * 86400000)); return d.toISOString().slice(0, 7); } // Excel date serial
     return v; // already a period label such as 2024Q1
+  }
+  /* Work out whether a column writes day or month first. Never guesses silently: returns "ask" when the file cannot settle it. */
+  function dateOrder(values) {
+    const A = new Set(), B = new Set(); let dot = false;
+    for (const v of values) { const m = String(v == null ? "" : v).trim().match(SHORT_DATE); if (m) { A.add(+m[1]); B.add(+m[3]); if (m[2] === ".") dot = true; } }
+    if (!A.size) return "none";
+    const a = Math.max(...A) > 12, b = Math.max(...B) > 12;
+    if (a && b) return "mixed";
+    if (a) return "dmy";
+    if (b) return "mdy";
+    if (dot) return "dmy";                               // 01.03.2024 is always day first
+    if (A.size === 1 && B.size > 1) return "dmy";        // 01/01, 01/02, 01/03: the first of each month
+    if (B.size === 1 && A.size > 1) return "mdy";
+    return "ask";
+  }
+  // ---------- numbers ----------
+  const clean = v => String(v == null ? "" : v).trim().replace(/[\s\u00a0\u202f'’]/g, "");
+  /* "." or "," as the decimal mark, or "mixed" when the column contradicts itself. A semicolon file with commas is decimal comma. */
+  function decimalMark(values, delim) {
+    let dot = 0, com = 0, unsure = 0;
+    for (const raw of values) {
+      const v = clean(raw); if (!/^-?[\d.,]+$/.test(v)) continue;
+      const c = v.split(",").length - 1, d = v.split(".").length - 1;
+      if (c && d) { v.lastIndexOf(",") > v.lastIndexOf(".") ? com++ : dot++; }
+      else if (c > 1) dot++;
+      else if (d > 1) com++;
+      else if (c) { const t = v.split(","); (/^-?0?$/.test(t[0]) || t[1].length !== 3) ? com++ : unsure++; }
+      else if (d) { const t = v.split("."); if (/^-?0?$/.test(t[0]) || t[1].length !== 3) dot++; }
+    }
+    if (dot && com) return "mixed";
+    if (com) return ",";
+    return !dot && unsure && delim === ";" ? "," : ".";
+  }
+  function toNumber(v, dec) {
+    v = clean(v); if (v === "") return NaN;
+    return Number(dec === "," ? v.replace(/\./g, "").replace(",", ".") : v.replace(/,/g, ""));
   }
   const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   function label(p) { const m = /^(\d{4})-(\d{2})$/.exec(p); return m ? MONTHS[+m[2] - 1] + " " + m[1] : p; }
@@ -96,7 +138,7 @@
   const worst = a => a.reduce((w, s) => RANK[s] > RANK[w] ? s : w, "na");
 
   // ---------- main ----------
-  /* cfg: {score, outcome, period, segment?, scoreType:'points'|'pd', higherIsSafer:bool, baselineEnd, threshold?} */
+  /* cfg: {score, outcome, period, segment?, scoreType:'points'|'pd', higherIsSafer:bool, baselineEnd, threshold?, dateOrder?:'dmy'|'mdy'} */
   function run(parsed, cfg) {
     const H = parsed.header, col = n => H.indexOf(n);
     const ci = col(cfg.score), oi = col(cfg.outcome), pi = col(cfg.period), si = cfg.segment ? col(cfg.segment) : -1;
@@ -105,11 +147,19 @@
     const pd = cfg.scoreType === "pd";
     const safer = pd ? false : !!cfg.higherIsSafer;
     const issues = { badScore: 0, badOutcome: 0, badPeriod: 0, pdRange: 0 };
+    let order = dateOrder(parsed.rows.map(r => r[pi]));
+    if (order === "mixed") throw new Error(`The dates in “${cfg.period}” mix day-first and month-first. Write them as YYYY-MM-DD and try again.`);
+    if (order !== "none" && (cfg.dateOrder === "dmy" || cfg.dateOrder === "mdy")) order = cfg.dateOrder;
+    if (order === "ask") throw new Error(`Dates such as ${String(parsed.rows.map(r => r[pi]).find(v => v && SHORT_DATE.test(String(v).trim()))).trim()} could be day first or month first. Choose which.`);
+    const dec = decimalMark(parsed.rows.map(r => r[ci]), parsed.delim);
+    if (dec === "mixed") throw new Error(`The numbers in “${cfg.score}” use both a comma and a point as the decimal mark. Use one and try again.`);
+    const thr = cfg.threshold == null || String(cfg.threshold).trim() === "" ? NaN : toNumber(cfg.threshold, /^-?\d*,\d+$/.test(clean(cfg.threshold)) && !/^-?[1-9]\d{0,2},\d{3}$/.test(clean(cfg.threshold)) ? "," : /\./.test(clean(cfg.threshold)) ? "." : dec);
+    const inDec = inCols.map(c => { const d = decimalMark(parsed.rows.map(r => r[c.i]), parsed.delim); return d === "mixed" ? null : d; });
+    const canon = (v, d) => { v = (v == null ? "" : String(v)).trim(); if (d == null || !/[,\s'’]/.test(v) || !/^-?[\d.,\s'’]+$/.test(v)) return v; const n = toNumber(v, d); return isFinite(n) ? String(n) : v; };
     const recs = [];
     for (const r of parsed.rows) {
-      const p = toPeriod(r[pi]); if (!p) { issues.badPeriod++; continue; }
-      const raw = (r[ci] || "").trim().replace(/,/g, "");
-      const x = raw === "" ? NaN : Number(raw);
+      const p = toPeriod(r[pi], order); if (!p) { issues.badPeriod++; continue; }
+      const x = toNumber(r[ci], dec);
       let y = null;
       if (oi >= 0) {
         const o = (r[oi] || "").trim().toLowerCase();
@@ -117,7 +167,7 @@
         else if (o === "0" || o === "0.0" || o === "false" || o === "no" || o === "good") y = 0;
         else if (o !== "" && o !== "na" && o !== "nan" && o !== "null") issues.badOutcome++;
       }
-      const iv = inCols.map(c => (r[c.i] == null ? "" : String(r[c.i])).trim());
+      const iv = inCols.map((c, k) => canon(r[c.i], inDec[k]));
       if (!isFinite(x)) { issues.badScore++; recs.push({ p, x: NaN, y, iv, g: si >= 0 ? (r[si] || "").trim() || "(blank)" : null }); continue; }
       if (pd && (x < 0 || x > 1)) issues.pdRange++;
       recs.push({ p, x, y, iv, g: si >= 0 ? (r[si] || "").trim() || "(blank)" : null });
@@ -140,7 +190,7 @@
     const baseKnown = base.filter(r => r.y !== null);
     const baseBadRate = baseKnown.length ? baseKnown.reduce((s, r) => s + r.y, 0) / baseKnown.length : null;
     const bPerf = baseKnown.length ? aucKs(baseKnown.map(o), baseKnown.map(r => r.y)) : null;
-    const approve = r => cfg.threshold == null || cfg.threshold === "" ? null : (safer ? r.x >= +cfg.threshold : r.x <= +cfg.threshold);
+    const approve = r => cfg.threshold == null || cfg.threshold === "" ? null : (safer ? r.x >= thr : r.x <= thr);
 
     const out = [];
     for (const p of periods) {
@@ -258,7 +308,7 @@
     }
     const overall = worst(checks.map(c => c.status));
     return {
-      version: VERSION, cfg: { ...cfg, baselineEnd: bEnd }, thresholds: T, issues,
+      version: VERSION, cfg: { ...cfg, baselineEnd: bEnd }, thresholds: T, issues, readAs: { dates: order === "none" ? "year first or labels" : order === "mdy" ? "month/day/year" : "day/month/year", decimalMark: dec },
       rows: out, cuts, baseShare: bShare, baseBadRate, baseGini: bPerf ? bPerf.gini : null, baseGiniSE: bPerf ? bPerf.giniSE : null,
       nRows: recs.length, nBaseline: base.length, firstPeriod: periods[0], lastPeriod: periods[periods.length - 1],
       checks, overall, inputs, bands
@@ -271,6 +321,6 @@
   }
   function pct(x) { return x == null ? "–" : (x * 100).toFixed(x < 0.1 ? 2 : 1) + "%"; }
 
-  const api = { parseCSV, toPeriod, label, run, psi, psiChance, chi2q95, aucKs, quantileCuts, VERSION, T, pct };
+  const api = { parseCSV, toPeriod, dateOrder, decimalMark, toNumber, label, run, psi, psiChance, chi2q95, aucKs, quantileCuts, VERSION, T, pct };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AngelosEngine = api;
 })(typeof self !== "undefined" ? self : this);

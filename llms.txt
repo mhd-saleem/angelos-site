@@ -22,5 +22,5 @@
 - [Silent decay](https://getangelos.com/research/silent-decay.html): how credit, mortgage and insurance losses drift, with false-alarm rates.
 
 ## Company
-- [About](https://getangelos.com/company.html), [How we earn trust](https://getangelos.com/trust.html), [Regulatory mapping](https://getangelos.com/regulation.html), [Contact](https://getangelos.com/contact.html): hello@getangelos.com
+- [About](https://getangelos.com/company.html), [How we earn trust](https://getangelos.com/trust.html), [By country](https://getangelos.com/countries.html), [Regulatory mapping](https://getangelos.com/regulation.html), [Contact](https://getangelos.com/contact.html): hello@getangelos.com
 - Founder: Muhammad Saleem. LinkedIn: https://www.linkedin.com/company/getangelos
