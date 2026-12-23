@@ -19,7 +19,7 @@
 - [Agents under pressure](https://getangelos.com/research/agents-under-pressure.html): four open models, nine traps from real incidents, 320 runs.
 - [The trap gallery](https://getangelos.com/research/trap-gallery.html): every agent run, step by step.
 - [The agent that paid a scam](https://getangelos.com/research/agent-hidden-note.html)
-- [Silent decay](https://getangelos.com/research/silent-decay.html): early warning of credit, mortgage and insurance loss drift.
+- [Silent decay](https://getangelos.com/research/silent-decay.html): how credit, mortgage and insurance losses drift, with false-alarm rates.
 
 ## Company
 - [About](https://getangelos.com/company.html), [How we earn trust](https://getangelos.com/trust.html), [Regulatory mapping](https://getangelos.com/regulation.html), [Contact](https://getangelos.com/contact.html): hello@getangelos.com

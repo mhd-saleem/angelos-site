@@ -100,16 +100,16 @@
 <tr><td>Observation</td><td>Behaviour of concern that the rule does not capture</td></tr></table></section>
 
 <section id="monitor"><h2>Monitoring engine</h2>
-<p>Many failures appear only in outcomes, and outcomes arrive late: a loan defaults months or years after the decision. The monitoring engine reads early outcomes and estimates where final outcomes will land, with a range.</p>
+<p>Many failures appear only in outcomes, and outcomes arrive late: a loan defaults months or years after the decision. So Monitor checks two kinds of sign: changes in the applicants, visible at once, and actual outcomes against expected ones, as soon as they are known.</p>
 <h3>How it works</h3>
-<ul><li><b>Early signal.</b> For each cohort (for example loans issued in one month), observed early outcomes divided by what the model predicted.</li>
-<li><b>Credibility weighting.</b> The final ratio is forecast as a weighted function of the early ratio, with the weight learned from history and shrunk when cohorts are small: log(final) = z · log(early).</li>
-<li><b>Calibrated ranges.</b> Split-conformal intervals around each forecast, calibrated on held-out portfolios, lenders or sectors the engine has not seen.</li>
-<li><b>Alerts.</b> Amber and red levels are agreed with the client in advance and applied to the upper bound of the range, so an alert means “likely above plan”, not “possibly”.</li></ul>
-<h3>Validation</h3>
-<p>The engine is always tested out of sample: leave one lender out, leave one line of business out, or train on one decade and test on the next. Results across consumer credit, mortgages and insurance are in <a href="research/silent-decay.html">Silent decay, three sectors</a>, including where it did not help.</p>
+<ul><li><b>Compare with a baseline.</b> Each month is compared with the period the model was approved or last validated on.</li>
+<li><b>Five measures.</b> Data quality, applicant change, ranking, calibration and fair access, as set out in <a href="standard.html">ACM-1</a>.</li>
+<li><b>Two tests for an alert.</b> For ranking and calibration, a result must be past the agreed line and unlikely to be chance (95% test). For applicant change and fair access, Monitor says when a result may be chance.</li>
+<li><b>An alert is a prompt to look.</b> Checked monthly, about half of healthy models get at least one calibration alert a year. We <a href="research/acm1-validation.html">tested this</a> and have proposed a fix.</li></ul>
+<h3>The forecaster is research, not a product</h3>
+<p>We also built a model that estimates where final losses will land from early ones. It estimates the size of losses better than simple methods, but as an alarm it is no better than assuming today’s ratio holds, and two in three of its alarms were wrong. Monitor does not use it. <a href="research/silent-decay.html#alarms">The full count</a>.</p>
 <h3>Recognising non-model shocks</h3>
-<p>Payment holidays, disaster relief and policy changes distort outcomes. Months flagged as forbearance or disaster are excluded so that the monitor does not raise false alarms.</p></section>
+<p>Payment holidays, disaster relief and policy changes distort outcomes. In our mortgage research, months flagged as forbearance or disaster relief are left out. Monitor cannot recognise these events from scores and outcomes alone, so the lender has to take them into account when explaining an alert.</p></section>
 
 <section id="opinions"><h2>Opinions and reports</h2>
 <table class="dtbl"><tr><th>Opinion</th><th>Meaning</th></tr>

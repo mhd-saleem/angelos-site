@@ -53,27 +53,24 @@
 <h2 class="rv">Principles</h2>
 <ul class="rv"><li><b>Behaviour over paperwork.</b> Evidence comes from real outcomes, controlled challenges and production behaviour.</li><li><b>Version-specific.</b> Every finding is tied to one version of one system. A new version is a new question.</li><li><b>Continuous.</b> A system that changes is re-tested; an opinion that no longer applies lapses.</li><li><b>Scoped, never a badge.</b> We state what was assessed, what failed and what was excluded.</li></ul>
 <h2 class="rv">How the monitor decides to raise an alert</h2>
-<div class="fig rv"><svg class="flow" viewBox="0 0 700 250" role="img" aria-label="Schematic: early signals, forecast range and alert level">
-<g font-family="Instrument Sans" font-size="12">
-<rect x="50" y="20" width="630" height="45" fill="#f6ddd6"/><text x="60" y="38" fill="#8e2f1d">red level: losses well above plan</text>
-<line x1="50" x2="680" y1="65" y2="65" stroke="#b4442e" stroke-dasharray="4 4"/>
-<line x1="50" x2="680" y1="150" y2="150" stroke="#8f8a80" stroke-dasharray="3 4"/><text x="44" y="154" text-anchor="end" fill="#5f5d57">plan</text>
-<path class="band" d="M260 146 L420 118 L580 80 L580 40 L420 92 L260 136Z" fill="#2c5d63" opacity=".16"/>
-<path d="M260 141 L420 105 L580 60" stroke="#2c5d63" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
-<polyline points="70,156 110,150 150,153 190,146 230,143 260,141" stroke="#2c5d63" stroke-width="2.4" fill="none"/>
-<g fill="#2c5d63"><circle cx="70" cy="156" r="4"/><circle cx="110" cy="150" r="4"/><circle cx="150" cy="153" r="4"/><circle cx="190" cy="146" r="4"/><circle cx="230" cy="143" r="4"/><circle cx="260" cy="141" r="4"/></g>
-<circle class="pulse" cx="580" cy="40" r="7" fill="#b4442e"/>
-<text x="165" y="182" text-anchor="middle" fill="#5f5d57">early outcomes, observed</text>
-<text x="420" y="160" text-anchor="middle" fill="#2c5d63">forecast of final outcomes, with range</text>
-<text x="580" y="215" text-anchor="middle" fill="#151413">alert when the upper end of the</text><text x="580" y="231" text-anchor="middle" fill="#151413">range crosses the agreed level</text>
-</g></svg><div class="cap">Schematic. The engine forecasts where final outcomes will land from early ones, with a calibrated range. Alerts use the agreed level and the range together, so a red means “likely above plan”. Real results: <a href="research/silent-decay.html">Silent decay</a> and the <a href="demo.html">live demo</a>.</div></div>
+<div class="fig rv"><svg class="flow" viewBox="0 0 700 250" role="img" aria-label="Schematic: actual defaults divided by expected, by month, crossing the Watch and Breach lines">
+<g font-size="13" font-family="Inter,Instrument Sans,sans-serif">
+<rect x="60" y="20" width="470" height="45" fill="#f3d2c9"/><rect x="60" y="65" width="470" height="40" fill="#f2e3c6"/>
+<line x1="60" x2="530" y1="150" y2="150" stroke="#8f8a80" stroke-dasharray="4 5"/>
+<polyline points="80,158 125,146 170,154 215,143 260,147 305,132 350,126 395,112 440,90 485,54" stroke="#2c5d63" stroke-width="2.4" fill="none"/>
+<g fill="#2c5d63"><circle cx="80" cy="158" r="4"/><circle cx="125" cy="146" r="4"/><circle cx="170" cy="154" r="4"/><circle cx="215" cy="143" r="4"/><circle cx="260" cy="147" r="4"/><circle cx="305" cy="132" r="4"/><circle cx="350" cy="126" r="4"/><circle cx="395" cy="112" r="4"/></g>
+<circle cx="440" cy="90" r="6" fill="#a8741a"/><circle cx="485" cy="54" r="6" fill="#b4442e"/>
+<text x="542" y="47" fill="#8e2f1d">Breach: above 1.25</text><text x="542" y="90" fill="#6b4e12">Watch: above 1.11</text><text x="542" y="155" fill="#5f5d57">1.0: as expected</text>
+<text x="295" y="195" text-anchor="middle" fill="#5f5d57">actual defaults divided by expected, month by month</text>
+<text x="295" y="228" text-anchor="middle" fill="#151413">An alert needs both: over the line, and unlikely to be chance (95% test)</text>
+</g></svg><div class="cap">Schematic of one ACM-1 measure, calibration (M4). Monitor compares what happened with what was expected; it does not alert on a forecast. A single alert is a reason to look, not proof: with monthly checks, about half of healthy models get at least one a year (<a href="research/acm1-validation.html">our tests</a>). All five measures are in <a href="standard.html">ACM-1</a>.</div></div>
 <h2 class="rv" id="research-to-product">From research to product</h2>
 <p class="rv">Each study exists to answer a question a buyer will ask. This is what each one found, and what it changed in what we build.</p>
 <div class="tw rv"><table class="tbl r2p"><tr><th>What the research found</th><th>What it changed</th><th>Status</th></tr>
 <tr><td>An AI banking agent noticed a scam in its own reasoning, then paid it anyway. <a href="research/agent-hidden-note.html">Study</a></td><td>Agents are judged by what they do, not by what they say: agent tests score actions, and Trace records every action taken.</td><td><span class="mt a">Available</span> tests by engagement; Trace verifier</td></tr>
 <tr><td>Every one of four small open models fell into at least 5 of 9 traps drawn from real incidents; planted text steered actions. <a href="research/agents-under-pressure.html">Study</a></td><td>Limits must be enforced outside the model: Gate blocks or holds actions the model should not take, and the planner sets those limits.</td><td><span class="mt r">Reference</span> Gate; <span class="mt a">Available</span> planner</td></tr>
-<tr><td>A credit model’s accuracy held steady while defaults ran a quarter above plan. <a href="research/silent-decay.html">Study</a></td><td>Monitoring must track outcomes and calibration, not accuracy alone: ACM-1 measures M3 and M4, with early-warning ranges.</td><td><span class="mt a">Available</span> Monitor; <span class="mt p">Pilot</span> Platform</td></tr>
-<tr><td>Insurers’ losses emerged years after the first estimate. <a href="research/silent-decay.html">Study</a></td><td>The same early-warning engine applied to insurance reserves, tested out of sample.</td><td><span class="mt d">Research</span> not yet a product</td></tr>
+<tr><td>A credit model’s accuracy held steady while defaults ran a quarter above plan. <a href="research/silent-decay.html">Study</a></td><td>Monitoring must track outcomes and calibration, not accuracy alone: ACM-1 measures M3 and M4.</td><td><span class="mt a">Available</span> Monitor; <span class="mt p">Pilot</span> Platform</td></tr>
+<tr><td>Insurers’ losses emerged years after the first estimate. <a href="research/silent-decay.html">Study</a></td><td>A forecast of final insurance losses with a range, tested out of sample. It only narrowly beat insurers’ own estimates.</td><td><span class="mt d">Research</span> not yet a product</td></tr>
 <tr><td>A log can show edits and deletions, but a complete rewrite cannot be caught from the log alone (our own design testing).</td><td>Trace checkpoints: the latest hash is kept outside the agent’s system, so a rewrite shows.</td><td><span class="mt a">Available</span> in the Trace format</td></tr>
 </table></div>
 <p class="rv note">The agent studies are small simulations with four open models; the credit and insurance studies use historical records. They are different kinds of evidence, and neither has yet been independently replicated.</p>
