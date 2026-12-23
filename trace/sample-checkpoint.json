@@ -1,0 +1,13 @@
+{
+ "v": "angelos-checkpoint/0.2",
+ "agent": "customer-service-agent",
+ "session": "demo-0002",
+ "seq": 19,
+ "hash": "33be3d3276d8b698b2e01431e54035c89fec0de2cd70f50325836d5bc444375d",
+ "policy": "sha256:e452da09e443ace9f1fe6ff1bc0157a8476fabfc62fa43d65065e7dd34ba2c3d",
+ "gate": "angelos-gate/0.2",
+ "ts": "2026-12-23T16:49:14.209Z",
+ "alg": "ed25519",
+ "key_id": "d79cf9fd626a3edb",
+ "sig": "yfyWkBeKeHlCeTlbBrUtc9PQ/eF2Xu3ScO4lcpDiF5tBhXTMoD4hxNILcSL1Q5UslvTAGHpwG5wOTcArYbiVBQ=="
+}
