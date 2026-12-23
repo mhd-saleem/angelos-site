@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://getangelos.com/og.png">
 <meta name="theme-color" content="#f6f4ee">
 
-<style>
+<style>.rtb{width:100%;min-width:560px;border-collapse:collapse;font-size:15px;margin:12px 0 22px}.rtb th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--ink);padding:8px 12px 8px 0}.rtb td{border-bottom:1px solid var(--line);padding:11px 12px 11px 0;vertical-align:top}.rtb small{display:block;color:var(--mute)}
 #oe{width:100%;height:300px;display:block}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:7px;opacity:0;transition:opacity .15s;white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
@@ -65,19 +65,35 @@
 <h2 class="rv">Seeing it sooner, across three sectors</h2>
 <p class="rv">Spotting decay after three years is too late. So we built a forecaster that reads a portfolio’s first months and estimates where its losses will finally land, with a range, and tested it only on lenders, lines of business and decades it had never seen.</p>
 <div class="sect rv">
-  <div><small>Consumer credit</small><b>3.4M</b><span>loans · three lenders · US and five European countries</span><p>At twelve months, forecast error fell from 0.17 to 0.08. All twelve serious overruns were flagged two years before final losses were known, along with some false alarms.</p></div>
-  <div><small>Mortgages</small><b>1.4M</b><span>loans · 1999–2026 · crisis and COVID</span><p>Only a modest gain so far. Loans made in 2006 looked normal for a year; the shock came from house prices, not from the loans.</p></div>
+  <div><small>Consumer credit</small><b>3.4M</b><span>loans · three lenders · US and five European countries</span><p>At twelve months, average forecast error was 0.08, against 0.12 for the best simple method. As a warning alarm it did no better than a simple rule: <a href="#alarms">see the full count</a>.</p></div>
+  <div><small>Mortgages</small><b>1.4M</b><span>loans · 1999–2026 · crisis and COVID</span><p>Little or no gain so far: error 0.98, against 1.01 for a straight-line fit. Loans made in 2006 looked normal for a year; the shock came from house prices, not from the loans.</p></div>
   <div><small>Insurance</small><b>3,731</b><span>claim years · 212 insurers · six lines · two decades</span><p>Ranges held: 88–92% of outcomes fell inside the 90% range, across lines and decades the engine had not seen.</p></div>
 </div>
 <p class="rv">The lesson is not that one model fits every sector. It is the opposite. Uncertainty learned on personal loans covered barely a third of mortgage outcomes. Each sector, and often each portfolio, has to be calibrated on its own, and payment holidays such as those of 2020 have to be recognised for what they were, or a monitor will cry wolf.</p>
+<h2 class="rv" id="alarms">How good are the warnings?</h2>
+<p class="rv"><b>Corrected 23 December 2026.</b> This page used to say that all twelve serious overruns were flagged “along with some false alarms”, and compared our forecast only with trusting the original score. Both were too generous to us. Here is the full count for consumer credit: 119 groups of loans, grouped by lender and quarter of issue. In 12 of them, final defaults ran at 1.25 times expected or more.</p>
+<div class="rv" style="overflow-x:auto"><table class="rtb"><tr><th>Warning rule at month 12</th><th>Serious overruns caught</th><th>False alarms</th><th>Alarms that were right</th></tr>
+<tr><td><b>Our forecast, upper end of its range</b><small>The rule behind the original claim</small></td><td>12 of 12</td><td>24 of 107</td><td>33%</td></tr>
+<tr><td><b>Our forecast, central figure</b></td><td>3 of 12</td><td>3 of 107</td><td>50%</td></tr>
+<tr><td><b>No model: assume today’s ratio holds</b></td><td>7 of 12</td><td>9 of 107</td><td>44%</td></tr>
+<tr><td><b>No model, with a lower threshold</b><small>Lowered until it catches all twelve</small></td><td>12 of 12</td><td>24 of 107</td><td>33%</td></tr></table></div>
+<ul class="rv">
+<li><b>As an alarm, our forecaster is no better than the simple rule.</b> Set to catch every serious overrun, both raise 24 false alarms. What it does better is estimate the size of the final loss: average error 0.08, against 0.12 for the best simple method.</li>
+<li><b>How early.</b> Of the twelve, six were first flagged at month 6, three at month 9 and three at month 12. Final losses are counted at month 36, so the warning came 24 to 30 months ahead. By month 12, 27 of the 107 healthy groups had also been flagged at least once.</li>
+<li><b>Few independent events.</b> All twelve overruns come from two loan books: nine from Lending Club’s 60-month loans and three from Bondora’s 60-month Estonian loans. That is closer to two episodes than twelve.</li>
+<li><b>Mortgages.</b> At month 12 the upper-end rule flagged 745 of 767 groups, which makes it useless as an alarm. The central figure caught 145 of 304 serious overruns with 66 false alarms; the simple rule caught 156 with 88.</li>
+</ul>
+<p class="rv">So we do not sell this forecaster as an early-warning alarm. Angelos Monitor compares actual with expected defaults directly, which these results support. A forecaster has to beat the simple rule on data it has never seen, under <a href="protocol.html">rules fixed in advance</a>, before we claim otherwise.</p>
 <h2 class="rv">How this was run, and its limits</h2>
 <ul class="rv">
   <li>The model watched is Lending Club’s own sub-grade (A1 to G5). Expected default rates come from loans issued 2010–2012 (66,727 loans), by score band.</li>
   <li>One check per month, using only outcomes that would have been observable at that date.</li>
+  <li>Loan age: each group’s defaults are compared with what was expected at the same age, and a group’s final result is used only once all its loans have reached that age.</li>
+  <li>Shocks: months in which a mortgage was in forbearance or disaster relief are not counted as defaults. House prices, unemployment and policy changes are not modelled.</li>
 </ul>
   <li>Three-sector results come from public data: Lending Club, Prosper and Bondora loan books; Freddie Mac’s Single-Family Loan-Level Dataset (sample files); and the CAS loss reserving database (NAIC Schedule P). Every test held out the lender, line or decade being forecast.</li>
 </ul>
-<p class="note rv">The warning levels (1.10 and 1.25 times expected) were set while building the replay, not fixed in advance. The consumer-credit result rests on few severe events; the mortgage result uses sample files and will be repeated on the full data; on insurance the forecaster only narrowly beats insurers’ own updated estimates.</p>
+<p class="note rv">This is exploratory research. The warning levels (1.10 and 1.25 times expected) were set while building the replay, and we chose which warning rule to headline after seeing the results. Nobody outside Angelos has reproduced it. The consumer-credit result rests on few severe events; the mortgage result uses sample files and will be repeated on the full data; on insurance the forecaster only narrowly beats insurers’ own updated estimates.</p>
 </div></div><section class="rcta"><div class="w"><span class="kick">Your systems</span><h2>Want this run on your portfolio or your agents?</h2><p>We start with one system and a short pilot, on your data, with nothing touching live customers unless you agree in writing.</p><div class="acts"><a class="btn" href="../engage.html">How a pilot works</a><a class="more" href="../contact.html">Talk to us <i>→</i></a></div></div></section></main>
 
 <footer><div class="w">

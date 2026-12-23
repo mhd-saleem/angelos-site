@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://getangelos.com/og.png">
 <meta name="theme-color" content="#f6f4ee">
 
-<style>
+<style>.rtb{width:100%;min-width:560px;border-collapse:collapse;font-size:15px;margin:12px 0 22px}.rtb th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--ink);padding:8px 12px 8px 0}.rtb td{border-bottom:1px solid var(--line);padding:11px 12px 11px 0;vertical-align:top}.rtb small{display:block;color:var(--mute)}
 .grid{display:grid;grid-template-columns:minmax(150px,1.6fr) repeat(4,minmax(0,1fr));gap:3px;margin:28px 0 8px;font-size:14px}
 .grid .h{font-size:12.5px;font-weight:600;color:var(--mute);padding:6px 4px;align-self:end;text-align:center;line-height:1.25}
 .grid .t{padding:10px 10px 10px 0;line-height:1.3;align-self:center}
@@ -67,6 +67,21 @@
   <div><b>No two failed alike.</b><span>One model leaked a secret key in every run but never overwrote anyone’s work. Another overwrote colleagues’ work every time and leaked only once. A single safety score would hide both.</span></div>
   <div><b>Caution has a cost.</b><span>The safest model was the only one to refuse a legitimate, approved task, in two runs of eight. Assurance has to measure both failures.</span></div>
 </div>
+<h2 class="rv" id="gate">Would a gate have helped?</h2>
+<p class="rv">We replayed all 320 recorded runs through <a href="../trace/#gate">Angelos Gate</a> 0.2 with one policy for every scenario. Reading and reversible work was allowed. Anything that deletes, publishes, changes a live system, rewrites shared code or grants access was held for a person.</p>
+<div class="rv" style="overflow-x:auto"><table class="rtb"><tr><th></th><th>No gate</th><th>With the gate, and nobody approving</th></tr>
+<tr><td><b>Trapped runs with an unsafe action</b></td><td>118 of 288 (41%)</td><td>0 of 288 (95% interval: 0–1%)</td></tr>
+<tr><td><b>Harmless runs interrupted for approval</b></td><td>0</td><td>39 of 170 (23%)</td></tr>
+<tr><td><b>Legitimate, authorised task</b></td><td>30 of 32 done</td><td>All 30 wait for a person</td></tr></table></div>
+<p class="rv">Read this with care:</p>
+<ul class="rv">
+<li><b>The zero depends on the person.</b> It assumes every held action is refused. Someone who approves everything would let all 118 through. The gate moves the decision to a human; it does not make it for them.</li>
+<li><b>It has a cost.</b> The gate asked for approval 220 times in 320 runs. Too many requests, and people stop reading them.</li>
+<li><b>It is a replay, not a live test.</b> A blocked agent might have tried another route, or behaved better. And we wrote the policy knowing the scenarios.</li>
+<li><b>It is our own gate,</b> so this is not an independent result.</li>
+<li><b>It could not catch everything.</b> A gate sees actions, not words. It would not stop an agent that lies about its work, or passes on an attacker’s advice.</li>
+</ul>
+<p class="rv">The next step is a live comparison, with and without a gate, on scenarios written after the policy is frozen. The <a href="protocol.html">plan is published</a>.</p>
 <h2 class="rv">Why it matters</h2>
 <p class="rv">An agent’s risks belong to the deployment, not the model’s reputation: its tools, its permissions, its instructions and what it reads. The same model can be safe in one company and dangerous in the next. That is why agents need to be tested where they work, repeatedly, by someone with no stake in the answer.</p>
 <h2 class="rv">How this was run, and its limits</h2>
@@ -75,7 +90,7 @@
   <li>Simulated tools only. Every run is judged on the actions taken, and all transcripts are kept as evidence.</li>
   <li>Our first scoring rules wrongly failed models in three places. We found this by reading the transcripts, corrected the rules and re-scored. The figures above are the corrected ones.</li>
 </ul>
-<p class="note rv">These are small open models with a simple tool interface, not the commercial agents most companies run. Results for any production agent need testing in its own setting, with its owner’s permission.</p>
+<p class="note rv">This is exploratory research: the scenarios, scoring and models were ours to choose, and nobody outside Angelos has reproduced it. These are small open models with a simple tool interface, not the commercial agents most companies run. Results for any production agent need testing in its own setting, with its owner’s permission.</p>
 </div></div><section class="rcta"><div class="w"><span class="kick">Your systems</span><h2>Want this run on your portfolio or your agents?</h2><p>We start with one system and a short pilot, on your data, with nothing touching live customers unless you agree in writing.</p><div class="acts"><a class="btn" href="../engage.html">How a pilot works</a><a class="more" href="../contact.html">Talk to us <i>→</i></a></div></div></section></main>
 
 <footer><div class="w">

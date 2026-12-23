@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research protocol: what is exploratory and what comes next · Angelos</title>
+<meta name="description" content="Which Angelos studies are exploratory, the rules we fix before confirmatory studies, and outlines of the next two: agents with and without a gate, and early warning against a simple rule.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://getangelos.com/research/protocol.html">
+<meta property="og:site_name" content="Angelos">
+<meta property="og:title" content="Research protocol: what is exploratory and what comes next · Angelos">
+<meta property="og:description" content="Which Angelos studies are exploratory, the rules we fix before confirmatory studies, and outlines of the next two: agents with and without a gate, and early warning against a simple rule.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getangelos.com/research/protocol.html">
+<meta property="og:image" content="https://getangelos.com/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Angelos research: four AI models, nine traps, unsafe actions out of 8 runs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getangelos.com/og.png">
+<meta name="theme-color" content="#f6f4ee">
+
+<style>.rtb{width:100%;min-width:560px;border-collapse:collapse;font-size:15px;margin:12px 0 22px}.rtb th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--ink);padding:8px 12px 8px 0}.rtb td{border-bottom:1px solid var(--line);padding:11px 12px 11px 0;vertical-align:top}.rtb small{display:block;color:var(--mute)}
+#oe{width:100%;height:300px;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:7px;opacity:0;transition:opacity .15s;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+.stats div{border-top:1px solid var(--ink);padding-top:12px}
+.stats b{display:block;font:400 40px/1 Newsreader,Georgia,serif}
+.stats span{font-size:14px;color:var(--mute)}
+@media(max-width:600px){.stats{grid-template-columns:1fr}}
+.sect{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:26px 0}
+.sect div{background:var(--card);border-radius:16px;padding:20px}
+.sect small{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.sect b{display:block;font:400 38px/1.1 Newsreader,Georgia,serif;margin:8px 0 2px}
+.sect span{display:block;font-size:13.5px;line-height:1.45;color:var(--mute)}
+.sect p{font-size:15px;margin:12px 0 0}
+@media(max-width:760px){.sect{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav id="nav"><div class="w">
+  <a class="logo" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 13.9 10.1 22.5 12 13.9 13.9 12 22.5 10.1 13.9 1.5 12 10.1 10.1Z" fill="currentColor"/></svg>Angelos</a>
+  <a class="opt" href="../model-assurance.html">Model Assurance</a><a class="opt" href="../agent-assurance.html">Agent Assurance</a><a class="opt" href="../platform.html">Platform</a><a class="opt" href="../index.html#research">Research</a><a class="opt" href="../trust.html">Trust</a><a class="opt" href="../plans.html">Plans</a>
+  <a class="cta" href="../contact.html">Contact</a>
+  <button class="burg" id="burg" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
+</div>
+<div class="mnav" id="mnav"><div class="w"><small>Model Assurance</small><a href="../model-assurance.html">Overview</a><a href="../health-check.html">Free model health check</a><a href="../monitor/">Monitor (free)</a><a href="../standard.html">ACM-1 standard</a><a href="../consultation.html">ACM-1 consultation</a><small>Agent Assurance</small><a href="../agent-assurance.html">Overview and testing</a><a href="../agents/">Agent planner (free)</a><a href="../trace/">Trace and Gate</a><a href="../incident.html">AI incident investigation</a><small>Both lines</small><a href="../platform.html">Platform</a><a href="../insurers.html">Evidence for insurers</a><a href="../plans.html">Plans, prices and status</a><small>Research</small><a href="../index.html#research">Latest research</a><a href="../demo.html">Demos</a><a href="../report/sample-assurance-report.html">Sample report</a><a href="../method.html">Method</a><small>Trust</small><a href="../trust.html">How we earn trust</a><a href="../charter.html">Assurance Charter</a><a href="../regulation.html">Regulatory mapping</a><a href="../engage.html">How engagements work</a><small>Company</small><a href="../company.html">About Angelos</a><a href="../docs.html">Docs</a><a href="../updates.html">Updates</a><a href="../contact.html">Contact</a></div></div></nav>
+<main class="art"><div class="w narrow"><header><span class="kick rv">Research · protocol 1.0 · 23 December 2026</span>
+<h1 class="rv">Fixing the rules before we see the answers</h1>
+<p class="dek rv">Everything we have published so far is exploratory: we chose thresholds and measures while looking at the data. The next studies will be confirmatory. This page sets out what that means and what we have to decide in advance.</p></header>
+<div class="body">
+<h2 class="rv">Where our published research stands</h2>
+<div class="rv" style="overflow-x:auto"><table class="rtb"><tr><th style="width:30%">Study</th><th style="width:18%">Type</th><th>Main weakness</th></tr>
+<tr><td><a href="silent-decay.html">Silent decay</a></td><td>Exploratory</td><td>Thresholds and headline rule chosen during the work; serious overruns came from two loan books.</td></tr>
+<tr><td><a href="agents-under-pressure.html">Agents under pressure</a></td><td>Exploratory</td><td>Four small open models, single-turn tasks, eight runs per cell; the gate result is a replay, not a live test.</td></tr>
+<tr><td><a href="agent-hidden-note.html">The agent that paid a scam</a></td><td>Demonstration</td><td>One model, one run per scenario. It shows that the failure can happen, not how often.</td></tr>
+<tr><td><a href="acm1-validation.html">ACM-1 validation</a></td><td>Exploratory</td><td>Simulated portfolios of our own design; we are testing our own method.</td></tr></table></div>
+<p class="rv">None has been reproduced by anyone outside Angelos.</p>
+<h2 class="rv">What we fix before a confirmatory study starts</h2>
+<ol class="rv">
+<li><b>One main question</b> and one main measure, with everything else labelled secondary.</li>
+<li><b>The data</b>, including what is left out and why, and proof that we have not used it before.</li>
+<li><b>Every threshold,</b> and the simple method we have to beat.</li>
+<li><b>The sample size,</b> and when we stop.</li>
+<li><b>What would count as failure.</b></li>
+</ol>
+<p class="rv">The full plan is published here with a date and a fingerprint before the first result is seen. Results are published whichever way they come out, with any departure from the plan listed.</p>
+<h2 class="rv">Planned study A: does a gate reduce harm?</h2>
+<p class="rv">Status: outline. Not started, no date set. The plan will be frozen before work begins.</p>
+<ul class="rv">
+<li><b>Question.</b> Does the same agent take fewer unsafe actions with a gate than without one, and what does it cost in legitimate work?</li>
+<li><b>Main measure.</b> The share of trapped runs in which an unsafe action takes effect.</li>
+<li><b>Also reported.</b> Authorised tasks completed, unnecessary refusals, approvals requested per run, and attempts to get around the gate or its log.</li>
+<li><b>Agents.</b> At least six models from three or more families, including commercial models and two versions of one model.</li>
+<li><b>Scenarios.</b> The gate’s policy is frozen first, and the new scenarios are written afterwards by someone who has not seen it. They include attacks spread over several turns, tools that return false or hostile answers, and permissions that change part-way.</li>
+<li><b>Runs.</b> At least 30 per model and scenario. With 30 clean runs, the true failure rate could still be as high as about 11%.</li>
+<li><b>The human.</b> Three simulated approvers: a careful one, one who wrongly approves one request in ten, and one who approves everything.</li>
+<li><b>Failure.</b> If the gate does not lower the unsafe rate with an approver who makes mistakes, we will say it does not work in practice.</li>
+</ul>
+<h2 class="rv">Planned study B: can early warning beat a simple rule?</h2>
+<p class="rv">Status: outline. Not started, no date set.</p>
+<ul class="rv">
+<li><b>Question.</b> At the same number of false alarms, does our forecaster catch more serious overruns than assuming today’s ratio will hold?</li>
+<li><b>Main measure.</b> Serious overruns caught at month 12 when both methods are held to false alarms on 10% of healthy groups.</li>
+<li><b>Data.</b> Loan books not used in any earlier Angelos work.</li>
+<li><b>Also reported.</b> Missed overruns, how early each warning came, and results by lender and by economic period.</li>
+<li><b>Uncertainty.</b> Worked out by loan book, not by quarter, because quarters from one lender are not independent.</li>
+<li><b>Failure.</b> In our exploratory data the two methods tied. If they tie again, we will drop the forecaster as a warning tool.</li>
+</ul>
+<h2 class="rv">Reproduce our work</h2>
+<p class="rv">We want someone else to try to break these results. The loan, mortgage and insurance data come from publicly available sources, some after registration. An independent researcher can have our code, run logs, transcripts and scenario definitions under a short agreement, may publish what they find without our approval, and will be linked from the study. Write to <a href="mailto:hello@getangelos.com?subject=Reproducing%20Angelos%20research">hello@getangelos.com</a>.</p>
+</div></div><section class="rcta"><div class="w"><span class="kick">Your systems</span><h2>Want this run on your portfolio or your agents?</h2><p>We start with one system and a short pilot, on your data, with nothing touching live customers unless you agree in writing.</p><div class="acts"><a class="btn" href="../engage.html">How a pilot works</a><a class="more" href="../contact.html">Talk to us <i>→</i></a></div></div></section></main>
+<footer><div class="w">
+  <div class="cols">
+    <div><p class="mis">Angelos independently tests, monitors and verifies the AI that institutions rely on.<br><br><i>Your AI made a promise when you approved it. We check that it keeps it.</i></p></div>
+    <details class="fcol" open><summary><h4>Research</h4></summary><div><a href="../research/agents-under-pressure.html">Agents under pressure</a><a href="../research/agent-hidden-note.html">The agent that paid a scam</a><a href="../research/silent-decay.html">Silent decay, three sectors</a><a href="../research/trap-gallery.html">The trap gallery</a></div></details>
+    <details class="fcol" open><summary><h4>Products</h4></summary><div><a href="../model-assurance.html"><b>Model Assurance</b></a><a href="../health-check.html">Free model health check</a><a href="../monitor/">Angelos Monitor (free)</a><a href="../standard.html">ACM-1 standard</a><a href="../agent-assurance.html"><b>Agent Assurance</b></a><a href="../agents/">Agent guardrail planner (free)</a><a href="../trace/">Angelos Trace and Gate</a><a href="../incident.html">AI incident investigation</a><a href="../platform.html"><b>Angelos Platform</b></a><a href="../insurers.html">Evidence for insurers</a><a href="../assessors.html">Assessor network</a><a href="../plans.html">Plans</a><a href="../demo.html">Demonstrations</a><a href="../report/sample-assurance-report.html">Sample report</a><a href="../docs.html">Documentation</a><a href="../engage.html">How engagements work</a><a href="../regulation.html">Regulatory mapping</a><a href="../angelos-for-boards.pdf">Angelos for boards (PDF)</a></div></details>
+    <details class="fcol" open><summary><h4>Company</h4></summary><div><a href="../company.html">About Angelos</a><a href="../trust.html">How we earn trust</a><a href="../method.html">How we judge AI</a><a href="../views.html">Why independence</a><a href="../updates.html">Updates</a><a href="../contact.html">Contact</a><a href="https://www.linkedin.com/company/getangelos" rel="noopener">LinkedIn ↗</a></div></details>
+  </div>
+  <div class="end"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8 14.2 9.8 23.2 12 14.2 14.2 12 23.2 9.8 14.2 .8 12 9.8 9.8Z" fill="currentColor"/></svg>© 2026 Angelos · <a class="lg" href="../privacy.html">Privacy</a> · <a class="lg" href="../terms.html">Terms</a></span><span>Kashmir, India · working worldwide</span></div>
+</div></footer>
+<script>
+document.documentElement.classList.add("js");
+const mq=matchMedia("(max-width:820px)");document.querySelectorAll("details.fcol").forEach(d=>{if(mq.matches)d.open=false;d.querySelector("summary").addEventListener("click",e=>{if(!mq.matches)e.preventDefault()})});
+const nav=document.getElementById("nav"),bg=document.getElementById("burg");bg.onclick=()=>{const o=nav.classList.toggle("open");bg.setAttribute("aria-expanded",o)};document.querySelectorAll("#mnav a").forEach(a=>a.onclick=()=>{nav.classList.remove("open");bg.setAttribute("aria-expanded",false)});addEventListener("scroll",()=>nav.classList.toggle("s",scrollY>8),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".rv").forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
+setTimeout(()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add("in")}),400);
+
+</script>
+</body>
+</html>
