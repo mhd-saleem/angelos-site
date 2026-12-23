@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Verify an Angelos evidence file</title>
-<meta name="description" content="Auditors: confirm an Angelos Monitor evidence file matches its data and re-run every ACM-1 check, in your browser.">
+<meta name="description" content="Auditors: confirm an Angelos Monitor evidence file matches its data and re-run every ACM-1 check, in your browser. Anyone: check a shared evidence passport.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
@@ -13,7 +13,7 @@
 <link rel="canonical" href="https://getangelos.com/monitor/verify.html">
 <meta property="og:site_name" content="Angelos">
 <meta property="og:title" content="Verify an Angelos evidence file">
-<meta property="og:description" content="Auditors: confirm an Angelos Monitor evidence file matches its data and re-run every ACM-1 check, in your browser.">
+<meta property="og:description" content="Auditors: confirm an Angelos Monitor evidence file matches its data and re-run every ACM-1 check, in your browser. Anyone: check a shared evidence passport.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://getangelos.com/monitor/verify.html">
 <meta property="og:image" content="https://getangelos.com/og.png">
@@ -133,7 +133,7 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
 .spk{display:inline-flex;align-items:flex-end;gap:2px;height:28px}.spk i{display:block;width:6px;border-radius:2px;background:#c9c5ba}.spk i.green{background:var(--acc)}.spk i.amber{background:var(--warn)}.spk i.red{background:var(--bad)}
 .chain{margin-top:26px;max-width:880px}.chain label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}.chain label span{font-weight:400;color:var(--mute)}.chain .hint{font-size:13.5px;color:var(--mute);margin:6px 0 0}.warnt{color:var(--warn)}
 @media print{.chain{display:none}}
-.samp{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px}.samp .or{margin:0 4px}</style>
+.samp{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px}.samp .or{margin:0 4px}.lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}.shd{display:grid;grid-template-columns:130px 1fr;gap:8px 16px;margin:18px 0;font-size:15.5px}.shd dt{font-weight:600}.shd dd{margin:0}#sht td:last-child{white-space:normal;min-width:240px;text-align:left}#sht td,#sht th{text-align:left;vertical-align:top}#sht b{font-weight:600}#share{scroll-margin-top:84px}#shs .pill{flex:none}#sht .nw{white-space:nowrap}#sht td{overflow-wrap:anywhere}@media(max-width:640px){#sht thead{display:none}#sht,#sht tbody,#sht tr,#sht td{display:block;border:0}#sht tr{border-bottom:1px solid var(--line);padding:12px 0}#sht td{padding:2px 0}#sht td:nth-child(1){float:left;margin-right:10px;color:var(--mute)}#sht td:nth-child(3){font-weight:600}.shd{grid-template-columns:1fr;gap:2px}.shd dd{margin-bottom:10px}}</style>
 </head>
 <body>
 <nav id="nav"><div class="w">
@@ -155,7 +155,12 @@ details.more2{margin-top:26px}details.more2 summary{cursor:pointer;font-weight:6
 </div></section>
 <section class="step" id="vres" hidden><div id="vsum" class="ov"></div><div class="tw"><table class="t" id="vtab"></table></div>
 <p class="fmt">A match on the fingerprint proves the data file is byte-for-byte the one Monitor checked. A match on every measure proves the results were not edited afterwards.</p></section>
-</div></main><script src="engine.js" integrity="sha384-GbzbEReVawnp35WPy9gk7cM2IbW8mtM1lKo9Axr8P7VUc/h3fPqOfbHRtZSj7gk2"></script><script src="xlsx.js" integrity="sha384-vsBtlDA60czrXnv6geHkOeXjMKy+YmWOka83N/xqw2fab/HQG3e8sNptE7bgtUrx"></script><script src="verify.js" integrity="sha384-c2SDzf8P8BwYiVGgufpMVX4R3HZlVWCvxZpoACJ3wezMC6KrK8Tcin6BZcqqmp/z"></script>
+<section class="step" id="share"><span class="sn">For customers, insurers and auditors</span><h2>Check a shared passport</h2>
+<p class="lede" style="font-size:17px">An institution that runs the <a href="../platform.html">Angelos Platform</a> can share part of a system’s history. It chooses how much detail you read. You always see that every record exists, when it was made and its result, so a Breach can be kept brief but not left out of the list.</p>
+<div class="grid"><div><label for="shf">Shared passport <span>(.json)</span></label><input type="file" id="shf" accept=".json,application/json"><p class="hint">Or <button class="lnk" type="button" id="shb">open a sample</button>, made with simulated data.</p></div></div>
+<div id="shr" hidden><div id="shs" class="ov"></div><p><button class="btn2" type="button" id="shx" hidden>Change a Breach to a Pass and check again</button></p><div id="shm"></div><div class="tw"><table class="t" id="sht"></table></div></div>
+<p class="fmt">This proves the file is as it was signed. It does not prove that the institution recorded everything, or tell you what a withheld detail says. An auditor with the full passport can check both files against each other.</p></section>
+</div></main><script src="engine.js" integrity="sha384-GbzbEReVawnp35WPy9gk7cM2IbW8mtM1lKo9Axr8P7VUc/h3fPqOfbHRtZSj7gk2"></script><script src="xlsx.js" integrity="sha384-vsBtlDA60czrXnv6geHkOeXjMKy+YmWOka83N/xqw2fab/HQG3e8sNptE7bgtUrx"></script><script src="verify.js" integrity="sha384-c2SDzf8P8BwYiVGgufpMVX4R3HZlVWCvxZpoACJ3wezMC6KrK8Tcin6BZcqqmp/z"></script><script src="sample-share.js" integrity="sha384-uh9yjMxrnEjI91/gOaDLUXaVcFyzC1KjDDB4BaGmg95ykOlTX3PLGVXZ/HeE/P4f"></script><script src="share.js" integrity="sha384-KElGO4R5fFmZNvCBTHPlFtQ8VBnkzA/wBawsu0VQdsMvXdf865v6ONUDkAQNZqBD"></script>
 <footer><div class="w">
   <div class="cols">
     <div><p class="mis">Angelos independently tests and monitors the AI that institutions rely on.<br><br><i>Your AI made a promise when you approved it. We check that it keeps it.</i></p></div>

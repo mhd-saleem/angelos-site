@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Angelos Platform: AI register, monitoring and evidence passports</title>
-<meta name="description" content="Angelos Platform 0.4, installed inside your organisation: register every AI system, run ACM-1 monitoring, route findings to owners and the committee, keep a tamper-evident evidence passport for each model and agent.">
+<meta name="description" content="Angelos Platform 0.5, installed inside your organisation: register every AI system, run ACM-1 monitoring, route findings to owners and the committee, keep a tamper-evident evidence passport for each model and agent.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
@@ -12,7 +12,7 @@
 <link rel="canonical" href="https://getangelos.com/platform.html">
 <meta property="og:site_name" content="Angelos">
 <meta property="og:title" content="Angelos Platform: AI register, monitoring and evidence passports">
-<meta property="og:description" content="Angelos Platform 0.4, installed inside your organisation: register every AI system, run ACM-1 monitoring, route findings to owners and the committee, keep a tamper-evident evidence passport for each model and agent.">
+<meta property="og:description" content="Angelos Platform 0.5, installed inside your organisation: register every AI system, run ACM-1 monitoring, route findings to owners and the committee, keep a tamper-evident evidence passport for each model and agent.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://getangelos.com/platform.html">
 <meta property="og:image" content="https://getangelos.com/og.png">
@@ -57,12 +57,13 @@ pre.code{background:#151413;color:#e9e4d8;border-radius:12px;padding:16px 18px;o
 </div>
 <div class="mnav" id="mnav"><div class="w"><small>Model Assurance</small><a href="model-assurance.html">Overview</a><a href="health-check.html">Free model health check</a><a href="monitor/">Monitor (free)</a><a href="standard.html">ACM-1 standard</a><a href="consultation.html">ACM-1 consultation</a><small>Agent Assurance</small><a href="agent-assurance.html">Overview and testing</a><a href="agent-check.html">Agent Check</a><a href="agents/">Agent planner (free)</a><a href="trace/">Trace and Gate</a><a href="incident.html">AI incident investigation</a><small>Both lines</small><a href="platform.html">Platform</a><a href="insurers.html">Evidence for insurers</a><a href="plans.html">Plans, prices and status</a><small>Research</small><a href="index.html#research">Latest research</a><a href="demo.html">Demos</a><a href="report/sample-assurance-report.html">Sample report</a><a href="method.html">Method</a><small>Trust</small><a href="trust.html">How we earn trust</a><a href="charter.html">Assurance Charter</a><a href="countries.html">By country</a><a href="regulation.html">Regulatory mapping</a><a href="engage.html">How engagements work</a><small>Company</small><a href="company.html">About Angelos</a><a href="docs.html">Docs</a><a href="updates.html">Updates</a><a href="contact.html">Contact</a></div></div></nav>
 <main><div class="w">
-<header class="ph"><span class="kick">Angelos Platform · version 0.4 <span class="mt p">Pilot</span></span><h1>One record of every AI system you run, kept inside your walls.</h1>
+<header class="ph"><span class="kick">Angelos Platform · version 0.5 <span class="mt p">Pilot</span></span><h1>One record of every AI system you run, kept inside your walls.</h1>
 <p class="lede">The Angelos Platform registers your credit models and AI agents, runs ACM-1 monitoring on them, routes every Watch and Breach to the right people with a deadline, and keeps a tamper-evident evidence passport for each system. Your organisation installs and runs it. No borrower data, and no result, is sent to Angelos.</p></header>
 <div class="shot"><img src="img/platform-1.jpg" alt="Platform overview: three AI systems, two open Breach findings, a register with latest results and a list of findings awaiting decisions" width="1920" height="1200" loading="lazy"></div>
 <p class="cap">The overview a model risk committee member sees: every system, its latest result, and what needs a decision, with deadlines set by ACM-1. Simulated lenders and invented staff; real screenshots, taken on version 0.1.</p>
 <div class="f3">
 <div><h3>Register and passport</h3><p>Each model and agent gets an owner, a risk tier and versions, and one hash-chained passport recording everything that happens to it. Export it, and anyone can verify it with our free <a href="trace/">checker</a>. The same passport exports as an <b>Evidence Pack</b> in three views: for a regulator, for a customer’s AI questionnaire, and for an insurer.</p></div>
+<div><h3>Share part of it</h3><p>Send a customer, insurer or auditor a signed file that shows only what you choose. They always see that every record exists and how it turned out, so a Breach can be kept brief but not left out. <a href="monitor/verify.html#share">Try the checker on a sample</a>.</p></div>
 <div><h3>Monitor and decide</h3><p>ACM-1 runs on files or a scheduled feed, with the same results as the free Monitor. Each Watch or Breach opens a finding: the owner explains, the committee decides, both on the record.</p></div>
 <div><h3>Agents under control</h3><p>Keep each agent’s Angelos Gate policy, check every trace it produces, and open a Breach automatically if a trace has been tampered with.</p></div>
 </div>
@@ -86,7 +87,7 @@ pre.code{background:#151413;color:#e9e4d8;border-radius:12px;padding:16px 18px;o
 <pre class="code">pip install ./angelos-platform   # the package we provide to pilot clients
 angelos-platform init          # creates the first administrator
 angelos-platform serve         # behind your HTTPS proxy</pre>
-<p class="lim"><b>Version 0.4 limits.</b> No independent penetration test yet: an internal review found and fixed eight issues (below). High availability needs a PostgreSQL database with failover run by your database team. Its checks are statistical, not a validation opinion.</p></div></section>
+<p class="lim"><b>Version 0.5 limits.</b> No independent penetration test yet: an internal review found and fixed eight issues (below). High availability needs a PostgreSQL database with failover run by your database team. Its checks are statistical, not a validation opinion.</p></div></section>
 
 <section class="part"><div><span class="kick">Security</span><h2>What your security team will ask</h2></div><div>
 <table class="roles"><tr><td>Sign-in</td><td>Single sign-on with your own identity provider through SAML 2.0 or OpenID Connect (Entra ID, ADFS, Okta, Ping, Keycloak and others). Your directory groups decide each person&rsquo;s role. Local sign-in can be limited to emergency administrators.</td></tr>
@@ -98,7 +99,7 @@ angelos-platform serve         # behind your HTTPS proxy</pre>
 <tr><td>Backup and recovery</td><td>Online backups that are checked before they are kept, each with a manifest of its fingerprint and record counts. Restore refuses a damaged or altered backup and keeps the replaced database. A written recovery plan ships with each release.</td></tr>
 <tr><td>Upgrades</td><td>Versioned database upgrades that take a verified backup first and run in one transaction. The app will not start on a database out of step with the software, and an upgrade can be rolled back by restoring.</td></tr>
 <tr><td>Monitoring</td><td>The hash-chained audit log ships to your SIEM as RFC 5424 syslog or JSON lines, pushed on a schedule or pulled over the API. A monthly admin report lists accounts, dormant users, lockouts, role changes and exports.</td></tr>
-<tr><td>Security review</td><td>An internal review in December 2026 (code scan, dependency audit, attack tests) found and fixed eight issues, including an open redirect, a file-path escape and sign-out not revoking copied sessions. Every check is now an automated test. A pack for an independent penetration tester is ready. An independent test has not yet been done.</td></tr>
+<tr><td>Security review</td><td>An internal review in December 2026 (code scan, dependency audit, attack tests) found and fixed eight issues, including an open redirect, a file-path escape and sign-out not revoking copied sessions. Every check is now an automated test. That review covered version 0.4; the sharing feature added in 0.5 has its own attack tests but was not part of it. A pack for an independent penetration tester is ready. An independent test has not yet been done.</td></tr>
 <tr><td>Testing</td><td>Automated tests cover roles, separation of duties, tamper detection, form protection and sign-in failures.</td></tr></table>
 <p class="meta">Security reports: <a href="mailto:hello@getangelos.com?subject=Security%20report">hello@getangelos.com</a>, acknowledged within three business days.</p></div></section>
 
