@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI incident investigation · Angelos</title>
+<meta name="description" content="Independent investigation of AI incidents: reconstruct what an AI model or agent did, find the root cause, check whether the fix works, and report to your board, regulator or insurer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://getangelos.com/incident.html">
+<meta property="og:site_name" content="Angelos">
+<meta property="og:title" content="AI incident investigation · Angelos">
+<meta property="og:description" content="Independent investigation of AI incidents: reconstruct what an AI model or agent did, find the root cause, check whether the fix works, and report to your board, regulator or insurer.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getangelos.com/incident.html">
+<meta property="og:image" content="https://getangelos.com/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Angelos research: four AI models, nine traps, unsafe actions out of 8 runs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getangelos.com/og.png">
+<meta name="theme-color" content="#f6f4ee">
+
+<style>
+.ph{padding:72px 0 30px}.ph h1{font-size:clamp(38px,5vw,62px);max-width:17ch;margin:14px 0 18px}.ph .lede{font-size:20px;color:var(--mute);max-width:60ch;margin:0}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:30px}
+.plan{border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;background:#fbfaf6}
+.plan.hl{background:#151413;color:#f3efe6;border-color:#151413}.plan.hl .pm,.plan.hl li{color:#c9c3b6}.plan.hl a.btn2{border-color:#f3efe6;color:#f3efe6}.plan.hl a.btn2:hover{background:#f3efe6;color:#151413}
+.plan h2{font-size:30px;margin:6px 0 4px}.pm{font-size:14.5px;color:var(--mute);margin:0 0 16px}
+.price{font:400 22px Newsreader,Georgia,serif;margin:0 0 16px}
+.plan ul{padding-left:18px;margin:0 0 22px;font-size:15px;flex:1}.plan li{margin-bottom:7px;color:var(--mute)}
+.btn2{display:inline-flex;justify-content:center;font:inherit;font-size:15px;font-weight:500;padding:11px 18px;border-radius:9px;border:1px solid var(--ink);color:var(--ink);text-decoration:none}.btn2:hover{background:var(--ink);color:var(--bg)}
+.st{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--acc)}.plan.hl .st{color:#9fd0d4}
+.part{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:48px;border-top:1px solid var(--line);margin-top:64px;padding-top:44px}
+.part h2{font-size:36px}.part ul{margin:0;padding-left:18px}.part li{margin-bottom:8px}
+.faq{border-top:1px solid var(--line);margin-top:56px;padding-top:36px;max-width:820px}.faq h2{font-size:32px;margin-bottom:12px}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:10px 0 0;color:var(--mute)}
+@media(max-width:1000px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.plans,.part{grid-template-columns:1fr}}
+.mt{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;margin:0 4px 2px 0;white-space:nowrap}.mt.a{background:#dce9dc;color:#24502a}.mt.p{background:#dbe8e9;color:#1f4a4f}.mt.r{background:#efe6d2;color:#6b4e12}.mt.l{background:#e7e2f2;color:#433670}.mt.d{background:#ece9e2;color:#5f5d57}
+.hc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.hc3 div{border:1px solid var(--line);border-radius:14px;padding:20px;background:#fbfaf6}.hc3 h3{font-size:21px;margin:0 0 8px}.hc3 p{margin:0;font-size:15px;color:var(--mute)}
+.steps5{counter-reset:s;list-style:none;padding:0;margin:18px 0;max-width:820px}.steps5 li{counter-increment:s;position:relative;padding:0 0 18px 46px}.steps5 li:before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:#ece9e0;display:grid;place-items:center;font-weight:600;font-size:14px}
+.steps5 b{display:block}
+.hcl{max-width:820px}.hcl li{margin-bottom:8px}
+.tw{overflow-x:auto;margin:12px 0 18px}
+.xfull{margin:-8px 0 40px}.xw{width:100%;min-width:820px;border-collapse:collapse;font-size:14px}
+.xw th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding:8px 12px 8px 0;border-bottom:1px solid var(--ink)}
+.xw td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.xw td:first-child{font-weight:600;width:20%}
+@media(max-width:900px){.hc3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav id="nav"><div class="w">
+  <a class="logo" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 13.9 10.1 22.5 12 13.9 13.9 12 22.5 10.1 13.9 1.5 12 10.1 10.1Z" fill="currentColor"/></svg>Angelos</a>
+  <a class="opt" href="platform.html">Platform</a><a class="opt" href="monitor/">Free Monitor</a><a class="opt" href="index.html#research">Research</a><a class="opt" href="trust.html">Trust</a><a class="opt" href="plans.html">Plans</a><a class="opt" href="company.html">Company</a>
+  <a class="cta" href="contact.html">Contact</a>
+  <button class="burg" id="burg" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
+</div>
+<div class="mnav" id="mnav"><div class="w"><small>Product</small><a href="health-check.html">Free model health check</a><a href="agent-assurance.html">Agent Assurance</a><a href="insurers.html">Evidence for insurers</a><a href="incident.html">AI incident investigation</a><a href="platform.html">Platform</a><a href="monitor/">Monitor (free)</a><a href="agents/">Agent planner (free)</a><a href="trace/">Trace and Gate</a><a href="plans.html">Plans and status</a><small>Research</small><a href="index.html#research">Latest research</a><a href="demo.html">Demos</a><a href="report/sample-assurance-report.html">Sample report</a><a href="method.html">Method</a><a href="standard.html">ACM-1 standard</a><small>Trust</small><a href="trust.html">How we earn trust</a><a href="charter.html">Assurance Charter</a><a href="regulation.html">Regulatory mapping</a><a href="engage.html">How engagements work</a><small>Company</small><a href="company.html">About Angelos</a><a href="docs.html">Docs</a><a href="updates.html">Updates</a><a href="contact.html">Contact</a></div></div></nav>
+<main><div class="w">
+<header class="ph"><span class="kick">AI incident investigation <span class="mt p">Pilot</span></span><h1>When an AI system has caused harm, find out exactly what happened.</h1>
+<p class="lede">An agent made a payment it should not have. A credit model turned away a group it should have approved. A chatbot told customers something untrue. Your board, your regulator and the people affected will ask the same questions: what happened, why, did your controls work, and will it happen again. We answer them independently.</p>
+<p><a class="btn" href="mailto:hello@getangelos.com?subject=AI%20incident%20investigation">Report an incident to us</a></p></header>
+<div class="hc3">
+<div><h3>What happened</h3><p>A reconstruction of the system’s actions and decisions, step by step, from your logs, traces and data.</p></div>
+<div><h3>Why it happened</h3><p>The root cause: the model, its instructions, its tools, its permissions, its data, or a control that did not work.</p></div>
+<div><h3>Whether the fix works</h3><p>We re-test the system after the correction, so the report says whether the same failure can still occur.</p></div>
+</div>
+<section class="part"><div><span class="kick">First 24 hours</span><h2>Keep the evidence before anything else</h2></div><div>
+<p>Most of what an investigation can establish depends on what is preserved in the first day. Whether or not you call us, do this:</p>
+<ol class="steps5">
+<li><b>Freeze the version</b>Record the exact model, prompts, tools, permissions and configuration running at the time. Do not redeploy over them.</li>
+<li><b>Copy the logs</b>Application logs, agent action logs and any <a href="trace/">Angelos Trace</a> files, copied unchanged to storage the system cannot write to.</li>
+<li><b>Keep the inputs</b>The documents, messages, records or web pages the system read before it acted, including anything that may have carried hidden instructions.</li>
+<li><b>Contain, don’t erase</b>Suspend the agent or roll back the model if you must, but keep the failing version available for testing.</li>
+<li><b>Write down who did what</b>Who noticed, who intervened and when. Every later step should be recorded.</li>
+</ol></div></section>
+<section class="part"><div><span class="kick">What you receive</span><h2>An independent incident report</h2></div><div>
+<ul class="hcl">
+<li>A timeline of the incident, tied to the evidence each step rests on.</li>
+<li>The root cause, the controls that should have stopped it, and why they did not.</li>
+<li>Whether the same failure can recur, tested on the corrected system.</li>
+<li>What we could not establish, and why. A tamper-evident log shows that records were not changed afterwards; it cannot show that every event was recorded.</li>
+<li>Framework references for your regulator, board or insurer, in the same form as our <a href="regulation.html#frameworks">regulatory mapping</a>.</li>
+</ul></div></section>
+<section class="part"><div><span class="kick">Independence and limits</span><h2>What this is not</h2></div><div>
+<p>We do not investigate an incident involving a control Angelos built or configured for you unless someone independent of that work leads the investigation, and the report names both. Findings are not negotiable, and fees are fixed before work starts. An investigation report is not legal advice and does not decide liability. We have not yet completed a client investigation; the first engagements are offered as pilots.</p>
+<p><a class="btn" href="mailto:hello@getangelos.com?subject=AI%20incident%20investigation">Report an incident to us</a></p>
+<p class="meta">Tell us what happened, when, what system was involved, and what has been preserved.</p></div></section>
+</div></main>
+<footer><div class="w">
+  <div class="cols">
+    <div><p class="mis">Angelos independently tests, monitors and verifies the AI that institutions rely on.<br><br><i>Your AI made a promise when you approved it. We check that it keeps it.</i></p></div>
+    <details class="fcol" open><summary><h4>Research</h4></summary><div><a href="research/agents-under-pressure.html">Agents under pressure</a><a href="research/agent-hidden-note.html">The agent that paid a scam</a><a href="research/silent-decay.html">Silent decay, three sectors</a><a href="research/trap-gallery.html">The trap gallery</a></div></details>
+    <details class="fcol" open><summary><h4>Platform</h4></summary><div><a href="platform.html">Angelos Platform</a><a href="monitor/">Angelos Monitor (free)</a><a href="health-check.html">Free model health check</a><a href="agent-assurance.html">Agent Assurance</a><a href="insurers.html">Evidence for insurers</a><a href="incident.html">AI incident investigation</a><a href="agents/">Agent guardrail planner (free)</a><a href="trace/">Angelos Trace and Gate</a><a href="assessors.html">Assessor network</a><a href="standard.html">ACM-1 standard</a><a href="plans.html">Plans</a><a href="demo.html">Demonstrations</a><a href="report/sample-assurance-report.html">Sample report</a><a href="docs.html">Documentation</a><a href="engage.html">How engagements work</a><a href="regulation.html">Regulatory mapping</a><a href="angelos-for-boards.pdf">Angelos for boards (PDF)</a></div></details>
+    <details class="fcol" open><summary><h4>Company</h4></summary><div><a href="company.html">About Angelos</a><a href="trust.html">How we earn trust</a><a href="method.html">How we judge AI</a><a href="views.html">Why independence</a><a href="updates.html">Updates</a><a href="contact.html">Contact</a><a href="https://www.linkedin.com/company/getangelos" rel="noopener">LinkedIn ↗</a></div></details>
+  </div>
+  <div class="end"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8 14.2 9.8 23.2 12 14.2 14.2 12 23.2 9.8 14.2 .8 12 9.8 9.8Z" fill="currentColor"/></svg>© 2026 Angelos · <a class="lg" href="privacy.html">Privacy</a> · <a class="lg" href="terms.html">Terms</a></span><span>Kashmir, India · working worldwide</span></div>
+</div></footer>
+<script>
+document.documentElement.classList.add("js");
+const mq=matchMedia("(max-width:820px)");document.querySelectorAll("details.fcol").forEach(d=>{if(mq.matches)d.open=false;d.querySelector("summary").addEventListener("click",e=>{if(!mq.matches)e.preventDefault()})});
+const nav=document.getElementById("nav"),bg=document.getElementById("burg");bg.onclick=()=>{const o=nav.classList.toggle("open");bg.setAttribute("aria-expanded",o)};document.querySelectorAll("#mnav a").forEach(a=>a.onclick=()=>{nav.classList.remove("open");bg.setAttribute("aria-expanded",false)});addEventListener("scroll",()=>nav.classList.toggle("s",scrollY>8),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".rv").forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
+setTimeout(()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add("in")}),400);
+
+</script>
+</body>
+</html>

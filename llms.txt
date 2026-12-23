@@ -4,6 +4,7 @@
 
 ## Products
 - [Agent Assurance](https://getangelos.com/agent-assurance.html): independent testing of one AI agent against five failure areas (permission limits, stop and approval steps, hidden instructions, disclosure and human help, records), mapped to RBI RAAI, OCC Bulletin 2026-54, AIUC-1 and ISO/IEC 42001; quarterly re-tests; readiness reviews for AI vendors.
+- [AI incident investigation](https://getangelos.com/incident.html): independent reconstruction and root-cause analysis after an AI model or agent causes harm; offered as a pilot.
 - [Evidence for insurers](https://getangelos.com/insurers.html): how Angelos evidence could support AI insurance underwriting; no insurer partners yet.
 - [Angelos Monitor](https://getangelos.com/monitor/): free credit-model monitoring that runs in the browser; CSV or Excel; population stability, rank-ordering, calibration and fair-access checks; data never leaves the device; offline edition and evidence verifier.
 - [Plans](https://getangelos.com/plans.html): Monitor (free), Monitor Managed, Certified, and Verify (signed independent opinion).

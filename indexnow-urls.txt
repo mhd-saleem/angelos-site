@@ -28,3 +28,4 @@ https://getangelos.com/platform.html
 https://getangelos.com/health-check.html
 https://getangelos.com/agent-assurance.html
 https://getangelos.com/insurers.html
+https://getangelos.com/incident.html
