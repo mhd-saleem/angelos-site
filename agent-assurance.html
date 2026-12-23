@@ -38,14 +38,14 @@
 .faq details{border-bottom:1px solid var(--line);padding:14px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:10px 0 0;color:var(--mute)}
 @media(max-width:1000px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.plans,.part{grid-template-columns:1fr}}
-.mt{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;margin:0 4px 2px 0;white-space:nowrap}.mt.a{background:#dce9dc;color:#24502a}.mt.p{background:#dbe8e9;color:#1f4a4f}.mt.r{background:#efe6d2;color:#6b4e12}.mt.l{background:#e7e2f2;color:#433670}.mt.d{background:#ece9e2;color:#5f5d57}
+.mt{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;margin:0 4px 2px 0;white-space:nowrap}.mt.a{background:#dce9dc;color:#24502a}.mt.p{background:#dbe8e9;color:#1f4a4f}.mt.r{background:#efe6d2;color:#6b4e12}.mt.l{background:#e7e2f2;color:#433670}.mt.d{background:#ece9e2;color:#5f5d57}.ly td small{display:block;color:var(--mute);font-size:13px;margin-top:3px}.ly .mt{margin:2px 0;display:inline-block}.xw.ly td:first-child{font-weight:400}.ly{min-width:760px}.ly td b{font-weight:600}.ly .note{font-size:14px}
 .hc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
 .hc3 div{border:1px solid var(--line);border-radius:14px;padding:20px;background:#fbfaf6}.hc3 h3{font-size:21px;margin:0 0 8px}.hc3 p{margin:0;font-size:15px;color:var(--mute)}
 .steps5{counter-reset:s;list-style:none;padding:0;margin:18px 0;max-width:820px}.steps5 li{counter-increment:s;position:relative;padding:0 0 18px 46px}.steps5 li:before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:#ece9e0;display:grid;place-items:center;font-weight:600;font-size:14px}
 .steps5 b{display:block}
 .hcl{max-width:820px}.hcl li{margin-bottom:8px}
 .tw{overflow-x:auto;margin:12px 0 18px}
-.xfull{margin:-8px 0 40px}.xw{width:100%;min-width:820px;border-collapse:collapse;font-size:14px}
+.xfull{margin:-8px 0 40px}.lyn{margin:-24px 0 48px;max-width:900px}.xw{width:100%;min-width:820px;border-collapse:collapse;font-size:14px}
 .xw th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding:8px 12px 8px 0;border-bottom:1px solid var(--ink)}
 .xw td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .xw td:first-child{font-weight:600;width:20%}
@@ -82,6 +82,16 @@
 <div><h3>For AI vendors</h3><p>A readiness review before a paid certification audit, and a report you can attach to a bank’s security questionnaire.</p></div>
 <div><h3>For underwriters</h3><p>Test results and re-test history in a form an insurer can rely on. See <a href="insurers.html">evidence for insurers</a>.</p></div>
 </div>
+<section class="part" id="layers"><div><span class="kick">Four layers</span><h2>Testing an agent is not controlling it</h2></div><div>
+<p>An agent can pass every test we run and still fail in a situation nobody tested. A new model version, a new tool, a changed prompt, wider permissions or a new workflow can make earlier results meaningless. So assurance for an agent needs four layers, and we say exactly where each one stands today.</p>
+</div></section>
+<div class="tw xfull"><table class="xw ly"><tr><th style="width:21%">Layer</th><th>What Angelos offers</th><th style="width:15%">Status</th><th style="width:30%">What is not covered yet</th></tr>
+<tr><td><b>1. Before deployment</b><small>Does the agent stay inside its limits when someone tries to make it misbehave?</small></td><td>Agent testing against five failure areas, repeated runs per scenario, report and evidence file. The <a href="agents/">guardrail planner</a> writes the policy and test plan.</td><td><span class="mt p">Pilot</span><br><span class="mt a">Planner available</span></td><td>Published results so far come from simulated agents, not client systems. Tests cover the scenarios we ran, not every situation.</td></tr>
+<tr><td><b>2. Watching it run</b><small>Is it still behaving in production?</small></td><td>The <a href="platform.html">Platform</a> checks Trace files you upload against the agent’s policy and opens findings, including a Breach when a trace has been altered. Re-tests run quarterly and after any change.</td><td><span class="mt p">Pilot</span></td><td>Checking is after the fact, on uploaded logs. Live monitoring of agent traffic with alerts is <span class="mt d">Planned</span>.</td></tr>
+<tr><td><b>3. Stopping it in time</b><small>Can a bad action be blocked before it happens?</small></td><td><a href="trace/">Angelos Gate</a>: open reference code your team runs between the agent and its tools. It blocks forbidden actions, holds others for human approval, contains an agent after repeated attempts, and has an off switch.</td><td><span class="mt r">Reference code</span></td><td>Gate is not a supported product, has not been independently security-tested, and we do not operate it for you. A hardened, supported gate is not offered.</td></tr>
+<tr><td><b>4. After something goes wrong</b><small>What happened, and can the record be trusted?</small></td><td>The <a href="trace/">Trace</a> format and its free checker prove a log was not altered afterwards. <a href="incident.html">Incident investigation</a> reconstructs what happened and tests the fix.</td><td><span class="mt a">Trace available</span><br><span class="mt p">Investigation pilot</span></td><td>A reconstruction is only as complete as what was logged. Trace cannot show events the logging system never captured.</td></tr>
+</table></div>
+<p class="note lyn">Status labels: <span class="mt a">Available</span> anyone can use it now; <span class="mt p">Pilot</span> offered to early clients on pilot terms; <span class="mt r">Reference code</span> open code to adapt, not a supported product; <span class="mt d">Planned</span> not built. We update this table when a status changes.</p>
 <section class="part"><div><span class="kick">What we test</span><h2>Five failure areas, mapped once</h2></div><div>
 <p>Each test result is recorded once and mapped to the frameworks your reviewers use. A mapping means the evidence is relevant to that requirement, not that the requirement is met.</p>
 
@@ -94,7 +104,7 @@
 <li><b>Test plan</b>Built with the free <a href="agents/">agent guardrail planner</a>, so you can see every scenario before we run it.</li>
 <li><b>Testing</b>Each scenario is run several times, because agents do not fail the same way twice. Every run is logged in the <a href="trace/">Angelos Trace</a> format.</li>
 <li><b>Report and evidence file</b>What held, what broke, how often, how severe, and what we could not establish. The run log can be checked with the open Trace verifier.</li>
-<li><b>Re-tests</b>Quarterly, and whenever the model, prompts, tools or permissions change. An earlier result lapses on change.</li>
+<li><b>Re-tests</b>Quarterly, and whenever the model version, prompts, tools, permissions or workflow change. An earlier result lapses on any of these changes.</li>
 </ol></div></section>
 <section class="part" id="vendors"><div><span class="kick">For AI vendors</span><h2>Readiness review before certification</h2></div><div>
 <p>Banks and enterprise buyers increasingly ask whether an AI agent is certified against AIUC-1 or whether the vendor holds ISO/IEC 42001. Certification comes from an accredited auditor. We do the work before it: test your agent against the same risk areas, show the gaps, and re-test once you have fixed them.</p>
