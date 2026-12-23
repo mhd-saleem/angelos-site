@@ -2,7 +2,7 @@
    Runs entirely in the browser (or Node for tests). No network access. */
 (function (root) {
   "use strict";
-  const VERSION = "monitor 0.3 · ACM-1 draft 0.1";
+  const VERSION = "monitor 0.3.1 · ACM-1 draft 0.1";
 
   // ---------- CSV ----------
   function parseCSV(text) {

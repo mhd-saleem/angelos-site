@@ -3,6 +3,8 @@
 > Angelos is an independent AI assurance company based in Kashmir, India, working worldwide. It tests, monitors and verifies consequential AI: credit models, AI agents and chatbots used by banks, NBFCs, insurers and other institutions. Angelos never builds or sells the systems it judges.
 
 ## Products
+- [Agent Assurance](https://getangelos.com/agent-assurance.html): independent testing of one AI agent against five failure areas (permission limits, stop and approval steps, hidden instructions, disclosure and human help, records), mapped to RBI RAAI, OCC Bulletin 2026-54, AIUC-1 and ISO/IEC 42001; quarterly re-tests; readiness reviews for AI vendors.
+- [Evidence for insurers](https://getangelos.com/insurers.html): how Angelos evidence could support AI insurance underwriting; no insurer partners yet.
 - [Angelos Monitor](https://getangelos.com/monitor/): free credit-model monitoring that runs in the browser; CSV or Excel; population stability, rank-ordering, calibration and fair-access checks; data never leaves the device; offline edition and evidence verifier.
 - [Plans](https://getangelos.com/plans.html): Monitor (free), Monitor Managed, Certified, and Verify (signed independent opinion).
 - [ACM-1 standard](https://getangelos.com/standard.html): draft standard for credit-model monitoring, mapped to RBI model risk and AI guidance and the EU AI Act.

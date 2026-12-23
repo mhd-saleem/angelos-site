@@ -322,6 +322,7 @@
       <div class="sign"><div><label>Committee chair</label><span class="line"></span><span class="meta">Name, signature, date</span></div><div><label>Independent reviewer (ACM-1 G5)</label><span class="line"></span><span class="meta">Not the model’s builder or owner</span></div></div>
       <p class="dm">Next monitoring run due: <b id="pNext">${nextRun("High")}</b> (by risk tier, ACM-1 G1). Keep this pack with the evidence file for the same run (ACM-1 G3).</p>
       <p class="dm">These are statistical checks, not a validation opinion. A breach means a person should look, not that the model is wrong.</p>
+      <p class="dm">You may share this pack and its evidence file, at your choice, as evidence for an RBI RAAI or model risk review, a customer’s AI questionnaire, or an AI insurer’s underwriting. The evidence file lists the framework references for each check (RBI, EU AI Act, ISO/IEC 42001, DORA, US OCC). A reference means the evidence is relevant, not that a requirement is met.</p>
     </div>`;
     $("#pTier").addEventListener("change", e => $("#pNext").textContent = nextRun(e.target.value));
     $("#pprint").addEventListener("click", () => { document.body.classList.add("packprint"); window.print(); });

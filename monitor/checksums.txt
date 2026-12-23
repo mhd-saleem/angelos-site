@@ -1,7 +1,7 @@
-Angelos monitor 0.3 · ACM-1 draft 0.1, SHA-256
-1014339ec1c9861efc0eaff5b1dd33e78769e2573ea06e6dcd117a6203c6e06a  engine.js
+Angelos monitor 0.3.1 · ACM-1 draft 0.1, SHA-256
+3536a731881809273a9999db8df8047af2330be19553e6578ad4e59a90edb11c  engine.js
 cb4036e667a01dbafbf421348f7ec3fbb365b790f685a1f3683655318a430e1f  xlsx.js
-39b021dfc17c3a4dc50ba4dd3d50bc29afde4974157d0c3b7d2ce58b443e1f5f  frameworks.js
-89cd02e6e6dd8cb5045dd6a2af3405a287f251ffe9b5bdc165bf3daf0e22cdb4  app.js
+8fdd4e85cf0ee119f325ebda8a81bc817db2d7451fa180dfe49a6d2af78805a2  frameworks.js
+58167c5aebf3dca469c50d07db2891d02384497cd5005cb281ed51fc482ec7d8  app.js
 1340a9b58a476edf9a7e8391d414a2597987e8548d01b7327328bfc0f7acb248  verify.js
-d907768762df5f244cf7ccac3a89b92ce9b2812de013f68d232e98c0900f1967  angelos-monitor-offline.html
+f9ed205c24a2bf604d386621b3613bae64e0d377ec5a911ea3f08c8adfe93566  angelos-monitor-offline.html
