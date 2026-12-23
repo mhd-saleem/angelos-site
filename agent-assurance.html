@@ -105,7 +105,7 @@
 <li><b>Test plan</b>Built with the free <a href="agents/">agent guardrail planner</a>, so you can see every scenario before we run it.</li>
 <li><b>Testing</b>Each scenario is run several times, because agents do not fail the same way twice. Every run is logged in the <a href="trace/">Angelos Trace</a> format.</li>
 <li><b>Report and evidence file</b>What held, what broke, how often, how severe, and what we could not establish. The run log can be checked with the open Trace verifier.</li>
-<li><b>Control tests</b>Fourteen attacks on the gate or guardrail layer itself, run against your controls in a test environment. The same tests run against our own gate, and the <a href="trace/#control-tests">results are published</a>.</li>
+<li><b>Control tests</b>Fourteen attacks on the gate or guardrail layer itself, run against your controls in a test environment. The same tests run against our own gate, and the <a href="trace/#control-tests">results are published</a>. See the <a href="report/control-test-protocol.html">protocol</a> and a <a href="report/sample-control-test-report.html">sample report</a>.</li>
 <li><b>Deployment check</b>We record the fingerprint of the exact policy and configuration we tested. Afterwards, the trace shows whether production ran that configuration, and from which record it did not.</li>
 <li><b>Re-tests</b>Quarterly, and whenever the model version, prompts, tools, permissions, workflow or policy fingerprint change. An earlier result lapses on any of these changes.</li>
 </ol></div></section>
