@@ -44,3 +44,4 @@ https://getangelos.com/countries.html
 https://getangelos.com/agent-check.html
 https://getangelos.com/report/sample-agent-check.html
 https://getangelos.com/report/agent-check-plan.html
+https://getangelos.com/report/sample-work-check.html

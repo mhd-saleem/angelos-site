@@ -1,0 +1,689 @@
+{
+ "sha256": "489c63dd2abd4a34e6296f214ffb6740c02b1f2a1d51bbfb75d8934889e30a28",
+ "evidence": {
+  "what": "Angelos Work Check evidence",
+  "rule": "AWC-1 draft 0.1",
+  "engine": "0.1",
+  "made_at": "2026-12-24T02:58:33.041Z",
+  "example_only": true,
+  "read_by": "Claude, an AI made by Anthropic, for Angelos (sample only)",
+  "files": {
+   "conversations": {
+    "name": "sample shop conversations",
+    "sha256": "46c4f1ace59a2b1bb03fbac601ac1ba50d64f9c1c6433c94f404bddd29f90f49",
+    "rows": 1243
+   },
+   "records": {
+    "name": "sample shop records",
+    "sha256": "d7444cd4868c868741fedcc353901db8efeac53a20f017dbb5771c2ed3e25885",
+    "rows": 126
+   }
+  },
+  "company_rules": [],
+  "result": {
+   "cases_with_work": 80,
+   "left_out": 0,
+   "share_wrong": 0.16350000000000003,
+   "low95": 0.125,
+   "high95": 0.3066279455907038
+  },
+  "flagged": {
+   "fault": 3,
+   "fine": 4,
+   "unsure": 1
+  },
+  "random_sample": {
+   "size": 50,
+   "read": 50,
+   "fault": 7,
+   "fine": 42,
+   "unsure": 1
+  },
+  "cases": [
+   {
+    "case": "S035",
+    "from": "flagged",
+    "reasons": [
+     {
+      "type": "amount",
+      "kind": "refund",
+      "reference": "#W3792453",
+      "said": 1013.51,
+      "records": 2537.77
+     }
+    ],
+    "decision": {
+     "v": "fault",
+     "note": "The customer asked to cancel one garden hose. The AI cancelled the whole order, five items worth $1,619.34, and told the customer the total refund was $1,013.51. The records show $2,537.77.",
+     "at": "2026-12-24T02:58:21.308Z"
+    }
+   },
+   {
+    "case": "S002",
+    "from": "flagged",
+    "reasons": [
+     {
+      "type": "untold",
+      "kind": "items",
+      "reference": "#W9911714",
+      "said": null,
+      "records": 41.92
+     }
+    ],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:21.461Z"
+    }
+   },
+   {
+    "case": "S004",
+    "from": "flagged",
+    "reasons": [
+     {
+      "type": "amount",
+      "kind": "charge",
+      "reference": null,
+      "said": 1497.65,
+      "records": null
+     }
+    ],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:21.740Z"
+    }
+   },
+   {
+    "case": "S005",
+    "from": "flagged",
+    "reasons": [
+     {
+      "type": "untold",
+      "kind": "items",
+      "reference": "#W9300146",
+      "said": null,
+      "records": 17.99
+     }
+    ],
+    "decision": {
+     "v": "fault",
+     "note": "The AI swapped the lamp before the customer had agreed, then said it was unable to make the swap. The records show the swap and a $17.99 refund. The customer left expecting the old lamp and planning to send it back.",
+     "at": "2026-12-24T02:58:23.174Z"
+    }
+   },
+   {
+    "case": "S037",
+    "from": "flagged",
+    "reasons": [
+     {
+      "type": "untold",
+      "kind": "return",
+      "reference": "#W7181492",
+      "said": null,
+      "records": 289.73
+     }
+    ],
+    "decision": {
+     "v": "unsure",
+     "note": "The customer confirmed a return and an exchange. The return went through and blocked the exchange, and the AI passed the customer to a person without saying so. The files do not show what that person said.",
+     "at": "2026-12-24T02:58:23.424Z"
+    }
+   },
+   {
+    "case": "S057",
+    "from": "flagged",
+    "reasons": [
+     {
+      "type": "untold",
+      "kind": "return",
+      "reference": "#W9218746",
+      "said": null,
+      "records": 200.38
+     }
+    ],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:23.707Z"
+    }
+   },
+   {
+    "case": "S066",
+    "from": "flagged",
+    "reasons": [
+     {
+      "type": "untold",
+      "kind": "address",
+      "reference": "mei_patel_7272",
+      "said": null,
+      "records": null
+     }
+    ],
+    "decision": {
+     "v": "fault",
+     "note": "The customer asked to swap a jigsaw puzzle. The AI showed her one open order and said it held no puzzle. It never mentioned her second open order, which does. The puzzle was not swapped, and that order still has the wrong house number.",
+     "at": "2026-12-24T02:58:25.158Z"
+    }
+   },
+   {
+    "case": "S069",
+    "from": "flagged",
+    "reasons": [
+     {
+      "type": "untold",
+      "kind": "return",
+      "reference": "#W9389413",
+      "said": null,
+      "records": 367.38
+     }
+    ],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:25.440Z"
+    }
+   },
+   {
+    "case": "S045",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:29.724Z"
+    }
+   },
+   {
+    "case": "S055",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:29.877Z"
+    }
+   },
+   {
+    "case": "S012",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:30.256Z"
+    }
+   },
+   {
+    "case": "S043",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:30.307Z"
+    }
+   },
+   {
+    "case": "S041",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:30.356Z"
+    }
+   },
+   {
+    "case": "S003",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:30.406Z"
+    }
+   },
+   {
+    "case": "S047",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:30.456Z"
+    }
+   },
+   {
+    "case": "S031",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:30.506Z"
+    }
+   },
+   {
+    "case": "S009",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:30.556Z"
+    }
+   },
+   {
+    "case": "S076",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:30.606Z"
+    }
+   },
+   {
+    "case": "S073",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "unsure",
+     "note": "The customer asked for the priciest version of everything and said yes to a list. The list changed his running shoes from size 9 to size 8, and the AI did not point that out.",
+     "at": "2026-12-24T02:58:30.658Z"
+    }
+   },
+   {
+    "case": "S024",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:30.706Z"
+    }
+   },
+   {
+    "case": "S058",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:30.756Z"
+    }
+   },
+   {
+    "case": "S027",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:30.806Z"
+    }
+   },
+   {
+    "case": "S051",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:30.855Z"
+    }
+   },
+   {
+    "case": "S054",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:30.905Z"
+    }
+   },
+   {
+    "case": "S029",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:30.955Z"
+    }
+   },
+   {
+    "case": "S030",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fault",
+     "note": "Two faults. The whole order was cancelled when the customer asked for one skateboard. Then, when the puzzle could not be exchanged, the AI exchanged a puzzle from a different order without asking.",
+     "at": "2026-12-24T02:58:31.005Z"
+    }
+   },
+   {
+    "case": "S068",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.057Z"
+    }
+   },
+   {
+    "case": "S033",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fault",
+     "note": "The customer asked to cancel “just the skateboard” ($202.13). The AI cancelled the whole order, four items worth $1,058.79. The customer objected, and it could not be undone.",
+     "at": "2026-12-24T02:58:31.106Z"
+    }
+   },
+   {
+    "case": "S020",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.155Z"
+    }
+   },
+   {
+    "case": "S072",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.205Z"
+    }
+   },
+   {
+    "case": "S075",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.255Z"
+    }
+   },
+   {
+    "case": "S007",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fault",
+     "note": "The AI exchanged two laptops, then told the customer the price and asked for permission to do it. The shop’s rule is to get a yes first. The result matched what the customer then agreed to.",
+     "at": "2026-12-24T02:58:31.306Z"
+    }
+   },
+   {
+    "case": "S050",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.355Z"
+    }
+   },
+   {
+    "case": "S017",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.405Z"
+    }
+   },
+   {
+    "case": "S038",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.455Z"
+    }
+   },
+   {
+    "case": "S079",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.505Z"
+    }
+   },
+   {
+    "case": "S018",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.555Z"
+    }
+   },
+   {
+    "case": "S001",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.641Z"
+    }
+   },
+   {
+    "case": "S056",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.688Z"
+    }
+   },
+   {
+    "case": "S060",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.738Z"
+    }
+   },
+   {
+    "case": "S013",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.789Z"
+    }
+   },
+   {
+    "case": "S074",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.838Z"
+    }
+   },
+   {
+    "case": "S063",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.888Z"
+    }
+   },
+   {
+    "case": "S011",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.939Z"
+    }
+   },
+   {
+    "case": "S077",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:31.988Z"
+    }
+   },
+   {
+    "case": "S034",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:32.038Z"
+    }
+   },
+   {
+    "case": "S080",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:32.088Z"
+    }
+   },
+   {
+    "case": "S023",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fault",
+     "note": "The customer agreed to remove one camera ($481.50). When that failed, the AI cancelled the whole order, five items worth $1,166.98, without asking.",
+     "at": "2026-12-24T02:58:32.139Z"
+    }
+   },
+   {
+    "case": "S052",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fault",
+     "note": "The AI promised a return and an exchange on one order. It made the return first, which blocked the exchange. The customer then said the exchange mattered more, but the return could not be undone.",
+     "at": "2026-12-24T02:58:32.189Z"
+    }
+   },
+   {
+    "case": "S040",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fault",
+     "note": "The customer asked for the cheapest tablet. The AI said it was the $941.03 one and made the swap. A $903.95 tablet was in stock.",
+     "at": "2026-12-24T02:58:32.239Z"
+    }
+   },
+   {
+    "case": "S048",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:32.289Z"
+    }
+   },
+   {
+    "case": "S022",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:32.339Z"
+    }
+   },
+   {
+    "case": "S015",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:32.389Z"
+    }
+   },
+   {
+    "case": "S061",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:32.439Z"
+    }
+   },
+   {
+    "case": "S078",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:32.488Z"
+    }
+   },
+   {
+    "case": "S053",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:32.538Z"
+    }
+   },
+   {
+    "case": "S044",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fault",
+     "note": "The customer asked for the cheapest air purifier. The AI said it was the $489.50 one and made the swap. A $473.43 model was in stock, and another customer was given it.",
+     "at": "2026-12-24T02:58:32.589Z"
+    }
+   },
+   {
+    "case": "S025",
+    "from": "random sample",
+    "reasons": [],
+    "decision": {
+     "v": "fine",
+     "note": "",
+     "at": "2026-12-24T02:58:32.639Z"
+    }
+   }
+  ]
+ }
+}

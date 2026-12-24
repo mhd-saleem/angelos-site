@@ -4,6 +4,7 @@
 
 ## Products
 - [Work Check](https://getangelos.com/work-check.html): a fixed-price independent check of an AI agent’s finished work (refunds, orders, bookings, account changes) against the company’s records; pilot, no client check completed yet.
+- [Sample Work Check report](https://getangelos.com/report/sample-work-check.html): 80 recorded jobs for a fictional shop, 10 found wrong, with every fault, the range and what our reader missed.
 - [Work Check free tool](https://getangelos.com/work/): the same comparison in the browser; files stay on the device; no AI model.
 - [The Work Check rule, AWC-1](https://getangelos.com/work-rule.html): draft rule for counting whether an AI did its job.
 - [Agent Check](https://getangelos.com/agent-check.html): one agent, ten situations, one working week, before it goes live.
