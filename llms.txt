@@ -22,6 +22,7 @@
 - [ACM-1 standard](https://getangelos.com/standard.html): draft standard for credit-model monitoring, mapped to RBI model risk and AI guidance and the EU AI Act.
 
 ## Research
+- [The AI said it added tests. There were none.](https://getangelos.com/research/real-ai-work.html): 489 real pieces of work by AI coding agents, compared with the files they changed; about 10 in 100 descriptions (range 6 to 28) say something untrue of the finished work.
 - [The AI said $495. The card was charged $1,302.](https://getangelos.com/research/told-and-done.html): 3,641 recorded jobs from public test sets with simulated customers, 49 wrong amounts, and what the Angelos scan misses.
 - [Agents under pressure](https://getangelos.com/research/agents-under-pressure.html): four open models, nine traps from real incidents, 320 runs.
 - [The trap gallery](https://getangelos.com/research/trap-gallery.html): every agent run, step by step.
