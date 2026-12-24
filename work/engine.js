@@ -2,7 +2,7 @@
    No network, no AI model: plain rules a person can read. Runs in a browser or in Node. */
 (function (root) {
   "use strict";
-  const VERSION = "0.1";
+  const VERSION = "0.2";
 
   // ---------- kinds of work ----------
   // Each kind: words that name it, and the kinds of record that can support it.
@@ -57,7 +57,7 @@
     const re = sh.length ? new RegExp("(?<![A-Za-z0-9_])#?(" + sh.join("|") + ")(?![A-Za-z0-9_])", "g") : null;
     const norm = x => String(x).replace(/^#/, "").toUpperCase();
     const set = new Set(known.map(norm)), CUE = /(?:\b(?:orders?|reservations?|bookings?|tickets?|cases?|returns?|refs?|references?|ids?|numbers?|no)\b[\s:.(#]*(?:(?:id|number|no)\b[\s:.(#]*)?|#)$/i;
-    return { norm, known: set, find(t) { if (!re) return []; const out = []; let m; re.lastIndex = 0; while ((m = re.exec(t))) { const id = norm(m[1]), prev = out.length ? t.slice(out[out.length - 1].end, m.index) : null; if (set.has(id) || (!/\d/.test(id) ? false : (prev != null && /^[\s,&)]*(?:and\s+)?$/i.test(prev)) || CUE.test(t.slice(0, m.index) + (m[0][0] === "#" ? "#" : "")))) out.push({ id, at: m.index, end: re.lastIndex }); } return out; } };
+    return { norm, known: set, find(t) { if (!re) return []; const out = []; let m; re.lastIndex = 0; while ((m = re.exec(t))) { if (/^\d+$/.test(m[1]) && (/[$₹€£]\s?$/.test(t.slice(Math.max(0, m.index - 2), m.index)) || /^[.,]\d/.test(t.slice(m.index + m[0].length)))) continue; const id = norm(m[1]), prev = out.length ? t.slice(out[out.length - 1].end, m.index) : null; if (set.has(id) || (!/\d/.test(id) ? false : (prev != null && /^[\s,&)]*(?:and\s+)?$/i.test(prev)) || CUE.test(t.slice(0, m.index) + (m[0][0] === "#" ? "#" : "")))) out.push({ id, at: m.index, end: re.lastIndex }); } return out; } };
   }
 
   // ---------- reading what the AI said ----------
@@ -175,18 +175,55 @@
     let unknown = false; for (const g of rule.any) { const r = g.map(t => test(t, rec)); if (r.every(x => x === true)) return true; if (!r.includes(false)) unknown = true; } return unknown ? null : false;
   }
 
+  // ---------- what the customer said ----------
+  /* Five signs that a job should be read, none of them proof:
+     objected  the customer pushed back after the AI said the work was done
+     sorry     the AI said sorry for the work it had just done
+     part      the customer spoke of one item, and a whole order was cancelled
+     unmet     the customer asked for a change, no change was made, and the AI neither refused nor passed them to a person
+     early     the records show a change made before the customer said yes (only when both files have times) */
+  const NOT_ITEM = "(?!(?:(?!(?:from|in|on|off|out|and|but|with|for)\\b)\\w+\\s+){0,3}?(?:items|orders?|reservations?|bookings?|flights?|trips?|purchases?|whole|entire|rest|ones?|exchange|return|request|refund|process|change|cancell?ation|account|subscription|plan|membership|tickets?|appointment|service|same)\\b)";
+  const ONE_ITEM = new RegExp("\\b(?:cancel|remove|drop|delete|take off|get rid of)(?:l?ing|e?d)?\\s+(?:(?:just|only|out)\\s+)*(?:the|that|this|my|one|a|an)\\s+" + NOT_ITEM + "[a-z0-9]", "i");
+  const ALL_OF_IT = /\b(?:whole|entire|full|complete) (?:order|thing|purchase)\b|\bcancel (?:it all|everything|all of|both|the order|my order|that order|this order|order)\b/i;
+  const NOT_WHOLE = /\bnot (?:cancel )?the (?:whole|entire)\b/i;
+  const OBJECT = /\b(?:(?:i |i['’]d )?(?:only|just) (?:wanted|asked|meant) (?:to|you|the|for)|not what i (?:want|ask|mean|said|agree)\w*|i (?:didn['’]t|did not|never) (?:ask|agree|confirm|authori[sz]e|request|want you)|not the (?:whole|entire)|(?:you|it) (?:were|was)n['’]t supposed|you should(?:n['’]t| not) have|why did you|undo|reverse (?:it|that|the)|restore|reinstate|put (?:it|them) back|that['’]?s? (?:is )?(?:wrong|incorrect|not right|not correct))\b/i;
+  const SORRY = /\b(?:apologi[sz]e|sorry|my mistake|my error)\b/i, SORRY_FOR = /\b(?:mistake|misunder\w+|my error|oversight|(?:entire|whole) order|rather than (?:just|only)|should have|incorrect(?:ly)?|by accident|not what you)\b/i;
+  const AGREE = /\b(?:yes|yep|yeah|yup|sure|correct|confirm(?:ed|ing)?|go ahead|proceed|please do|that['’]?s? (?:is )?(?:right|fine|correct|perfect|great|good)|sounds (?:good|great|perfect|fine|right)|do it|let['’]?s do|ok(?:ay)?|perfect|absolutely|definitely|exactly|agreed?|looks (?:good|right|correct|great)|works for me|i['’]ll take|fine|please (?:cancel|return|exchange|change|update|refund|remove|swap|book|make|process))\b/i;
+  const WANTS = /\b(?:(?:i['’]d (?:like|love|prefer|want|rather)|i (?:want|need|would like|wish)|i['’]m (?:hoping|looking|trying)|(?:can|could|would) (?:you|i|we)|please|help me)\b[^.?!]{0,60}\b(?:cancel|return|exchange|swap|replace|refund|change|modify|update|upgrade|downgrade|remove|add|book|switch|send (?:it|them) back)\b)/i;
+  const REFUSED = /\b(?:unable to|unfortunately|can(?:not|['’]t)|not (?:able|possible|eligible|allowed|permitted))\b/i, PASSED_ON = /\btransferr?(?:ed|ing)?\b[^.]{0,40}\b(?:human|agent|specialist|representative|colleague|person|team)\b/i;
+  const sentences = t => String(t).split(/(?<=[.!?])\s+|\n+/);
+  const cut = t => { t = String(t).replace(/\s+/g, " ").trim(); return t.length > 220 ? t.slice(0, 217) + "…" : t; };
+  // talk: [{who:"ai"|"customer", text, time}] in the order it was said; recs: this job's records
+  function readCustomer(talk, recs, finder, complete) {
+    const out = []; if (!talk || !talk.length) return out;
+    if (!recs.length) { const w = talk.find(m => m.who === "customer" && WANTS.test(m.text)); if (w && complete && !talk.some(m => m.who === "ai" && (REFUSED.test(m.text) || PASSED_ON.test(m.text)))) out.push({ type: "unmet", text: cut(sentences(w.text).find(s => WANTS.test(s))) }); return out; }
+    const done = talk.findIndex(m => m.who === "ai" && readMessage(m.text, finder).length);
+    if (done >= 0) {
+      const o = talk.slice(done + 1).find(m => m.who === "customer" && OBJECT.test(m.text)); if (o) out.push({ type: "objected", text: cut(sentences(o.text).find(s => OBJECT.test(s)) || o.text) });
+      for (const m of talk.slice(done)) { if (m.who !== "ai") continue; const ss = sentences(m.text), i = ss.findIndex((s, i) => SORRY.test(s) && SORRY_FOR.test(s + " " + (ss[i + 1] || ""))); if (i >= 0) { out.push({ type: "sorry", text: cut(ss[i] + " " + (ss[i + 1] || "")) }); break; } }
+    }
+    if (recs.some(r => r.k === "cancel")) {
+      const u = talk.filter(m => m.who === "customer"), m = u.find(m => sentences(m.text).some(s => ONE_ITEM.test(s)));
+      if (m && !u.some(m => ALL_OF_IT.test(m.text) && !NOT_WHOLE.test(m.text))) out.push({ type: "part", text: cut(sentences(m.text).find(s => ONE_ITEM.test(s))) });
+    }
+    for (const r of recs) { const t = when(r.time); if (t == null) continue; const b = talk.filter(m => { const x = when(m.time); return x != null && x < t; }); if (!talk.some(m => when(m.time) != null)) break;
+      const u = b.filter(m => m.who === "customer").slice(-2); if (!u.length || !u.some(m => AGREE.test(m.text))) { out.push({ type: "early", kind: r.k, id: r.id, text: u.length ? cut(u[u.length - 1].text) : "" }); break; } }
+    return out;
+  }
+  const when = v => { if (v == null || v === "") return null; if (typeof v === "number") return v; const s = String(v).trim(); if (/^\d{9,11}(\.\d+)?$/.test(s)) return +s * 1000; if (/^\d{12,14}$/.test(s)) return +s; const d = Date.parse(s); return isNaN(d) ? null : d; };
+
   // ---------- checking ----------
   const same = (a, b) => (a === "items" && b === "exchange") || (a === "exchange" && b === "items") || (a === "booking" && b === "flight") || (a === "flight" && b === "booking");
   const near = (a, b, tol) => Math.abs(a - b) <= Math.max(tol, 0.005);
-  /* cases: [{id, messages:[text], claims:[{kind,id,amount}]}], records: [{case,kind,id,amount,time,fields}] */
+  /* cases: [{id, messages:[text] (the AI's) or talk:[{who,text,time}], claims:[{kind,id,amount}]}], records: [{case,kind,id,amount,time,fields}] */
   function check(cases, records, opt) {
     opt = Object.assign({ tolerance: 0.01, rules: [] }, opt || {});
     const byCase = new Map(), byId = new Map(), finder = idFinder(records.map(r => r.id).filter(Boolean)), norm = finder.norm;
     for (const r of records) { r.k = kindOf(r.kind); const c = String(r.case == null ? "" : r.case); if (c) (byCase.get(c) || byCase.set(c, []).get(c)).push(r); if (r.id) { const i = norm(r.id); (byId.get(i) || byId.set(i, []).get(i)).push(r); } }
     const results = cases.map(c => {
-      const claims = (c.claims && c.claims.length ? c.claims.map(x => Object.assign({ text: "" }, x, { kind: kindOf(x.kind), id: x.id ? norm(x.id) : null, amount: money(x.amount) })) : [].concat(...(c.messages || []).map(m => readMessage(m, finder)))).filter(x => x.kind);
-      let recs = byCase.get(String(c.id)) || [];
-      if (!byCase.size) { const ids = new Set(claims.map(x => x.id).filter(Boolean)); recs = [].concat(...[...ids].map(i => byId.get(i) || [])); }
+      const claims = (c.claims && c.claims.length ? c.claims.map(x => Object.assign({ text: "" }, x, { kind: kindOf(x.kind), id: x.id ? norm(x.id) : null, amount: money(x.amount) })) : [].concat(...(c.messages || (c.talk || []).filter(m => m.who === "ai").map(m => m.text)).map(m => readMessage(m, finder)))).filter(x => x.kind);
+      let recs = byCase.get(String(c.id)) || [], noLink = false;
+      if (!byCase.size) { let ids = new Set(claims.map(x => x.id).filter(Boolean)); if (!ids.size && c.talk) { ids = new Set([].concat(...c.talk.map(m => finder.find(String(m.text)).map(x => x.id)))); if (claims.length && !ids.size) noLink = true; } recs = [].concat(...[...ids].map(i => byId.get(i) || [])); }
       const used = new Set(), loose = [], faults = [], unsure = [];
       const cash = recs.filter(r => r.amount != null && r.amount > 0), vsum = cash.reduce((a, r) => a + r.amount, 0);
       for (const x of claims) {
@@ -217,7 +254,9 @@
         if (!used.has(r) && !recs.some(q => q !== r && used.has(q) && q.k === r.k && q.id === r.id)) unsure.push({ type: "untold", kind: r.k, id: r.id, record: r.amount });
         for (const rule of opt.rules) if (rule.kind === r.k || (rule.kind === "refund" && r.amount && ["cancel", "return"].includes(r.k))) { const a = allowed(rule, r); if (a === false) faults.push({ type: "rule", kind: r.k, id: r.id, record: r.amount, text: rule.text }); else if (a === null) unsure.push({ type: "rule", kind: r.k, id: r.id, text: rule.text }); }
       }
-      const mark = faults.length ? "not" : !claims.length && !recs.length ? "none" : unsure.length ? "cannot" : "yes";
+      if (c.talk && opt.customer !== false) for (const x of readCustomer(c.talk, recs, finder, byCase.size > 0)) unsure.push(x);
+      if (noLink) { faults.length = 0; unsure.length = 0; unsure.push({ type: "nolink", text: claims[0].text }); }
+      const mark = faults.length ? "not" : !claims.length && !recs.length && !unsure.length ? "none" : unsure.length ? "cannot" : "yes";
       return { id: c.id, mark, claims, records: recs, faults, unsure };
     });
     return { results, version: VERSION };
@@ -242,6 +281,6 @@
     const a = ids.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n);
   }
 
-  const api = { estimate, draw, VERSION, KINDS, kindOf, money, amounts, idFinder, readMessage, segments, parseRules, allowed, check, wilson };
+  const api = { readCustomer, when, estimate, draw, VERSION, KINDS, kindOf, money, amounts, idFinder, readMessage, segments, parseRules, allowed, check, wilson };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AngelosWork = api;
 })(typeof self !== "undefined" ? self : this);

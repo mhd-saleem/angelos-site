@@ -5,8 +5,9 @@
 ## Products
 - [Work Check](https://getangelos.com/work-check.html): a fixed-price independent check of an AI agent’s finished work (refunds, orders, bookings, account changes) against the company’s records; pilot, no client check completed yet.
 - [Sample Work Check report](https://getangelos.com/report/sample-work-check.html): 80 recorded jobs for a fictional shop, 10 found wrong, with every fault, the range and what our reader missed.
-- [Work Check free tool](https://getangelos.com/work/): the same comparison in the browser; files stay on the device; no AI model.
-- [The Work Check rule, AWC-1](https://getangelos.com/work-rule.html): draft rule for counting whether an AI did its job.
+- [Work Check free tool](https://getangelos.com/work/): the same comparison in the browser; files stay on the device; no AI model; reads CSV, Excel, and exports from Zendesk, Intercom, Shopify and Stripe.
+- [Check a signed statement](https://getangelos.com/work/verify.html): anyone can check that an Angelos statement is genuine and unchanged; only a sample has been signed so far.
+- [The Work Check rule, AWC-1](https://getangelos.com/work-rule.html): draft 0.2 of a rule for counting whether an AI did its job, in ten lines, including how disputes are settled.
 - [Agent Check](https://getangelos.com/agent-check.html): one agent, ten situations, one working week, before it goes live.
 - [Model Assurance](https://getangelos.com/model-assurance.html): for banks and lenders: for model risk and credit risk teams: free health check, Angelos Monitor, Monitor Managed (pilot) and the ACM-1 standard.
 - [ACM-1 rationale](https://getangelos.com/standard-rationale.html): why each ACM-1 measure and threshold, which are convention and which are Angelos choices, and known limits.

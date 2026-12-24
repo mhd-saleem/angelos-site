@@ -1,0 +1,12 @@
+{
+ "what": "Angelos signing keys. A statement counts as ours only if its key is on this list with use \"statements\".",
+ "keys": [
+  {
+   "use": "sample",
+   "name": "Sample key, 24 December 2026. Not for real statements.",
+   "since": "2026-12-24",
+   "public_key": "MCowBQYDK2VwAyEA5P5U4/z+9t/SRpCjN8mfwk+Amv24GwcrqQEomZAh0WY="
+  }
+ ],
+ "withdrawn": []
+}

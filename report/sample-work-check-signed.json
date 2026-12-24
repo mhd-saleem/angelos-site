@@ -1,0 +1,28 @@
+{
+ "format": "angelos-statement/0.1",
+ "id": "SAMPLE-0001",
+ "title": "Sample Work Check statement",
+ "prepared_for": "Nobody. This is a sample.",
+ "made_at": "2026-12-24",
+ "rule": "AWC-1 draft 0.1",
+ "sample": true,
+ "result": {
+  "jobs": 80,
+  "share_wrong": 0.1635,
+  "low95": 0.125,
+  "high95": 0.3066
+ },
+ "files": [
+  {
+   "name": "angelos-sample-work-check.pdf",
+   "sha256": "53852e64f3582a49df334c131f6e91eacbafcf4190e357df2add7636d880a14f"
+  },
+  {
+   "name": "sample-work-check-evidence.json",
+   "sha256": "e0edc0ab015f0543cd2b8eb7ec77111307548d856975939cb64ee7f97b4a591e"
+  }
+ ],
+ "note": "Public recorded test runs with simulated customers. Read by Claude, an AI model. Not a signed opinion.",
+ "public_key": "MCowBQYDK2VwAyEA5P5U4/z+9t/SRpCjN8mfwk+Amv24GwcrqQEomZAh0WY=",
+ "signature": "WwepdlhXcZKw7wbK4nSvXgZJR83kZK0l7DueEXrG7UwriXhiC3XPwCuNLcUBw3eFHpo67dgdY3GGp+1S2ashDg=="
+}

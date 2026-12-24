@@ -38,6 +38,7 @@ https://getangelos.com/report/sample-control-test-report.html
 https://getangelos.com/research/protocol.html
 https://getangelos.com/work-check.html
 https://getangelos.com/work/
+https://getangelos.com/work/verify.html
 https://getangelos.com/work-rule.html
 https://getangelos.com/research/told-and-done.html
 https://getangelos.com/countries.html
