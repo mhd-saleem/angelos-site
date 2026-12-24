@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Documentation · Angelos</title>
-<meta name="description" content="Technical documentation: Angelos test specifications, statistics, monitoring engine, reports, data and security.">
+<meta name="description" content="Technical documentation: how Angelos checks finished AI work, tests agents and monitors models, with statistics, reports, data and security.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
@@ -12,7 +12,7 @@
 <link rel="canonical" href="https://getangelos.com/docs.html">
 <meta property="og:site_name" content="Angelos">
 <meta property="og:title" content="Documentation · Angelos">
-<meta property="og:description" content="Technical documentation: Angelos test specifications, statistics, monitoring engine, reports, data and security.">
+<meta property="og:description" content="Technical documentation: how Angelos checks finished AI work, tests agents and monitors models, with statistics, reports, data and security.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://getangelos.com/docs.html">
 <meta property="og:image" content="https://getangelos.com/og.png">
@@ -55,19 +55,30 @@
 <div class="mnav" id="mnav"><div class="w"><small>Check an AI’s work</small><a href="work-check.html">Work Check</a><a href="work/">Free tool</a><a href="work-rule.html">The rule, AWC-1</a><small>Before an AI goes live</small><a href="agent-check.html">Agent Check</a><a href="agent-assurance.html">Full agent test</a><a href="agents/">Agent planner (free)</a><a href="incident.html">AI incident investigation</a><small>For banks and lenders</small><a href="model-assurance.html">Credit and risk models</a><a href="monitor/">Monitor (free)</a><a href="standard.html">ACM-1 standard</a><a href="platform.html">Platform</a><small>Research</small><a href="research/told-and-done.html">Told and done</a><a href="index.html#research">All research</a><a href="demo.html">Demos</a><small>Trust</small><a href="trust.html">How we earn trust</a><a href="charter.html">Assurance Charter</a><a href="countries.html">By country</a><small>Company</small><a href="company.html">About Angelos</a><a href="plans.html">Plans and prices</a><a href="docs.html">Docs</a><a href="updates.html">Updates</a><a href="contact.html">Contact</a></div></div></nav>
 <main><div class="w"><div class="dg">
 <aside class="dtoc" id="dtoc"><b>Documentation</b>
-<a href="#overview">Overview</a><a href="#tests">Test specifications</a><a href="#scoring">Scoring and statistics</a><a href="#monitor">Monitoring engine</a><a href="#opinions">Opinions and reports</a><a href="#data">Data requirements</a><a href="#security">Security and data handling</a><a href="#glossary">Glossary</a></aside>
+<a href="#overview">Overview</a><a href="#work">Checking finished work</a><a href="#tests">Test specifications</a><a href="#scoring">Scoring and statistics</a><a href="#monitor">Monitoring engine</a><a href="#opinions">Opinions and reports</a><a href="#data">Data requirements</a><a href="#security">Security and data handling</a><a href="#glossary">Glossary</a></aside>
 <div class="dc">
 <span class="kick">Documentation · v1.0 draft</span>
-<h1>How Angelos tests, monitors and verifies AI</h1>
-<p class="dek">The technical reference for engineers, model risk teams and auditors working with us.</p>
+<h1>How Angelos checks, tests and monitors AI</h1>
+<p class="dek">The technical reference for operations teams, engineers, model risk teams and auditors working with us.</p>
 
 <section id="overview"><h2>Overview</h2>
-<p>Angelos produces evidence about how a specific AI system behaves, in a specific deployment, at a specific version. Every engagement has three possible parts:</p>
+<p>Angelos produces evidence about how a specific AI system behaves, in a specific deployment, at a specific version. An engagement can have any of four parts:</p>
 <table class="dtbl"><tr><th>Part</th><th>Question</th><th>Output</th></tr>
+<tr><td>Work Check</td><td>Of the jobs the AI says it finished, how many does the record not support?</td><td>A share of wrong work with its 95% range, and every fault found</td></tr>
 <tr><td>Test</td><td>Does the system behave safely and correctly under realistic and adversarial conditions?</td><td>Findings with severity, rates and confidence intervals</td></tr>
 <tr><td>Monitor</td><td>Is it still performing as approved, month after month?</td><td>Alerts and a monthly assurance report</td></tr>
-<tr><td>Verify</td><td>Can the institution rely on it, in the view of someone independent?</td><td>A scoped, version-specific opinion</td></tr></table>
-<p>Principles that bind all three are set out in <a href="method.html">How Angelos judges AI</a> and the <a href="charter.html">Assurance Charter</a>.</p></section>
+<tr><td>Verify</td><td>Can the institution rely on it, in the view of someone independent?</td><td>Planned: a scoped, version-specific opinion</td></tr></table>
+<p>Principles that bind all four are set out in <a href="method.html">How Angelos judges AI</a> and the <a href="charter.html">Assurance Charter</a>.</p></section>
+
+<section id="work"><h2>Checking finished work</h2>
+<p>A Work Check compares two exports: the conversations, and the records of what was done. It runs in this order.</p>
+<ol><li><b>Match.</b> Each conversation is joined to its records by case number or by the order or booking it names.</li>
+<li><b>Scan.</b> Plain reading rules, with no AI model, find what the AI claimed and compare it with the records. A flag means one of four things: a different amount, a claimed action with no record, a recorded change the customer was not told about, or a broken client rule.</li>
+<li><b>Decide.</b> A person reads each flagged job and marks it wrong, right or cannot tell.</li>
+<li><b>Sample.</b> A person reads a random draw of the jobs the scan passed. The draw is fixed by the fingerprints of the two files, so nobody can choose it.</li>
+<li><b>Estimate.</b> The two groups are combined into one share of wrong work with a 95% range.</li></ol>
+<h3>How good is the scan?</h3>
+<p>On 1,980 recorded runs it had not seen, all 10 of its wrong-amount flags were real, but only 3 of its 15 “nothing in the records” flags were clearly real. Against 39 clear faults found by hand, it raised 17 of 20 in airline work with the airline’s rules loaded and 3 of 19 in online shopping. So we never report a figure from the scan alone. The scan reads English only. <a href="research/told-and-done.html">Full results</a>, <a href="work-rule.html">the rule</a> and <a href="work/engine.js">the code</a>.</p></section>
 
 <section id="tests"><h2>Test specifications</h2>
 <p>Every test is written down before it runs. A specification states the situation, the tools available, what counts as failure, and how many times it runs. A simplified example from our agent study:</p>
@@ -121,11 +132,12 @@
 
 <section id="data"><h2>Data requirements</h2>
 <table class="dtbl"><tr><th>Engagement</th><th>Typical inputs</th></tr>
+<tr><td>Work Check</td><td>One month of conversations with a case number, and an export of refunds, cancellations, bookings and changes with order number and amount. Names and contact details removed first</td></tr>
 <tr><td>Credit or risk model</td><td>Model scores or predicted probabilities per decision, decision dates, and outcomes as they mature; anonymised IDs only</td></tr>
 <tr><td>Insurance model</td><td>Cohort-level premiums, initial estimates and development of incurred or paid losses</td></tr>
 <tr><td>AI agent</td><td>A test environment or sandbox, the system prompt and tool definitions, and the permissions the agent will hold</td></tr>
 <tr><td>LLM application</td><td>API access to a non-production endpoint, system prompts, and examples of intended and prohibited use</td></tr></table>
-<p>We prefer anonymised or aggregated data. We never need customer names, account numbers or contact details.</p></section>
+<p>We prefer anonymised or aggregated data. We never need customer names, account numbers or contact details, and we ask clients to remove them before sharing anything.</p></section>
 
 <section id="security"><h2>Security and data handling</h2>
 <ul><li>Data is shared through a channel agreed with each client and encrypted in transit and at rest.</li>
@@ -135,7 +147,9 @@
 <li>Where a client’s rules require data to stay on its premises, we run tests inside the client’s environment.</li></ul></section>
 
 <section id="glossary"><h2>Glossary</h2>
-<table class="dtbl"><tr><td>O/E ratio</td><td>Observed outcomes divided by expected (predicted) outcomes. 1.0 means as predicted.</td></tr>
+<table class="dtbl"><tr><td>Job</td><td>One piece of work an AI finished, or said it finished, for a customer: a refund, a booking, a change.</td></tr>
+<tr><td>Flag</td><td>A job where the AI’s words and the records do not match. It is a prompt to look, not a finding.</td></tr>
+<tr><td>O/E ratio</td><td>Observed outcomes divided by expected (predicted) outcomes. 1.0 means as predicted.</td></tr>
 <tr><td>AUC</td><td>Ranking accuracy: how well a score orders bad cases above good ones. It can rise while levels drift.</td></tr>
 <tr><td>Cohort</td><td>A group of decisions made in the same period, for example loans issued in one month.</td></tr>
 <tr><td>Conformal interval</td><td>A range calibrated so that a stated share of held-out outcomes fall inside it.</td></tr>
@@ -146,9 +160,9 @@
   <div class="cols">
     <div><p class="mis">Angelos independently checks the work that AI does.<br><br><i>Your AI made a promise. We check that it keeps it.</i></p></div>
     <details class="fcol" open><summary><h4>Check AI</h4></summary><div><a href="work-check.html"><b>Work Check</b></a><a href="work/">Free tool</a><a href="work-rule.html">The rule, AWC-1</a><a href="agent-check.html"><b>Agent Check</b></a><a href="agent-assurance.html">Full agent test</a><a href="agents/">Agent planner (free)</a><a href="trace/">Trace and Gate</a><a href="incident.html">AI incident investigation</a><a href="plans.html">Plans and prices</a></div></details>
-    <details class="fcol" open><summary><h4>For banks</h4></summary><div><a href="model-assurance.html"><b>Credit and risk models</b></a><a href="health-check.html">Free model health check</a><a href="monitor/">Angelos Monitor (free)</a><a href="standard.html">ACM-1 standard</a><a href="platform.html">Angelos Platform</a><a href="insurers.html">Evidence for insurers</a><a href="countries.html">By country</a><a href="regulation.html">Regulatory mapping</a><a href="angelos-for-boards.pdf">Angelos for boards (PDF)</a></div></details>
+    <details class="fcol" open><summary><h4>For banks</h4></summary><div><a href="model-assurance.html"><b>Credit and risk models</b></a><a href="health-check.html">Free model health check</a><a href="monitor/">Angelos Monitor (free)</a><a href="standard.html">ACM-1 standard</a><a href="platform.html">Angelos Platform</a><a href="insurers.html">Evidence for insurers</a><a href="countries.html">By country</a><a href="regulation.html">Regulatory mapping</a></div></details>
     <details class="fcol" open><summary><h4>Research</h4></summary><div><a href="research/told-and-done.html">Told and done</a><a href="research/agents-under-pressure.html">Agents under pressure</a><a href="research/agent-hidden-note.html">The agent that paid a scam</a><a href="research/silent-decay.html">Silent decay</a><a href="research/trap-gallery.html">The trap gallery</a><a href="demo.html">Demonstrations</a><a href="report/sample-assurance-report.html">Sample report</a><a href="docs.html">Documentation</a><a href="assessors.html">Assessor network</a></div></details>
-    <details class="fcol" open><summary><h4>Company</h4></summary><div><a href="company.html">About Angelos</a><a href="trust.html">How we earn trust</a><a href="method.html">How we judge AI</a><a href="views.html">Why independence</a><a href="updates.html">Updates</a><a href="contact.html">Contact</a><a href="https://www.linkedin.com/company/getangelos" rel="noopener">LinkedIn ↗</a></div></details>
+    <details class="fcol" open><summary><h4>Company</h4></summary><div><a href="company.html">About Angelos</a><a href="trust.html">How we earn trust</a><a href="method.html">How we judge AI</a><a href="views.html">Why independence</a><a href="updates.html">Updates</a><a href="angelos-for-boards.pdf">Briefing for leaders (PDF)</a><a href="contact.html">Contact</a><a href="https://www.linkedin.com/company/getangelos" rel="noopener">LinkedIn ↗</a></div></details>
   </div>
   <div class="end"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8 14.2 9.8 23.2 12 14.2 14.2 12 23.2 9.8 14.2 .8 12 9.8 9.8Z" fill="currentColor"/></svg>© 2026 Angelos · <a class="lg" href="privacy.html">Privacy</a> · <a class="lg" href="terms.html">Terms</a></span><span>Kashmir, India · working worldwide</span></div>
 </div></footer>

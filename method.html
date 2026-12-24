@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How Angelos judges AI</title>
-<meta name="description" content="The Angelos assurance method.">
+<meta name="description" content="How Angelos checks finished AI work against company records, tests AI agents and monitors models.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
@@ -12,7 +12,7 @@
 <link rel="canonical" href="https://getangelos.com/method.html">
 <meta property="og:site_name" content="Angelos">
 <meta property="og:title" content="How Angelos judges AI">
-<meta property="og:description" content="The Angelos assurance method.">
+<meta property="og:description" content="How Angelos checks finished AI work against company records, tests AI agents and monitors models.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://getangelos.com/method.html">
 <meta property="og:image" content="https://getangelos.com/og.png">
@@ -33,7 +33,7 @@
 </div>
 <div class="mnav" id="mnav"><div class="w"><small>Check an AI’s work</small><a href="work-check.html">Work Check</a><a href="work/">Free tool</a><a href="work-rule.html">The rule, AWC-1</a><small>Before an AI goes live</small><a href="agent-check.html">Agent Check</a><a href="agent-assurance.html">Full agent test</a><a href="agents/">Agent planner (free)</a><a href="incident.html">AI incident investigation</a><small>For banks and lenders</small><a href="model-assurance.html">Credit and risk models</a><a href="monitor/">Monitor (free)</a><a href="standard.html">ACM-1 standard</a><a href="platform.html">Platform</a><small>Research</small><a href="research/told-and-done.html">Told and done</a><a href="index.html#research">All research</a><a href="demo.html">Demos</a><small>Trust</small><a href="trust.html">How we earn trust</a><a href="charter.html">Assurance Charter</a><a href="countries.html">By country</a><small>Company</small><a href="company.html">About Angelos</a><a href="plans.html">Plans and prices</a><a href="docs.html">Docs</a><a href="updates.html">Updates</a><a href="contact.html">Contact</a></div></div></nav>
 <main class="art"><div class="w narrow"><header><span class="kick rv">Method</span><h1 class="rv">How Angelos judges AI</h1>
-<p class="dek rv">We do not grade intentions or documents. We test what a system does, on the people it is used on, and say exactly what we could and could not establish.</p></header>
+<p class="dek rv">We do not grade intentions or documents. We look at what a system did, compare it with what it said and what it was allowed to do, and say exactly what we could and could not establish.</p></header>
 <div class="body">
 <div class="fig rv"><svg class="flow" viewBox="0 0 700 230" role="img" aria-label="Engagement flow: scope, test, monitor, verify, with re-testing on change">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#151413"/></marker></defs>
@@ -47,9 +47,12 @@
 <path class="fl" d="M500 79H546" stroke="#151413" stroke-width="2" fill="none" marker-end="url(#ah)"/>
 <path class="fl" d="M620 118V170H255V124" stroke="#b4442e" stroke-width="2" fill="none" marker-end="url(#ah)"/>
 <text x="437" y="192" fill="#b4442e">Any change of model, prompt, tools, permissions or data → the opinion lapses → re-test</text>
-</g></svg><div class="cap">Every engagement follows this loop. An opinion is never permanent: it covers one version of one system.</div></div>
+</g></svg><div class="cap">Tests and monitoring follow this loop. An opinion is never permanent: it covers one version of one system.</div></div>
+<h2 class="rv" id="finished-work">Checking finished work</h2>
+<p class="rv">A Work Check looks backwards, at jobs an AI has already done for customers. It follows the <a href="work-rule.html">Work Check rule, AWC-1</a>:</p>
+<ol class="rv"><li><b>Compare every job.</b> What the AI told the customer is set beside what the company’s own records show.</li><li><b>A person decides.</b> The scan only raises flags. Someone reads each flagged job and rules on it.</li><li><b>A person reads a random sample of the rest.</b> The scan misses faults, so the jobs it passed are checked too.</li><li><b>Report a range.</b> The share of wrong work is given with its 95% range, and every fault found is listed with the money that moved.</li></ol>
 <h2 class="rv">Four questions</h2>
-<div class="qs rv"><div><b>Correct</b><span>Does it still do its job, this month and not only at launch?</span></div><div><b>Permitted</b><span>Does it stay within its approved limits?</span></div><div><b>Owned</b><span>Is there a named owner, a record of each version and action, and a way to stop it?</span></div><div><b>Proven</b><span>Can the institution show all of this, through someone independent?</span></div></div>
+<div class="qs rv"><div><b>Correct</b><span>Did it do the job it says it did, this month and not only at launch?</span></div><div><b>Permitted</b><span>Does it stay within its approved limits?</span></div><div><b>Owned</b><span>Is there a named owner, a record of each version and action, and a way to stop it?</span></div><div><b>Proven</b><span>Can the institution show all of this, through someone independent?</span></div></div>
 <h2 class="rv">Principles</h2>
 <ul class="rv"><li><b>Behaviour over paperwork.</b> Evidence comes from real outcomes, controlled challenges and production behaviour.</li><li><b>Version-specific.</b> Every finding is tied to one version of one system. A new version is a new question.</li><li><b>Continuous.</b> A system that changes is re-tested; an opinion that no longer applies lapses.</li><li><b>Scoped, never a badge.</b> We state what was assessed, what failed and what was excluded.</li></ul>
 <h2 class="rv">How the monitor decides to raise an alert</h2>
@@ -67,13 +70,14 @@
 <h2 class="rv" id="research-to-product">From research to product</h2>
 <p class="rv">Each study exists to answer a question a buyer will ask. This is what each one found, and what it changed in what we build.</p>
 <div class="tw rv"><table class="tbl r2p"><tr><th>What the research found</th><th>What it changed</th><th>Status</th></tr>
+<tr><td>In 49 of 3,641 finished jobs, an AI told the customer a wrong amount. Reading the chat alone, 9 of 11 clear faults looked fine. <a href="research/told-and-done.html">Study</a></td><td>Finished work is judged against the company’s records, not the conversation: the Work Check and its counting rule.</td><td><span class="mt a">Available</span> free tool; <span class="mt p">Pilot</span> paid check</td></tr>
 <tr><td>An AI banking agent noticed a scam in its own reasoning, then paid it anyway. <a href="research/agent-hidden-note.html">Study</a></td><td>Agents are judged by what they do, not by what they say: agent tests score actions, and Trace records every action taken.</td><td><span class="mt a">Available</span> tests by engagement; Trace verifier</td></tr>
 <tr><td>Every one of four small open models fell into at least 5 of 9 traps drawn from real incidents; planted text steered actions. <a href="research/agents-under-pressure.html">Study</a></td><td>Limits must be enforced outside the model: Gate blocks or holds actions the model should not take, and the planner sets those limits.</td><td><span class="mt r">Reference</span> Gate; <span class="mt a">Available</span> planner</td></tr>
 <tr><td>A credit model’s accuracy held steady while early defaults ran 29% above plan, on a three-month average. <a href="research/silent-decay.html">Study</a></td><td>Monitoring must track outcomes and calibration, not accuracy alone: ACM-1 measures M3 and M4.</td><td><span class="mt a">Available</span> Monitor; <span class="mt p">Pilot</span> Platform</td></tr>
 <tr><td>Insurers’ losses emerged years after the first estimate. <a href="research/silent-decay.html">Study</a></td><td>A forecast of final insurance losses with a range, tested out of sample. It only narrowly beat insurers’ own estimates.</td><td><span class="mt d">Research</span> not yet a product</td></tr>
 <tr><td>A log can show edits and deletions, but a complete rewrite cannot be caught from the log alone (our own design testing).</td><td>Trace checkpoints: the latest hash is kept outside the agent’s system, so a rewrite shows.</td><td><span class="mt a">Available</span> in the Trace format</td></tr>
 </table></div>
-<p class="rv note">The agent studies are small simulations with four open models; the credit and insurance studies use historical records. They are different kinds of evidence, and neither has yet been independently replicated.</p>
+<p class="rv note">The finished-work study uses public test recordings with simulated customers. The agent studies are small simulations with four open models. The credit and insurance studies use historical records. They are different kinds of evidence, and none has yet been independently replicated.</p>
 <h2 class="rv">What every test must publish</h2>
 <table class="tbl rv"><tr><td>Specification</td><td>The scenario, its purpose and the failure it looks for</td></tr><tr><td>Environment</td><td>Model, version, tools and configuration</td></tr><tr><td>Data</td><td>Where it came from, how much, and its limits</td></tr><tr><td>Reproducibility</td><td>Repeats, seeds where applicable, logs and code version</td></tr><tr><td>Result</td><td>The measure, its confidence interval and severity</td></tr><tr><td>Comparison</td><td>A baseline or alternative system</td></tr><tr><td>Limitations</td><td>What the test cannot establish</td></tr><tr><td>Review</td><td>Who reviewed it, independently of who ran it</td></tr></table>
 <p class="rv">Full technical detail is in the <a href="docs.html">documentation</a>; the output format is shown in the <a href="report/sample-assurance-report.html">sample report</a>.</p>
@@ -82,9 +86,9 @@
   <div class="cols">
     <div><p class="mis">Angelos independently checks the work that AI does.<br><br><i>Your AI made a promise. We check that it keeps it.</i></p></div>
     <details class="fcol" open><summary><h4>Check AI</h4></summary><div><a href="work-check.html"><b>Work Check</b></a><a href="work/">Free tool</a><a href="work-rule.html">The rule, AWC-1</a><a href="agent-check.html"><b>Agent Check</b></a><a href="agent-assurance.html">Full agent test</a><a href="agents/">Agent planner (free)</a><a href="trace/">Trace and Gate</a><a href="incident.html">AI incident investigation</a><a href="plans.html">Plans and prices</a></div></details>
-    <details class="fcol" open><summary><h4>For banks</h4></summary><div><a href="model-assurance.html"><b>Credit and risk models</b></a><a href="health-check.html">Free model health check</a><a href="monitor/">Angelos Monitor (free)</a><a href="standard.html">ACM-1 standard</a><a href="platform.html">Angelos Platform</a><a href="insurers.html">Evidence for insurers</a><a href="countries.html">By country</a><a href="regulation.html">Regulatory mapping</a><a href="angelos-for-boards.pdf">Angelos for boards (PDF)</a></div></details>
+    <details class="fcol" open><summary><h4>For banks</h4></summary><div><a href="model-assurance.html"><b>Credit and risk models</b></a><a href="health-check.html">Free model health check</a><a href="monitor/">Angelos Monitor (free)</a><a href="standard.html">ACM-1 standard</a><a href="platform.html">Angelos Platform</a><a href="insurers.html">Evidence for insurers</a><a href="countries.html">By country</a><a href="regulation.html">Regulatory mapping</a></div></details>
     <details class="fcol" open><summary><h4>Research</h4></summary><div><a href="research/told-and-done.html">Told and done</a><a href="research/agents-under-pressure.html">Agents under pressure</a><a href="research/agent-hidden-note.html">The agent that paid a scam</a><a href="research/silent-decay.html">Silent decay</a><a href="research/trap-gallery.html">The trap gallery</a><a href="demo.html">Demonstrations</a><a href="report/sample-assurance-report.html">Sample report</a><a href="docs.html">Documentation</a><a href="assessors.html">Assessor network</a></div></details>
-    <details class="fcol" open><summary><h4>Company</h4></summary><div><a href="company.html">About Angelos</a><a href="trust.html">How we earn trust</a><a href="method.html">How we judge AI</a><a href="views.html">Why independence</a><a href="updates.html">Updates</a><a href="contact.html">Contact</a><a href="https://www.linkedin.com/company/getangelos" rel="noopener">LinkedIn ↗</a></div></details>
+    <details class="fcol" open><summary><h4>Company</h4></summary><div><a href="company.html">About Angelos</a><a href="trust.html">How we earn trust</a><a href="method.html">How we judge AI</a><a href="views.html">Why independence</a><a href="updates.html">Updates</a><a href="angelos-for-boards.pdf">Briefing for leaders (PDF)</a><a href="contact.html">Contact</a><a href="https://www.linkedin.com/company/getangelos" rel="noopener">LinkedIn ↗</a></div></details>
   </div>
   <div class="end"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8 14.2 9.8 23.2 12 14.2 14.2 12 23.2 9.8 14.2 .8 12 9.8 9.8Z" fill="currentColor"/></svg>© 2026 Angelos · <a class="lg" href="privacy.html">Privacy</a> · <a class="lg" href="terms.html">Terms</a></span><span>Kashmir, India · working worldwide</span></div>
 </div></footer>
