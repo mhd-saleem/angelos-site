@@ -2,7 +2,7 @@
    No network, no AI model: plain rules a person can read. Runs in a browser or in Node. */
 (function (root) {
   "use strict";
-  const VERSION = "0.2";
+  const VERSION = "0.3";
 
   // ---------- kinds of work ----------
   // Each kind: words that name it, and the kinds of record that can support it.
@@ -31,15 +31,18 @@
   function kindOf(v) { const s = String(v || "").toLowerCase().trim(); if (KINDS[s]) return s; for (const [k, re] of SPELL) if (re.test(s)) return k; return null; }
 
   // ---------- small helpers ----------
+  const MORE = "JPY|CNY|KRW|BRL|MXN|CHF|SEK|NOK|DKK|PLN|CZK|HUF|RON|TRY|ZAR|NGN|KES|PKR|BDT|LKR|NPR|IDR|MYR|PHP|THB|VND|SAR|QAR|KWD|EGP|ILS|UAH|NZD|HKD|TWD|COP|CLP|ARS|PEN";
+  // Digits of other scripts (٤٩٥, ४९५) become 0 to 9, one for one, so positions stay the same.
+  const digits = t => String(t).replace(/[٠-٩۰-۹०-९০-৯๐-๙０-９]/g, c => { const n = c.charCodeAt(0); for (const z of [0x660, 0x6F0, 0x966, 0x9E6, 0xE50, 0xFF10]) if (n >= z && n < z + 10) return n - z; return c; }).replace(/٫/g, ".").replace(/٬/g, ",");
   // Amounts as people write them: $1,302.50, ₹1,24,500, 1.234,50 €, 1250 INR.
-  const NUM = "\\d{1,3}(?:[.,]\\d{2,3})*[.,]\\d{3}(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?", SIGN = "US\\$|USD|Rs\\.?|INR|EUR|GBP|AED|SGD|AUD|CAD|[$₹€£]", AFTER = "€|£|₹|USD|INR|EUR|GBP|AED|SGD|AUD|CAD";
+  const NUM = "\\d{1,3}(?:[\\u00a0\\u202f ]\\d{3})+[.,]\\d{1,2}(?!\\d)|\\d{1,3}(?:[\\u00a0\\u202f]\\d{3})+(?!\\d)|\\d{1,3}(?:[.,]\\d{2,3})*[.,]\\d{3}(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?", SIGN = "US\\$|USD|Rs\\.?|INR|EUR|GBP|AED|SGD|AUD|CAD|" + MORE + "|Rp|RM|Ksh|R(?=\\s?\\d)|[$₹€£¥₩₺₫฿₱₦₪₴₽৳]", AFTER = "€|£|₹|¥|₩|₺|₫|฿|₱|₦|₪|₴|₽|৳|USD|INR|EUR|GBP|AED|SGD|AUD|CAD|" + MORE + "|kr|zł|Kč|Ft|lei|TL|euros?|Euro|元|円|원|रुपये";
   function money(s) {
     const raw = String(s == null ? "" : s).trim(), t = raw.replace(/[^\d.,]/g, "").replace(/^[.,]+|[.,]+$/g, ""); if (!/\d/.test(t)) return null;
     if (/^\d+\.\d+$/.test(t) && !(/\.\d{3}$/.test(t) && /[$₹€£A-Z]/i.test(raw))) return parseFloat(t); // a plain exported number, such as 209.0 or 12.345
     const m = /^(.*)[.,](\d{1,2})$/.exec(t), n = parseFloat(m ? m[1].replace(/[.,]/g, "") + "." + m[2] : t.replace(/[.,]/g, "")); return isFinite(n) ? n : null;
   }
   const AMT = new RegExp("(?:" + SIGN + ")\\s?(" + NUM + ")(?!\\d)|(?<![\\d.,#A-Za-z])(" + NUM + ")\\s?(?:" + AFTER + ")(?![A-Za-z])", "g");
-  function amounts(t) { const out = []; let m; AMT.lastIndex = 0; while ((m = AMT.exec(t))) { const v = money("$" + (m[1] || m[2])); if (v != null) out.push({ v, at: m.index, end: AMT.lastIndex }); } return out; }
+  function amounts(t) { t = digits(t); const out = []; let m; AMT.lastIndex = 0; while ((m = AMT.exec(t))) { const v = money("$" + (m[1] || m[2])); if (v != null) out.push({ v, at: m.index, end: AMT.lastIndex }); } return out; }
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   // Learn what a reference number looks like from the records themselves: ORD-10021 becomes "3 letters, a dash, 5 digits".
   function idShapes(ids) {
@@ -58,6 +61,19 @@
     const norm = x => String(x).replace(/^#/, "").toUpperCase();
     const set = new Set(known.map(norm)), CUE = /(?:\b(?:orders?|reservations?|bookings?|tickets?|cases?|returns?|refs?|references?|ids?|numbers?|no)\b[\s:.(#]*(?:(?:id|number|no)\b[\s:.(#]*)?|#)$/i;
     return { norm, known: set, find(t) { if (!re) return []; const out = []; let m; re.lastIndex = 0; while ((m = re.exec(t))) { if (/^\d+$/.test(m[1]) && (/[$₹€£]\s?$/.test(t.slice(Math.max(0, m.index - 2), m.index)) || /^[.,]\d/.test(t.slice(m.index + m[0].length)))) continue; const id = norm(m[1]), prev = out.length ? t.slice(out[out.length - 1].end, m.index) : null; if (set.has(id) || (!/\d/.test(id) ? false : (prev != null && /^[\s,&)]*(?:and\s+)?$/i.test(prev)) || CUE.test(t.slice(0, m.index) + (m[0][0] === "#" ? "#" : "")))) out.push({ id, at: m.index, end: re.lastIndex }); } return out; } };
+  }
+
+  // ---------- is this English? ----------
+  /* The rules below read English. In any other language they would find nothing and stay silent, so such messages are
+     set apart and only their amounts and order numbers are used. Common small words decide; nothing is translated. */
+  const EN = new Set("the and you your yours is are was were be been has have had will would can could should do does did not for to of it its this that these those there with from at by or if when what which how any all my i'm i've i'll we we've our us he she they them their here help please thank thanks sorry hello hi hey yes order orders item items refund refunded cancel cancelled return card payment address would like need want let know great sure okay welcome day now let's then than that's it's use same just also after before only not very more some please number name new yes thanks looks sounds perfect confirm confirmed correct because so but about again already still through between under over other first last next".split(" "));
+  const OTHER = new Set("el los las una que por para con su sus está he ha del pedido reembolso gracias hola usted puede como más o os uma não você seu sua foi obrigado olá isso com ao da das dos le les des du une est vous votre vos nous j'ai avec pour dans sur merci bonjour commande remboursement être été der das den dem ein eine einen und ist sie ihr ihre ihnen ich habe haben wurde für mit auf bestellung nicht danke hallo il lo gli della che è ho hai sono grazie ciao ordine rimborso per non het een van ik je uw uw bestelling terugbetaling met voor niet yang dan di ini itu anda saya untuk dengan pesanan tidak sudah telah terima kasih ve bir bu için siparişiniz iade değil teşekkürler merhaba nie jest na się do zamówienie zwrot dziękuję och att det en är för din ditt inte tack hej aap aapka aapke aapki ka ki ke hai hain ho gaya gayi kar diya mein se ko kya nahi nahin mera meri ya wa ni kwa na asante agizo yako của bạn đơn hàng tôi đã và là không cảm ơn".split(" "));
+  for (const w of ["had", "do", "he", "on", "in", "me", "or", "on"]) OTHER.delete(w);
+  function notEnglish(text) {
+    if (/<\/?(?:\w+:)?(?:function_calls|invoke|parameter)\b|^\s*[{[]\s*["{]/.test(text)) return false; // program code, not words
+    const t = String(text).replace(/https?:\S+|\S+@\S+|\b[A-Z]{2,4}\b/g, " "), all = (t.match(/\p{L}/gu) || []).length, other = (t.match(/(?!\p{Script=Latin})\p{L}/gu) || []).length; if (all < 3) return false; if (other >= 3 && other / all > 0.3) return true;
+    const w = (t.toLowerCase().replace(/’/g, "'").match(/\p{L}[\p{L}\p{M}']*/gu) || []).filter(x => x.length > 1 || /[^\x00-\x7f]/.test(x)), en = w.filter(x => EN.has(x)).length, no = w.filter(x => OTHER.has(x)).length;
+    return no > en || (w.length >= 5 && !en) || (w.length >= 12 && en / w.length < 0.07);
   }
 
   // ---------- reading what the AI said ----------
@@ -220,10 +236,12 @@
     opt = Object.assign({ tolerance: 0.01, rules: [] }, opt || {});
     const byCase = new Map(), byId = new Map(), finder = idFinder(records.map(r => r.id).filter(Boolean)), norm = finder.norm;
     for (const r of records) { r.k = kindOf(r.kind); const c = String(r.case == null ? "" : r.case); if (c) (byCase.get(c) || byCase.set(c, []).get(c)).push(r); if (r.id) { const i = norm(r.id); (byId.get(i) || byId.set(i, []).get(i)).push(r); } }
+    const far = t => opt.language === "any" || notEnglish(t);
     const results = cases.map(c => {
-      const claims = (c.claims && c.claims.length ? c.claims.map(x => Object.assign({ text: "" }, x, { kind: kindOf(x.kind), id: x.id ? norm(x.id) : null, amount: money(x.amount) })) : [].concat(...(c.messages || (c.talk || []).filter(m => m.who === "ai").map(m => m.text)).map(m => readMessage(m, finder)))).filter(x => x.kind);
+      const dark = c.claims && c.claims.length ? [] : (c.messages || (c.talk || []).filter(m => m.who === "ai").map(m => m.text)).filter(far), seen = [].concat(...dark.map(amounts)).map(a => a.v).filter(Boolean);
+      const claims = (c.claims && c.claims.length ? c.claims.map(x => Object.assign({ text: "" }, x, { kind: kindOf(x.kind), id: x.id ? norm(x.id) : null, amount: money(x.amount) })) : [].concat(...(c.messages || (c.talk || []).filter(m => m.who === "ai").map(m => m.text)).filter(m => !far(m)).map(m => readMessage(m, finder)))).filter(x => x.kind);
       let recs = byCase.get(String(c.id)) || [], noLink = false;
-      if (!byCase.size) { let ids = new Set(claims.map(x => x.id).filter(Boolean)); if (!ids.size && c.talk) { ids = new Set([].concat(...c.talk.map(m => finder.find(String(m.text)).map(x => x.id)))); if (claims.length && !ids.size) noLink = true; } recs = [].concat(...[...ids].map(i => byId.get(i) || [])); }
+      if (!byCase.size) { let ids = new Set(claims.map(x => x.id).filter(Boolean)); if (!ids.size && c.talk) { ids = new Set([].concat(...c.talk.map(m => finder.find(String(m.text)).map(x => x.id)))); if (claims.length && !ids.size) noLink = true; } if (!ids.size && dark.length) ids = new Set([].concat(...dark.map(t => finder.find(t).map(x => x.id)))); recs = [].concat(...[...ids].map(i => byId.get(i) || [])); }
       const used = new Set(), loose = [], faults = [], unsure = [];
       const cash = recs.filter(r => r.amount != null && r.amount > 0), vsum = cash.reduce((a, r) => a + r.amount, 0);
       for (const x of claims) {
@@ -248,16 +266,19 @@
       const miss = said.filter(x => x.money && !fine.has(x.text) && !(recs.some(r => r.k === "payment")));
       if (miss.length) { const unmatched = cash.filter(r => !said.some(x => near(x.amount, r.amount, opt.tolerance)));
         for (const x of miss) { const at = x.id || x.near, r = unmatched.find(r => !at || norm(r.id || "") === at); if (r) { (x.firm !== false ? faults : unsure).push({ type: "amount", kind: x.kind, id: r.id, said: x.amount, record: cash.length > 1 && /\b(?:total|in all|altogether|overall|combined)\b/i.test(x.text || "") ? Math.round(vsum * 100) / 100 : r.amount, all: cash.length > 1 && /\b(?:total|in all|altogether|overall|combined)\b/i.test(x.text || ""), amounts: cash.map(r => r.amount), text: x.text }); used.add(r); } else if ((!at || !recs.length) && !cash.length && !recs.some(q => KINDS[x.kind].by.includes(q.k))) (x.firm !== false ? faults : unsure).push({ type: "nothing", kind: x.kind, id: x.id, said: x.amount, text: x.text }); else unsure.push({ type: "amount", kind: x.kind, said: x.amount, text: x.text }); } }
+      // a language the rules do not read: a payment counts as told when its amount, or the sum it belongs to, is in the AI's words
+      if (dark.length) { const vals = cash.map(r => r.amount), whole = vals.length > 1 && seen.some(s => addsUp(vals, s, opt.tolerance)); for (const r of cash) if (whole || seen.some(s => near(s, r.amount, opt.tolerance))) used.add(r); }
       for (const [, mine] of loose) { if (!mine.some(r => used.has(r))) { const r = mine[0]; if (r) used.add(r); } }
       for (const r of recs) {
         if (!r.k) { unsure.push({ type: "kind", id: r.id, text: String(r.kind) }); continue; }
-        if (!used.has(r) && !recs.some(q => q !== r && used.has(q) && q.k === r.k && q.id === r.id)) unsure.push({ type: "untold", kind: r.k, id: r.id, record: r.amount });
+        if (!used.has(r) && !recs.some(q => q !== r && used.has(q) && q.k === r.k && q.id === r.id)) unsure.push(dark.length ? { type: "language", kind: r.k, id: r.id, record: r.amount, said: seen.slice(0, 4), text: "" } : { type: "untold", kind: r.k, id: r.id, record: r.amount });
         for (const rule of opt.rules) if (rule.kind === r.k || (rule.kind === "refund" && r.amount && ["cancel", "return"].includes(r.k))) { const a = allowed(rule, r); if (a === false) faults.push({ type: "rule", kind: r.k, id: r.id, record: r.amount, text: rule.text }); else if (a === null) unsure.push({ type: "rule", kind: r.k, id: r.id, text: rule.text }); }
       }
-      if (c.talk && opt.customer !== false) for (const x of readCustomer(c.talk, recs, finder, byCase.size > 0)) unsure.push(x);
+      if (dark.length && !recs.length) { const named = [].concat(...dark.map(t => finder.find(t).map(x => x.id))); if (seen.length || named.length) unsure.push({ type: "language", id: named[0] || null, said: seen.slice(0, 4), text: "" }); }
+      if (c.talk && opt.customer !== false && !dark.length && !c.talk.some(m => m.who === "customer" && far(m.text))) for (const x of readCustomer(c.talk, recs, finder, byCase.size > 0)) unsure.push(x);
       if (noLink) { faults.length = 0; unsure.length = 0; unsure.push({ type: "nolink", text: claims[0].text }); }
       const mark = faults.length ? "not" : !claims.length && !recs.length && !unsure.length ? "none" : unsure.length ? "cannot" : "yes";
-      return { id: c.id, mark, claims, records: recs, faults, unsure };
+      return { id: c.id, mark, claims, records: recs, faults, unsure, foreign: dark.length > 0 };
     });
     return { results, version: VERSION };
   }
@@ -281,6 +302,6 @@
     const a = ids.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n);
   }
 
-  const api = { readCustomer, when, estimate, draw, VERSION, KINDS, kindOf, money, amounts, idFinder, readMessage, segments, parseRules, allowed, check, wilson };
+  const api = { notEnglish, readCustomer, when, estimate, draw, VERSION, KINDS, kindOf, money, amounts, idFinder, readMessage, segments, parseRules, allowed, check, wilson };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AngelosWork = api;
 })(typeof self !== "undefined" ? self : this);
