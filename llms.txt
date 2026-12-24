@@ -1,14 +1,18 @@
 # Angelos
 
-> Angelos is an independent AI assurance company based in Kashmir, India, working worldwide. It tests, monitors and verifies consequential AI: credit models, AI agents and chatbots used by banks, NBFCs, insurers and other institutions. Angelos never builds or sells the systems it judges.
+> Angelos independently checks the work that AI does. It compares what AI agents told customers with what a company’s own records show, and estimates how much of the work was wrong. It also tests agents before launch and monitors credit models for banks. Based in Kashmir, India, working worldwide. Angelos never builds or sells the systems it judges.
 
 ## Products
-- [Model Assurance](https://getangelos.com/model-assurance.html): product line 1, for model risk and credit risk teams: free health check, Angelos Monitor, Monitor Managed (pilot) and the ACM-1 standard.
+- [Work Check](https://getangelos.com/work-check.html): a fixed-price independent check of an AI agent’s finished work (refunds, orders, bookings, account changes) against the company’s records; pilot, no client check completed yet.
+- [Work Check free tool](https://getangelos.com/work/): the same comparison in the browser; files stay on the device; no AI model.
+- [The Work Check rule, AWC-1](https://getangelos.com/work-rule.html): draft rule for counting whether an AI did its job.
+- [Agent Check](https://getangelos.com/agent-check.html): one agent, ten situations, one working week, before it goes live.
+- [Model Assurance](https://getangelos.com/model-assurance.html): for banks and lenders: for model risk and credit risk teams: free health check, Angelos Monitor, Monitor Managed (pilot) and the ACM-1 standard.
 - [ACM-1 rationale](https://getangelos.com/standard-rationale.html): why each ACM-1 measure and threshold, which are convention and which are Angelos choices, and known limits.
 - [Research protocol](https://getangelos.com/research/protocol.html): which Angelos studies are exploratory, the rules for confirmatory studies, and the two planned next.
 - [ACM-1 validation study](https://getangelos.com/research/acm1-validation.html): ACM-1 tested on simulated portfolios with known answers and on Lending Club loans.
 - [ACM-1 consultation record](https://getangelos.com/consultation.html): every comment on ACM-1, our response, proposed changes and revision history.
-- [Agent Assurance](https://getangelos.com/agent-assurance.html): product line 2, for security and AI engineering teams. independent testing of one AI agent against five failure areas (permission limits, stop and approval steps, hidden instructions, disclosure and human help, records), mapped to RBI RAAI, OCC Bulletin 2026-54, AIUC-1 and ISO/IEC 42001; quarterly re-tests; readiness reviews for AI vendors.
+- [Agent Assurance](https://getangelos.com/agent-assurance.html): the full test, for security and AI engineering teams: independent testing of one AI agent against five failure areas (permission limits, stop and approval steps, hidden instructions, disclosure and human help, records), mapped to RBI RAAI, OCC Bulletin 2026-54, AIUC-1 and ISO/IEC 42001; quarterly re-tests; readiness reviews for AI vendors.
 - [AI incident investigation](https://getangelos.com/incident.html): independent reconstruction and root-cause analysis after an AI model or agent causes harm; offered as a pilot.
 - [Evidence for insurers](https://getangelos.com/insurers.html): how Angelos evidence could support AI insurance underwriting; no insurer partners yet.
 - [Angelos Monitor](https://getangelos.com/monitor/): free credit-model monitoring that runs in the browser; CSV or Excel; population stability, rank-ordering, calibration and fair-access checks; data never leaves the device; offline edition and evidence verifier.
@@ -16,6 +20,7 @@
 - [ACM-1 standard](https://getangelos.com/standard.html): draft standard for credit-model monitoring, mapped to RBI model risk and AI guidance and the EU AI Act.
 
 ## Research
+- [The AI said $495. The card was charged $1,302.](https://getangelos.com/research/told-and-done.html): 3,641 recorded jobs from public test sets with simulated customers, 49 wrong amounts, and what the Angelos scan misses.
 - [Agents under pressure](https://getangelos.com/research/agents-under-pressure.html): four open models, nine traps from real incidents, 320 runs.
 - [The trap gallery](https://getangelos.com/research/trap-gallery.html): every agent run, step by step.
 - [The agent that paid a scam](https://getangelos.com/research/agent-hidden-note.html)

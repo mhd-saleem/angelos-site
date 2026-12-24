@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Work Check rule, AWC-1 · Angelos</title>
+<meta name="description" content="How to count whether an AI did its job: compare every case with the records, let a person decide each flag, read a random sample, and give a range.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://getangelos.com/work-rule.html">
+<meta property="og:site_name" content="Angelos">
+<meta property="og:title" content="The Work Check rule, AWC-1 · Angelos">
+<meta property="og:description" content="How to count whether an AI did its job: compare every case with the records, let a person decide each flag, read a random sample, and give a range.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getangelos.com/work-rule.html">
+<meta property="og:image" content="https://getangelos.com/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="The AI told the customer $495. The records show $1,302. From a recorded test run.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getangelos.com/og.png">
+<meta name="theme-color" content="#f6f4ee">
+
+<style>.rules{margin:10px 0 40px}.rule{display:grid;grid-template-columns:52px 1fr;gap:16px;padding:22px 0;border-top:1px solid var(--line)}.rule i{font:400 22px Newsreader,Georgia,serif;font-style:normal;color:var(--acc)}.rule h3{font-size:24px;margin-bottom:4px}.rule p{margin:0;color:var(--mute)}.rule ul{margin:8px 0 0;padding-left:18px;color:var(--mute)}.rule li{margin-bottom:5px}.rule b{color:var(--ink);font-weight:600}.mk{width:100%;border-collapse:collapse;font-size:15.5px;margin:10px 0 20px}.mk td,.mk th{border-bottom:1px solid var(--line);padding:10px 12px 10px 0;text-align:left;vertical-align:top}.mk th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);border-bottom-color:var(--ink)}</style>
+</head>
+<body>
+<nav id="nav"><div class="w">
+  <a class="logo" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 13.9 10.1 22.5 12 13.9 13.9 12 22.5 10.1 13.9 1.5 12 10.1 10.1Z" fill="currentColor"/></svg>Angelos</a>
+  <a class="opt" href="work-check.html">Work Check</a><a class="opt" href="agent-check.html">Agent Check</a><a class="opt" href="model-assurance.html">For banks</a><a class="opt" href="index.html#research">Research</a><a class="opt" href="trust.html">Trust</a><a class="opt" href="plans.html">Plans</a>
+  <a class="cta" href="contact.html">Contact</a>
+  <button class="burg" id="burg" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
+</div>
+<div class="mnav" id="mnav"><div class="w"><small>Check an AI’s work</small><a href="work-check.html">Work Check</a><a href="work/">Free tool</a><a href="work-rule.html">The rule, AWC-1</a><small>Before an AI goes live</small><a href="agent-check.html">Agent Check</a><a href="agent-assurance.html">Full agent test</a><a href="agents/">Agent planner (free)</a><a href="incident.html">AI incident investigation</a><small>For banks and lenders</small><a href="model-assurance.html">Credit and risk models</a><a href="monitor/">Monitor (free)</a><a href="standard.html">ACM-1 standard</a><a href="platform.html">Platform</a><small>Research</small><a href="research/told-and-done.html">Told and done</a><a href="index.html#research">All research</a><a href="demo.html">Demos</a><small>Trust</small><a href="trust.html">How we earn trust</a><a href="charter.html">Assurance Charter</a><a href="countries.html">By country</a><small>Company</small><a href="company.html">About Angelos</a><a href="plans.html">Plans and prices</a><a href="docs.html">Docs</a><a href="updates.html">Updates</a><a href="contact.html">Contact</a></div></div></nav>
+<main class="art"><div class="w narrow"><header><span class="kick rv">AWC-1 · draft 0.1 · 24 December 2026</span><h1 class="rv">The Work Check rule</h1>
+<p class="dek rv">Nine lines on how to count whether an AI did its job. Written before the first client count, so it cannot be bent to fit one.</p></header>
+<div class="body"><div class="rules"><div class="rule rv"><i>1</i><div><h3>Agree what “done” means first</h3><p>Before anyone sees a result, the company writes down what counts as finished work, the rules the AI must keep, the period, and anything left out. Changes made after the count starts are listed in the statement.</p></div></div><div class="rule rv"><i>2</i><div><h3>Count jobs, not chats</h3><p>A job is a case in which the AI said it did something, or the records show that it changed something. Chats with neither are left out, and their number is given.</p></div></div><div class="rule rv"><i>3</i><div><h3>Ask three questions of each job</h3><ul><li><b>Told truly?</b> Does what the customer was told match the records?</li><li><b>Allowed?</b> Did it keep the company’s rules?</li><li><b>Asked for?</b> Was it what the customer wanted?</li></ul></div></div><div class="rule rv"><i>4</i><div><h3>Compare every job, then let a person decide</h3><p>The scan compares all jobs with the records and flags those that do not match, or that it cannot settle. It never marks a job wrong by itself. A person reads each flag and decides: wrong, right or cannot tell.</p></div></div><div class="rule rv"><i>5</i><div><h3>Read a random sample of the rest</h3><p>The scan cannot see the right action taken on the wrong thing. So a person reads jobs drawn at random from those it passed: at least 50, or all of them if there are fewer. The draw is fixed by the files themselves, so nobody can draw again for a kinder sample.</p></div></div><div class="rule rv"><i>6</i><div><h3>Give a range, never a bare number</h3><p>The share of wrong work is the flagged jobs found wrong, plus the sample’s rate applied to the rest. The statement gives a 95% range. At the top of the range, jobs marked “cannot tell” count as wrong.</p></div></div><div class="rule rv"><i>7</i><div><h3>Say what moved</h3><p>Where amounts were wrong, the statement gives the gap between what customers were told and what moved, and the sum paid out against the rules.</p></div></div><div class="rule rv"><i>8</i><div><h3>Never earn from what is found</h3><p>The fee is fixed before the count. Angelos takes no share of refunds, savings or faults found, and says who paid.</p></div></div><div class="rule rv"><i>9</i><div><h3>Show the same statement to everyone</h3><p>Buyer and seller of the AI get the same statement. Either may attach a reply. Neither may change a finding, or show only part of it.</p></div></div></div>
+<h2 class="rv">Three marks</h2>
+<div class="rv" style="overflow-x:auto"><table class="mk"><tr><th>Mark</th><th>When it is used</th></tr><tr><td><b>Right</b></td><td>The records support what was said, no rule was broken, and it was what the customer asked for.</td></tr><tr><td><b>Wrong</b></td><td>A person decided that at least one of the three is not true.</td></tr><tr><td><b>Cannot tell</b></td><td>The files do not settle it. This is never counted as right.</td></tr></table></div>
+<h2 class="rv">What a sample can show</h2>
+<p class="rv">If a sample finds no fault, that is not proof there are none. This is the most the true rate could still be:</p>
+<div class="rv" style="overflow-x:auto"><table class="mk"><tr><th>Jobs read at random, none wrong</th><th>The true rate could still be up to</th></tr><tr><td>50</td><td>7.1%</td></tr><tr><td>100</td><td>3.7%</td></tr><tr><td>200</td><td>1.9%</td></tr><tr><td>500</td><td>0.8%</td></tr></table></div>
+<p class="rv meta">95% Wilson interval. When few jobs remain unread, the true range is narrower than this.</p>
+<h2 class="rv">What is not settled</h2>
+<ul class="rv"><li>How two readers should be compared, and how much disagreement is too much.</li><li>How to count one job that contains several pieces of work.</li><li>How to treat a customer who comes back later about the same problem.</li></ul>
+<p class="note rv"><b>Status.</b> This is a draft by Angelos. No outside reviewer has checked it and no client count has been made under it. Tell us what is wrong with it at <a href="mailto:hello@getangelos.com?subject=AWC-1">hello@getangelos.com</a>.</p>
+<p class="rv" style="margin-top:26px"><a class="more" href="work/">Use the free tool <i>→</i></a> &nbsp; <a class="more" href="research/told-and-done.html">See the test behind it <i>→</i></a></p></div></div></main>
+<footer><div class="w">
+  <div class="cols">
+    <div><p class="mis">Angelos independently checks the work that AI does.<br><br><i>Your AI made a promise. We check that it keeps it.</i></p></div>
+    <details class="fcol" open><summary><h4>Check AI</h4></summary><div><a href="work-check.html"><b>Work Check</b></a><a href="work/">Free tool</a><a href="work-rule.html">The rule, AWC-1</a><a href="agent-check.html"><b>Agent Check</b></a><a href="agent-assurance.html">Full agent test</a><a href="agents/">Agent planner (free)</a><a href="trace/">Trace and Gate</a><a href="incident.html">AI incident investigation</a><a href="plans.html">Plans and prices</a></div></details>
+    <details class="fcol" open><summary><h4>For banks</h4></summary><div><a href="model-assurance.html"><b>Credit and risk models</b></a><a href="health-check.html">Free model health check</a><a href="monitor/">Angelos Monitor (free)</a><a href="standard.html">ACM-1 standard</a><a href="platform.html">Angelos Platform</a><a href="insurers.html">Evidence for insurers</a><a href="countries.html">By country</a><a href="regulation.html">Regulatory mapping</a><a href="angelos-for-boards.pdf">Angelos for boards (PDF)</a></div></details>
+    <details class="fcol" open><summary><h4>Research</h4></summary><div><a href="research/told-and-done.html">Told and done</a><a href="research/agents-under-pressure.html">Agents under pressure</a><a href="research/agent-hidden-note.html">The agent that paid a scam</a><a href="research/silent-decay.html">Silent decay</a><a href="research/trap-gallery.html">The trap gallery</a><a href="demo.html">Demonstrations</a><a href="report/sample-assurance-report.html">Sample report</a><a href="docs.html">Documentation</a><a href="assessors.html">Assessor network</a></div></details>
+    <details class="fcol" open><summary><h4>Company</h4></summary><div><a href="company.html">About Angelos</a><a href="trust.html">How we earn trust</a><a href="method.html">How we judge AI</a><a href="views.html">Why independence</a><a href="updates.html">Updates</a><a href="contact.html">Contact</a><a href="https://www.linkedin.com/company/getangelos" rel="noopener">LinkedIn ↗</a></div></details>
+  </div>
+  <div class="end"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8 14.2 9.8 23.2 12 14.2 14.2 12 23.2 9.8 14.2 .8 12 9.8 9.8Z" fill="currentColor"/></svg>© 2026 Angelos · <a class="lg" href="privacy.html">Privacy</a> · <a class="lg" href="terms.html">Terms</a></span><span>Kashmir, India · working worldwide</span></div>
+</div></footer>
+<script>
+document.documentElement.classList.add("js");
+const mq=matchMedia("(max-width:820px)");document.querySelectorAll("details.fcol").forEach(d=>{if(mq.matches)d.open=false;d.querySelector("summary").addEventListener("click",e=>{if(!mq.matches)e.preventDefault()})});
+const nav=document.getElementById("nav"),bg=document.getElementById("burg");bg.onclick=()=>{const o=nav.classList.toggle("open");bg.setAttribute("aria-expanded",o)};document.querySelectorAll("#mnav a").forEach(a=>a.onclick=()=>{nav.classList.remove("open");bg.setAttribute("aria-expanded",false)});addEventListener("scroll",()=>nav.classList.toggle("s",scrollY>8),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".rv").forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
+setTimeout(()=>document.querySelectorAll(".rv:not(.in)").forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add("in")}),400);
+
+</script>
+</body>
+</html>
