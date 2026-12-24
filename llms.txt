@@ -4,6 +4,7 @@
 
 ## Products
 - [Work Check](https://getangelos.com/work-check.html): a fixed-price independent check of an AI agent’s finished work (refunds, orders, bookings, account changes) against the company’s records; pilot, no client check completed yet.
+- [Daily Check](https://getangelos.com/daily-check.html): runs every night on the company’s own computer; tests what an AI agent promised, paid and refused against payment records, order dates and the company’s own rules; weekly random reading; a chained record for auditors; pilot, no company has used it yet.
 - [Sample Work Check report](https://getangelos.com/report/sample-work-check.html): 80 recorded jobs for a fictional shop, 10 found wrong, with every fault, the range and what our reader missed.
 - [Work Check free tool](https://getangelos.com/work/): the same comparison in the browser; files stay on the device; no AI model; reads CSV, Excel, and exports from Zendesk, Intercom, Shopify and Stripe.
 - [Check a signed statement](https://getangelos.com/work/verify.html): anyone can check that an Angelos statement is genuine and unchanged; only a sample has been signed so far.
